@@ -2,16 +2,16 @@
    Each reader returns [{ title, location, url }] or throws.
    Tested against the live sites on 18 Dec 2026. */
 
+import { getText } from "./http.mjs";
+
 const UA = "Laadle-vacancy-checker/1.0 (+personal job tracker; contact: owner)";
 
 async function get(url, asJson) {
-  const res = await fetch(url, {
-    headers: { "user-agent": UA, accept: asJson ? "application/json" : "text/html,*/*" },
-    redirect: "follow",
-    signal: AbortSignal.timeout(25000)
+  const body = await getText(url, {
+    headers: { "user-agent": UA, accept: asJson ? "application/json" : "text/html,*/*" }
   });
-  if (!res.ok) throw new Error("HTTP " + res.status);
-  return asJson ? res.json() : res.text();
+  if (!asJson) return body;
+  try { return JSON.parse(body); } catch (e) { throw new Error("not JSON"); }
 }
 
 function strip(html) {
@@ -143,14 +143,16 @@ export async function workday(url, search) {
    "-- View More --". We strip the markup to text and read the fields from it,
    which survives the site's table layout changes better than selectors would. */
 export function parseNirc(text) {
-  const chunks = text.split(/--\s*View More\s*--/i);
+  /* The board has shown the marker as "-- View More --" and, since Dec 2026, as
+     "--> View More -->". Splitting on the words alone survives both. */
+  const chunks = text.split(/View More/i);
   const out = [];
   for (const raw of chunks) {
     const chunk = raw.replace(/[\s\S]*?Showing Results:/, " ").replace(/\s+/g, " ").trim();
     if (!chunk) continue;
     const m = chunk.match(/^(.*?)\s*Details\s+(\d{1,2}\s+[A-Za-z]{3}\s+\d{4})\s+Position:\s*(.*?)\s+Area:\s*(.*?)\s+Pincode:\s*(\d{0,6})\s+Address:\s*(.*)$/);
     if (!m) continue;
-    const firm = m[1].replace(/^[\s\-–—|#]+/, "").trim();
+    const firm = m[1].replace(/^[\s\-–—|#>]+/, "").trim();
     if (!firm || firm.length > 90) continue;
     out.push({
       firm,

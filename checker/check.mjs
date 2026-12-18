@@ -27,16 +27,32 @@ if (!DATA || !Array.isArray(DATA.companies)) throw new Error("data.js did not lo
 const READER_CONFIG = JSON.parse(readFileSync(join(HERE, "readers.json"), "utf8"));
 const SOURCE_CONFIG = JSON.parse(readFileSync(join(HERE, "sources.json"), "utf8"));
 
-/* ---- what counts as a trainee posting ---- */
-const ARTICLE = /\barticle\s*(?:ship|assistant)?\b|\bindustrial\s+trainee\b|\bindustrial\s+training\b|\bca\s+intern\b|\baudit\s+trainee\b/i;
+/* ---- what counts as a trainee posting ----
+   Articleship and industrial training are kept apart on purpose: an
+   "Industrial Trainee" post is training, never an articleship, so it can never
+   crowd the articleship list. */
+const ARTICLESHIP = /\barticle\s*(?:ship|assistant|trainee)?\b|\bca\s+intern\b|\baudit\s+trainee\b/i;
+const INDUSTRIAL = /\bindustrial\s+(?:trainee|training)\b|\bit\s+trainee\b/i;
 const TRAINEE = /\bintern(?:ship)?\b|\btrainee\b|\bapprentice\b|\bgraduate\s+(?:program|scheme|trainee)\b/i;
 const FINANCE = /\baudit|account|financ|tax|assurance|advisory|risk|compliance|treasury|controll|transaction|valuation/i;
-const NCR = /delhi|gurugram|gurgaon|noida|faridabad|ghaziabad|sonipat|ncr|haryana/i;
+const NCR = /delhi|gurugram|gurgaon|noida|faridabad|ghaziabad|sonipat|rohtak|panipat|karnal|bahadurgarh|ncr/i;
+/* The ICAI board gives an area and a pincode, often without naming the city, so
+   decide NCR by pincode first: Delhi 110, Faridabad 121, Gurgaon 122, Rewari 123,
+   Rohtak and Jhajjar 124, Sonipat 131, Panipat and Karnal 132, Noida and
+   Ghaziabad 201, Bulandshahr 203, Meerut 250. */
+const NCR_PIN = /^(11[0-9]|12[1-4]|13[12]|20[13]|250)\d{3}$/;
+function isNcr(location) {
+  const loc = location || "";
+  const pin = (loc.match(/\b(\d{6})\b/) || [])[1];
+  if (pin) return NCR_PIN.test(pin);
+  return NCR.test(loc);
+}
 const INDIA = /india|delhi|gurugram|gurgaon|noida|faridabad|ghaziabad|sonipat|haryana|mumbai|pune|bengaluru|bangalore|chennai|hyderabad|kolkata|ahmedabad|jaipur|chandigarh|lucknow|indore|kochi|coimbatore/i;
 
-function classify(title) {
+export function classify(title) {
   const t = title || "";
-  if (ARTICLE.test(t)) return "articleship";
+  if (ARTICLESHIP.test(t)) return "articleship";
+  if (INDUSTRIAL.test(t)) return "it";
   // A plain "intern" only counts when the role is finance, audit or accounts work.
   if (TRAINEE.test(t) && FINANCE.test(t)) return "it";
   return null;
@@ -99,21 +115,29 @@ for (const company of DATA.companies) {
         title: p.title.trim().slice(0, 160),
         location: (p.location || "").slice(0, 80),
         type,
-        ncr: NCR.test(p.location || ""),
+        ncr: isNcr(p.location),
         url: p.url,
         seen: seenById.get(id) || now
       });
       kept++;
     }
-    companiesOut[company.id] = { status: "ok", checked: now, found: kept, scanned: postings.length };
+    companiesOut[company.id] = { status: "ok", checked: now, lastOk: now, found: kept, scanned: postings.length };
     summary.push(`${company.name}: ${kept} trainee postings of ${postings.length}`);
   } catch (err) {
+    /* A failed read keeps that company's last known postings, marked stale, so a
+       broken reader never makes an open role look closed. */
+    const keptJobs = (previous.jobs || []).filter((j) => j && j.companyId === company.id);
+    const prevCo = (previous.companies || {})[company.id] || {};
+    const lastOk = prevCo.lastOk || (prevCo.status === "ok" ? prevCo.checked : "");
+    for (const j of keptJobs) jobs.push(Object.assign({}, j, { stale: true }));
     companiesOut[company.id] = {
       status: "unreadable",
       checked: now,
+      lastOk: lastOk || null,
+      retained: keptJobs.length,
       error: String(err && err.message ? err.message : err).slice(0, 160)
     };
-    summary.push(`${company.name}: COULD NOT READ (${err && err.message})`);
+    summary.push(`${company.name}: COULD NOT READ (${err && err.message}), kept ${keptJobs.length} from ${lastOk || "no earlier read"}`);
   }
 }
 
@@ -137,27 +161,45 @@ for (const [id, cfg] of Object.entries(SOURCE_CONFIG)) {
         company: n.firm,
         source: cfg.name,
         title: n.title,
-        location: n.location || "",
+        /* Pincode only. The board's own text mixes the firm's street address
+           with a description of the role; the notice link carries the full text,
+           so none of that is republished here. */
+        location: (String(n.location || "").match(/\b(\d{6})\b/) || [])[1] || "",
         type,
-        ncr: NCR.test(n.location || ""),
+        ncr: isNcr(n.location),
         url: n.url,
         posted: n.date,
         seen: seenById.get(jobId) || now
       });
       kept++;
     }
-    companiesOut[id] = { status: "ok", checked: now, found: kept, scanned: notices.length, newest: newest, source: cfg.name };
+    companiesOut[id] = { status: "ok", checked: now, lastOk: now, found: kept, scanned: notices.length, newest: newest, source: cfg.name };
     summary.push(`${cfg.name}: ${kept} trainee notices of ${notices.length}, newest ${newest || "unknown"}`);
   } catch (err) {
-    companiesOut[id] = { status: "unreadable", checked: now, error: String(err && err.message ? err.message : err).slice(0, 160), source: cfg.name };
-    summary.push(`${cfg.name}: COULD NOT READ (${err && err.message})`);
+    /* The board is an archive that has not posted since Nov 2024. If the fetch
+       fails, keep the notices already saved, with their own dates, rather than
+       letting them vanish. The source still says plainly that it failed. */
+    const keptNotices = (previous.jobs || []).filter((j) => j && j.companyId === id);
+    const prevSrc = (previous.companies || {})[id] || {};
+    const lastOk = prevSrc.lastOk || (prevSrc.status === "ok" ? prevSrc.checked : "");
+    for (const j of keptNotices) jobs.push(Object.assign({}, j, { stale: true }));
+    companiesOut[id] = {
+      status: "unreadable",
+      checked: now,
+      lastOk: lastOk || null,
+      retained: keptNotices.length,
+      error: String(err && err.message ? err.message : err).slice(0, 160),
+      source: cfg.name
+    };
+    summary.push(`${cfg.name}: COULD NOT READ (${err && err.message}), kept ${keptNotices.length} notices from ${lastOk || "no earlier read"}`);
   }
 }
 
 /* collapse the same role posted under several requisition numbers */
 const grouped = new Map();
 for (const j of jobs) {
-  const k = j.companyId + "|" + j.title.toLowerCase() + "|" + j.location.toLowerCase();
+  /* A dated ICAI notice and the same firm's later notice are two notices, not one. */
+  const k = j.companyId + "|" + j.title.toLowerCase() + "|" + j.location.toLowerCase() + "|" + (j.posted || "");
   const g = grouped.get(k);
   if (g) { g.count++; continue; }
   j.count = 1;
@@ -169,7 +211,7 @@ const uniq = [...grouped.values()];
 uniq.sort((a, b) => String(b.seen).localeCompare(String(a.seen)));
 const out = {
   updated: now,
-  checker: "1.0",
+  checker: "1.1",
   companies: companiesOut,
   jobs: uniq.slice(0, 400)
 };

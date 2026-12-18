@@ -11,6 +11,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..");
 const OUT = join(ROOT, "updates.json");
+import { getText } from "./http.mjs";
+
 const UA = "Laadle-updates-checker/1.0 (+personal CA study tracker)";
 
 const SOURCES = [
@@ -34,15 +36,9 @@ const SOURCES = [
   }
 ];
 
-async function get(url, asText = true) {
-  const res = await fetch(url, {
-    headers: { "user-agent": UA, accept: "text/html,application/xhtml+xml" },
-    redirect: "follow",
-    signal: AbortSignal.timeout(25000)
-  });
-  if (!res.ok) throw new Error("HTTP " + res.status);
-  const body = asText ? await res.text() : await res.json();
-  if (/Enable JavaScript to view|support ID is:/i.test(body)) throw new Error("bot check page");
+async function get(url) {
+  const body = await getText(url, { headers: { "user-agent": UA, accept: "text/html,application/xhtml+xml" } });
+  if (/Enable JavaScript to view|support ID is:/i.test(body)) throw new Error("JavaScript-only page");
   return body;
 }
 
@@ -129,6 +125,8 @@ if (existsSync(OUT)) {
 }
 const seenById = new Map();
 (previous.items || []).forEach((i) => { if (i.id) seenById.set(i.id, i.seen); });
+const previousItems = Array.isArray(previous.items) ? previous.items : [];
+const previousSources = (previous && previous.sources) || {};
 
 const RUN = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 const now = new Date().toISOString();
@@ -166,18 +164,26 @@ for (const src of SOURCES) {
     }
     const uniq = [...seenIds];
     const newest = found.map((f) => f.date).sort().pop() || "";
-    sourcesOut[src.id] = { status: "ok", checked: now, count: uniq.length, newest, url: src.url, note: src.note };
+    sourcesOut[src.id] = { status: "ok", checked: now, lastOk: now, count: uniq.length, newest, url: src.url, note: src.note };
     console.log(`${src.name}: ${uniq.length} updates, newest ${newest}`);
   } catch (err) {
+    /* A failed fetch keeps the last list that was actually read, with each
+       notice's own date, and records when that list was read. The source still
+       says plainly that this check failed, so nothing looks fresher than it is. */
+    const prevSrc = previousSources[src.id] || {};
+    const lastOk = prevSrc.lastOk || (prevSrc.status === "ok" ? prevSrc.checked : "");
+    const kept = previousItems.filter((i) => i && i.source === src.id);
+    for (const i of kept) items.push(Object.assign({}, i, { stale: true }));
     sourcesOut[src.id] = {
-      status: "unreadable", checked: now, url: src.url, note: src.note,
+      status: "unreadable", checked: now, lastOk: lastOk || null, retained: kept.length,
+      url: src.url, note: src.note,
       error: String(err && err.message ? err.message : err).slice(0, 160)
     };
-    console.log(`${src.name}: COULD NOT READ (${err && err.message})`);
+    console.log(`${src.name}: COULD NOT READ (${err && err.message}); kept ${kept.length} notices from ${lastOk || "no earlier read"}`);
   }
 }
 
-items.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+items.sort((a, b) => String(b.date).localeCompare(String(a.date)) || (a.stale ? 1 : 0) - (b.stale ? 1 : 0));
 writeFileSync(OUT, JSON.stringify({ updated: now, sources: sourcesOut, items: items.slice(0, 120) }, null, 2) + "\n");
 console.log(`\nWrote ${Math.min(items.length, 120)} updates to ${OUT}`);
 }
