@@ -1,13 +1,13 @@
 {
-  "name": "Nerd – articleship and industrial training tracker",
+  "name": "Nerd",
   "short_name": "Nerd",
-  "description": "Track industrial training and articleship openings at 39 Delhi NCR companies, plus ICAI notices.",
+  "description": "Articleship and industrial training openings at 39 Delhi NCR companies, ICAI's vacancy board and official tax notices.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#fbf7f2",
-  "theme_color": "#e8590c",
+  "background_color": "#f5f6f5",
+  "theme_color": "#0c6b57",
   "lang": "en-IN",
   "categories": [
     "education",

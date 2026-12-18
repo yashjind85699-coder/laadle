@@ -1,5 +1,5 @@
-/* Nerd service worker: app shell cached, vacancy feed always fresh when online. */
-var CACHE = "nerd-v8";
+/* Nerd service worker: the app shell is cached, the data files are always fresh. */
+var CACHE = "nerd-v10";
 var SHELL = [
   "./", "index.html", "styles.css", "data.js", "app.js", "manifest.json",
   "icons/icon.svg", "icons/icon-180.png", "icons/icon-192.png",
@@ -23,7 +23,7 @@ self.addEventListener("fetch", function (e) {
   if (req.method !== "GET") return;
   var url = new URL(req.url);
 
-  // Vacancy feed: network first, fall back to the last good copy.
+  /* Data files: network first, fall back to the last good copy. */
   if (url.pathname.endsWith("jobs.json") || url.pathname.endsWith("updates.json")) {
     e.respondWith(fetch(req).then(function (r) {
       var copy = r.clone();
@@ -33,7 +33,7 @@ self.addEventListener("fetch", function (e) {
     return;
   }
 
-  // Everything else: serve from cache, refresh in the background.
+  /* Shell: cache first, refresh in the background. */
   e.respondWith(caches.match(req).then(function (hit) {
     var net = fetch(req).then(function (r) {
       if (r && r.ok) {
