@@ -487,16 +487,34 @@
     var icaiSrc = J.companies && J.companies.icai;
     var boardInArts = sets.articleship.filter(isBoard).length;
     var ownInArts = sets.articleship.length - boardInArts;
-    var headTitle = VTAB === "saved"
-      ? sets.saved.length + (sets.saved.length === 1 ? " saved lead" : " saved leads")
-      : sets.articleship.length + " articleship listings";
-    var headSub = VTAB === "saved"
-      ? "Saved on this device only. A saved lead keeps its company, title, date and link even if the source goes quiet later."
-      : (ownInArts
+    /* Each tab gets its own heading; a heading about articleship on the training
+       or board tab reads as if the list were something it is not. */
+    var headTitle, headSub;
+    if (VTAB === "saved") {
+      headTitle = sets.saved.length + (sets.saved.length === 1 ? " saved lead" : " saved leads");
+      headSub = "Saved on this device only. A saved lead keeps its company, title, date and link even if the source goes quiet later.";
+    } else if (VTAB === "it") {
+      headTitle = sets.it.length + (sets.it.length === 1 ? " industrial training posting" : " industrial training postings");
+      headSub = "Industrial training roles, kept separate from articleship. ICAI board notices are on their own tab." + (J.updated ? " Company pages last read " + rel(J.updated) + "." : "");
+    } else if (VTAB === "board") {
+      headTitle = boardAll.length + " ICAI board notices";
+      headSub = "ICAI's own Northern India Regional Council board. " +
+        (ICAI_RECENT ? recentBoardJobs().length + " posted in the last 12 months; " : "") +
+        "each carries the date ICAI posted it, and Nerd has not confirmed any of them are still open.";
+    } else if (VTAB === "all") {
+      headTitle = sets.all.length + (sets.all.length === 1 ? " company posting" : " company postings");
+      headSub = "Found on company careers pages" + (J.updated ? ", last read " + rel(J.updated) : ", not read yet") + ". ICAI board notices are on their own tab.";
+    } else if (VTAB === "mine") {
+      headTitle = sets.mine.length + (sets.mine.length === 1 ? " vacancy you added" : " vacancies you added");
+      headSub = "Anything you spotted yourself, kept with the rest so the deadline shows up on Today.";
+    } else {
+      headTitle = sets.articleship.length + " articleship listings";
+      headSub = (ownInArts
         ? ownInArts + " from company pages" + (J.updated ? ", checked " + rel(J.updated) : ", not checked yet") + "; " + boardInArts + " from ICAI's board"
         : "All " + boardInArts + " are ICAI board notices") +
-      (icaiSrc && icaiSrc.checked ? ", read " + rel(icaiSrc.checked) : "") +
-      ". Board notices carry the date ICAI posted them; Nerd has not confirmed any of them are still open.";
+        (icaiSrc && icaiSrc.checked ? ", read " + rel(icaiSrc.checked) : "") +
+        ". Board notices carry the date ICAI posted them; Nerd has not confirmed any of them are still open.";
+    }
     var html = '<div class="page-head"><div><p class="kicker">Vacancies</p><h1>' + headTitle + "</h1>" +
       '<p class="muted">' + headSub + "</p></div>" +
       '<button class="btn ghost sm" data-act="add-job">+ Add</button></div>';
