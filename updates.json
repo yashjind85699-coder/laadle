@@ -1,17 +1,16 @@
 {
-  "updated": "2026-12-18T09:39:47.184Z",
+  "updated": "2026-12-18T11:31:03.987Z",
   "sources": {
     "gst": {
-      "status": "ok",
-      "checked": "2026-12-18T09:39:52.898Z",
-      "count": 4,
-      "newest": "2026-11-25",
+      "status": "unreadable",
+      "checked": "2026-12-18T11:31:03.987Z",
       "url": "https://taxinformation.cbic.gov.in/",
-      "note": "CBIC Tax Information portal, Latest Updates block."
+      "note": "CBIC's own Tax Information portal, Latest Updates block (notifications and circulars).",
+      "error": "fetch failed"
     },
     "itd": {
       "status": "ok",
-      "checked": "2026-12-18T09:39:47.184Z",
+      "checked": "2026-12-18T11:31:03.987Z",
       "count": 10,
       "newest": "2026-12-16",
       "url": "https://www.incometax.gov.in/iec/foportal/latest-news?year=2026",
@@ -19,7 +18,7 @@
     },
     "mca": {
       "status": "manual",
-      "checked": "2026-12-18T09:39:47.184Z",
+      "checked": "2026-12-18T11:31:03.987Z",
       "url": "https://www.mca.gov.in/content/mca/global/en/notifications-tender/circulars.html",
       "note": "Ministry of Corporate Affairs circulars page.",
       "why": "The MCA listing pages build their list in the browser, so a scheduled fetch sees an empty page. Open MCA yourself."
@@ -108,24 +107,6 @@
       "seen": "2026-12-18T09:39:34.387Z"
     },
     {
-      "id": "gst:2026-11-25-08-2026-Central-Tax-Amendment-in-CGST-Rules-2017-",
-      "source": "gst",
-      "sourceName": "GST and CBIC",
-      "title": "08/2026- Central Tax-Amendment in CGST Rules,2017.",
-      "date": "2026-11-25",
-      "url": "https://taxinformation.cbic.gov.in/",
-      "seen": "2026-12-18T09:39:52.898Z"
-    },
-    {
-      "id": "gst:endum-for-CGST-Amendment-rules-2026-issued-vide-notification-05-2026-Central-Tax",
-      "source": "gst",
-      "sourceName": "GST and CBIC",
-      "title": "Corrigendum-Corrigendum for CGST Amendment rules 2026 issued vide notification 05/2026-Central Tax",
-      "date": "2026-11-25",
-      "url": "https://taxinformation.cbic.gov.in/",
-      "seen": "2026-12-18T09:39:52.898Z"
-    },
-    {
       "id": "itd:o-another-IFSC-unit-engaged-in-aircraft-leasing-subject-to-furnishing-the-prescr",
       "source": "itd",
       "sourceName": "Income Tax",
@@ -133,24 +114,6 @@
       "date": "2026-11-06",
       "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-11/Notification-No-141-2026.pdf",
       "seen": "2026-12-18T09:39:34.387Z"
-    },
-    {
-      "id": "gst:a-special-procedure-under-Section-148-for-payment-of-tax-under-the-Toll-Operate-",
-      "source": "gst",
-      "sourceName": "GST and CBIC",
-      "title": "10/2026-Central Tax (Rate)-Seeks to notify a special procedure under Section 148 for payment of tax under the Toll-Operate-...",
-      "date": "2026-10-28",
-      "url": "https://taxinformation.cbic.gov.in/",
-      "seen": "2026-12-18T09:39:52.898Z"
-    },
-    {
-      "id": "gst:dure-under-Section-148-for-payment-of-tax-under-the-Toll-Operate-Transfer-model-",
-      "source": "gst",
-      "sourceName": "GST and CBIC",
-      "title": "10/2026-Central Tax (Rate)-Seeks to notify a special procedure under Section 148 for payment of tax under the Toll-Operate-Transfer model.",
-      "date": "2026-10-28",
-      "url": "https://taxinformation.cbic.gov.in/",
-      "seen": "2026-12-18T09:39:52.898Z"
     }
   ]
 }
