@@ -1,0 +1,37 @@
+name: Update vacancies
+
+on:
+  schedule:
+    - cron: "0 2,8,14,20 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Read the careers pages
+        run: node checker/check.mjs
+
+      - name: Read the official regulatory pages
+        run: node checker/updates.mjs
+
+      - name: Save jobs.json if anything changed
+        run: |
+          git config user.name "laadle-bot"
+          git config user.email "laadle-bot@users.noreply.github.com"
+          if git diff --quiet jobs.json updates.json; then
+            echo "No change this run."
+          else
+            git add jobs.json updates.json
+            git commit -m "Vacancies: $(date -u +%Y-%m-%dT%H:%MZ)"
+            git push
+          fi
