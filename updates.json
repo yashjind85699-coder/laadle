@@ -1,16 +1,16 @@
 {
-  "updated": "2026-12-18T11:31:03.987Z",
+  "updated": "2026-12-18T14:42:42.449Z",
   "sources": {
     "gst": {
       "status": "unreadable",
-      "checked": "2026-12-18T11:31:03.987Z",
+      "checked": "2026-12-18T14:42:42.449Z",
       "url": "https://taxinformation.cbic.gov.in/",
       "note": "CBIC's own Tax Information portal, Latest Updates block (notifications and circulars).",
       "error": "fetch failed"
     },
     "itd": {
       "status": "ok",
-      "checked": "2026-12-18T11:31:03.987Z",
+      "checked": "2026-12-18T14:42:42.449Z",
       "count": 10,
       "newest": "2026-12-16",
       "url": "https://www.incometax.gov.in/iec/foportal/latest-news?year=2026",
@@ -18,7 +18,7 @@
     },
     "mca": {
       "status": "manual",
-      "checked": "2026-12-18T11:31:03.987Z",
+      "checked": "2026-12-18T14:42:42.449Z",
       "url": "https://www.mca.gov.in/content/mca/global/en/notifications-tender/circulars.html",
       "note": "Ministry of Corporate Affairs circulars page.",
       "why": "The MCA listing pages build their list in the browser, so a scheduled fetch sees an empty page. Open MCA yourself."
