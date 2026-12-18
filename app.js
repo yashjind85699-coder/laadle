@@ -302,8 +302,17 @@
       '<div class="item-actions">' + actions + "</div></article>";
   }
 
+ function jobType(j) {
+    var text = ((j.title || "") + " " + (j.type || "")).toLowerCase();
+    if (/industrial\s*train(ee|ing)|\bca\s*industrial\b/.test(text)) return "it";
+    if (j.type === "it" || j.type === "articleship" || j.type === "trainee") return j.type;
+    if (/articleship|article\s*(ship|d\s*assistant|d\s*clerk|s\s*trainee)/.test(text)) return "articleship";
+    return "trainee";
+  }
+
   function jobCard(j) {
-    var t = j.type === "articleship" ? "Articleship" : j.type === "it" ? "Industrial training" : "Trainee role";
+    var jt = jobType(j);
+    var t = jt === "articleship" ? "Articleship" : jt === "it" ? "Industrial training" : "Trainee role";
     var fresh = j.src === "auto" && (j.seen || 0) > S.seenJobs;
     var b = '<span class="badge soft plain">' + esc(t) + "</span>";
     if (fresh) b = '<span class="badge new">NEW</span>' + b;
@@ -411,8 +420,8 @@
       if (VFILTER === "mine") return j.src === "mine";
       if (VFILTER === "icai") return !!j.source;
       if (VFILTER === "ncr") return !!j.ncr && !j.source;
-      if (VFILTER === "articleship") return j.type === "articleship" && !j.source;
-      if (VFILTER === "it") return (j.type === "it" || j.type === "trainee") && !j.source;
+     if (VFILTER === "articleship") return jobType(j) === "articleship" && !j.source;
+      if (VFILTER === "it") return (jobType(j) === "it" || jobType(j) === "trainee") && !j.source;
       return !j.source;
     });
     rows.sort(function (a, b) {
