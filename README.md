@@ -1,4 +1,4 @@
-# Laadle (लाडले)
+# Nerd
 
 An installable web app for Yash's CA articleship and industrial training search.
 39 Delhi NCR companies, their real careers pages, a to-check list, and a vacancy
