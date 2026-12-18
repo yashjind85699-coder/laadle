@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Laadle | लाडले</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e8590c">
+<meta name="description" content="Laadle tracks industrial training and articleship openings at 39 Delhi NCR companies, plus ICAI notices.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Laadle">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="appbar">
+  <img src="icons/icon.svg" alt="" width="30" height="30">
+  <div class="brand"><b>Laadle</b><span>लाडले</span></div>
+  <span id="netdot" class="dot" title="Online"></span>
+</header>
+
+<main id="main">
+  <!-- TODAY -->
+  <section id="view-today" class="view">
+    <div class="hero">
+      <p class="hero-kicker" id="todayDate"></p>
+      <h1 id="todayTitle">Loading…</h1>
+      <p class="hero-sub" id="todaySub"></p>
+    </div>
+
+    <div class="statrow" id="stats"></div>
+
+    <div id="todayDue"></div>
+    <div id="todayNew"></div>
+    <div id="todayClosing"></div>
+  </section>
+
+  <!-- COMPANIES -->
+  <section id="view-companies" class="view" hidden>
+    <div class="toolbar">
+      <div class="searchwrap">
+        <input id="q" type="search" placeholder="Search company or city" autocomplete="off" aria-label="Search companies">
+        <button id="qclear" class="qclear" aria-label="Clear search" hidden>×</button>
+      </div>
+      <div class="chips" id="chips-tier"></div>
+      <div class="chips" id="chips-city"></div>
+      <div class="sortrow">
+        <span id="count" class="muted"></span>
+        <label class="sortlabel">Sort
+          <select id="sort">
+            <option value="best">Best first</option>
+            <option value="name">A to Z</option>
+            <option value="salary">Highest salary</option>
+            <option value="due">Least recently checked</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <div id="list"></div>
+  </section>
+
+  <!-- VACANCIES -->
+  <section id="view-vacancies" class="view" hidden>
+    <div class="panel" id="vacmeta"></div>
+    <div class="chips" id="chips-vac"></div>
+    <div id="vlist"></div>
+    <details class="statusbox" id="statusbox">
+      <summary>Check status of all 39 companies</summary>
+      <div id="statuslist"></div>
+    </details>
+  </section>
+
+  <!-- MORE -->
+  <section id="view-more" class="view" hidden>
+    <div class="panel">
+      <h2 class="h2">Install on your phone</h2>
+      <p class="muted" id="installHint">Install Laadle so it opens like an app and works offline.</p>
+      <button class="btn wide" id="install2" hidden>Install Laadle</button>
+    </div>
+
+    <div class="panel">
+      <h2 class="h2">Checking</h2>
+      <label class="field">
+        <span>Ask me to re-check a company after</span>
+        <select id="interval">
+          <option value="1">1 day</option>
+          <option value="3">3 days</option>
+          <option value="7">7 days</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Vacancy feed link (from your GitHub checker)</span>
+        <input id="feed" type="url" inputmode="url" placeholder="https://raw.githubusercontent.com/…/jobs.json" autocomplete="off">
+      </label>
+      <button class="btn ghost" id="feedcheck">Check this feed now</button>
+      <p class="muted small" id="feedstatus"></p>
+    </div>
+
+    <div class="panel">
+      <h2 class="h2">Your data</h2>
+      <p class="muted small">Checks, statuses and your own vacancy list are saved in this browser only.</p>
+      <button class="btn ghost" id="backup">Show backup text</button>
+      <button class="btn ghost" id="restore">Restore from text</button>
+      <textarea id="backuptext" class="ta" rows="6" hidden placeholder="Paste your backup here, then tap Save"></textarea>
+      <button class="btn" id="saverestore" hidden>Save this backup</button>
+    </div>
+
+    <div class="panel">
+      <h2 class="h2">Other websites</h2>
+      <div id="sites"></div>
+    </div>
+
+    <div class="panel">
+      <h2 class="h2">What this app can and cannot do</h2>
+      <ul class="honest">
+        <li>Careers links: all 39 opened and checked by hand on 18 Dec 2026, and every one goes straight to that company's own careers or jobs page.</li>
+        <li>Automatic checking: the GitHub checker reads 7 of the 39 companies reliably, plus ICAI's own NIRC vacancy board. For the other 32 the app can only open the page for you, so it never says "no vacancies" when it simply could not look.</li>
+        <li>ICAI notices come from ICAI's own Northern India Regional Council board. That board has not posted anything since Nov 2024, so those notices are shown as an archive, never mixed into today's list.</li>
+        <li>Nothing is sent to any company from here. You apply yourself.</li>
+      </ul>
+      <p class="muted small">Data version <span id="ver"></span></p>
+    </div>
+  </section>
+</main>
+
+<nav class="tabbar" id="tabbar">
+  <button data-tab="today"><i>☀</i>Today</button>
+  <button data-tab="companies"><i>▤</i>Companies</button>
+  <button data-tab="vacancies"><i>✦</i>Vacancies</button>
+  <button data-tab="more"><i>⋯</i>More</button>
+</nav>
+
+<div class="sheetwrap" id="sheetwrap" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-head">
+      <h2 id="sheetTitle"></h2>
+      <button class="x" id="sheetClose" aria-label="Close">×</button>
+    </div>
+    <div id="sheetBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
