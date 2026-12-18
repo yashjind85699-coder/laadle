@@ -1,0 +1,181 @@
+/* Readers for careers pages the GitHub checker can read reliably.
+   Each reader returns [{ title, location, url }] or throws.
+   Tested against the live sites on 18 Dec 2026. */
+
+const UA = "Laadle-vacancy-checker/1.0 (+personal job tracker; contact: owner)";
+
+async function get(url, asJson) {
+  const res = await fetch(url, {
+    headers: { "user-agent": UA, accept: asJson ? "application/json" : "text/html,*/*" },
+    redirect: "follow",
+    signal: AbortSignal.timeout(25000)
+  });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  return asJson ? res.json() : res.text();
+}
+
+function strip(html) {
+  return html
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&#39;|&rsquo;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function abs(base, href) {
+  try { return new URL(href, base).toString(); } catch (e) { return href; }
+}
+
+/* ---- JSON job APIs ---- */
+
+export async function lever(url) {
+  const data = await get(url, true);
+  if (!Array.isArray(data)) throw new Error("not a Lever list");
+  return data.map((j) => ({
+    title: j.text || "",
+    location: (j.categories && (j.categories.location || (j.categories.allLocations || []).join(", "))) || "",
+    url: j.hostedUrl || j.applyUrl || ""
+  }));
+}
+
+export async function recruitee(url) {
+  const data = await get(url, true);
+  const offers = Array.isArray(data) ? data : data.offers || [];
+  if (!Array.isArray(offers)) throw new Error("not a Recruitee list");
+  return offers.map((o) => ({
+    title: o.title || "",
+    location: [o.city, o.state_name, o.country_code].filter(Boolean).join(", "),
+    url: o.careers_url || o.url || ""
+  }));
+}
+
+export async function workable(url) {
+  const data = await get(url, true);
+  const jobs = data.jobs || (Array.isArray(data) ? data : []);
+  if (!Array.isArray(jobs)) throw new Error("not a Workable list");
+  return jobs.map((j) => ({
+    title: j.title || "",
+    location: [j.city, j.state, j.country].filter(Boolean).join(", "),
+    url: j.url || j.shortlink || (j.shortcode ? "https://apply.workable.com/j/" + j.shortcode : "")
+  }));
+}
+
+/* ---- HTML job lists ---- */
+
+/* TalentBrew / Radancy sites (jobs.citi.com, search.jobs.barclays):
+   each posting is <a href="/job/..." data-job-id="..."><h2>Title</h2><span class="job-location">…</span></a> */
+export async function talentbrew(url) {
+  const html = await get(url, false);
+  if (!/data-job-id|class="job"/i.test(html)) throw new Error("no job cards in page");
+  const out = [];
+  const re = /<a\b[^>]*href="([^"]*\/job\/[^"]*)"[^>]*>([\s\S]*?)<\/a>/gi;
+  let m;
+  while ((m = re.exec(html))) {
+    const href = m[1];
+    const inner = m[2];
+    const h2 = inner.match(/<h2[^>]*>([\s\S]*?)<\/h2>/i);
+    const loc = inner.match(/class="[^"]*job-location[^"]*"[^>]*>([\s\S]*?)<\/span>/i);
+    const title = strip(h2 ? h2[1] : inner);
+    if (!title) continue;
+    out.push({
+      title,
+      location: loc ? strip(loc[1]) : "",
+      url: abs(url, href)
+    });
+  }
+  return out;
+}
+
+/* SAP SuccessFactors career sites (careers.ey.com, southasiacareers.deloitte.com):
+   rows are <tr class="data-row"> with <a class="jobTitle-link" href="/job/...">Title</a>
+   and a <td class="colLocation">. */
+export async function successfactors(url) {
+  const html = await get(url, false);
+  if (!/jobTitle-link|data-row/i.test(html)) throw new Error("no job rows in page");
+  const out = [];
+  const re = /<a\b[^>]*class="[^"]*jobTitle-link[^"]*"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi;
+  let m;
+  while ((m = re.exec(html))) {
+    const title = strip(m[2]);
+    if (!title) continue;
+    const after = html.slice(m.index, m.index + 1200);
+    const loc = after.match(/class="[^"]*colLocation[^"]*"[^>]*>([\s\S]*?)<\/td>/i);
+    out.push({
+      title,
+      location: loc ? strip(loc[1]) : "",
+      url: abs(url, m[1])
+    });
+  }
+  return out;
+}
+
+
+/* Workday CXS API (POST). cfg carries the cxs url; searchText narrows the list. */
+export async function workday(url, search) {
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "content-type": "application/json", "user-agent": UA, accept: "application/json" },
+    body: JSON.stringify({ appliedFacets: {}, limit: 20, offset: 0, searchText: search || "" }),
+    signal: AbortSignal.timeout(25000)
+  });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const data = await res.json();
+  const posts = data.jobPostings || [];
+  if (!Array.isArray(posts)) throw new Error("not a Workday list");
+  const base = new URL(url);
+  return posts.map((j) => ({
+    title: j.title || "",
+    location: j.locationsText || "",
+    url: j.externalPath ? base.origin + j.externalPath : ""
+  }));
+}
+
+
+/* ICAI NIRC article vacancy board (nirc.icai.org).
+   The page is a plain PHP listing: one block per notice, each ending with
+   "-- View More --". We strip the markup to text and read the fields from it,
+   which survives the site's table layout changes better than selectors would. */
+export function parseNirc(text) {
+  const chunks = text.split(/--\s*View More\s*--/i);
+  const out = [];
+  for (const raw of chunks) {
+    const chunk = raw.replace(/[\s\S]*?Showing Results:/, " ").replace(/\s+/g, " ").trim();
+    if (!chunk) continue;
+    const m = chunk.match(/^(.*?)\s*Details\s+(\d{1,2}\s+[A-Za-z]{3}\s+\d{4})\s+Position:\s*(.*?)\s+Area:\s*(.*?)\s+Pincode:\s*(\d{0,6})\s+Address:\s*(.*)$/);
+    if (!m) continue;
+    const firm = m[1].replace(/^[\s\-–—|#]+/, "").trim();
+    if (!firm || firm.length > 90) continue;
+    out.push({
+      firm,
+      date: m[2],
+      position: m[3].trim(),
+      area: m[4].trim(),
+      pincode: m[5].trim(),
+      address: m[6].trim()
+    });
+  }
+  return out;
+}
+
+export async function nirc(url) {
+  const html = await get(url, false);
+  const notices = parseNirc(strip(html));
+  if (!notices.length) throw new Error("no notices in page");
+  return notices.map((n) => ({
+    title: n.position,
+    location: [n.area, n.pincode].filter(Boolean).join(", "),
+    url,
+    date: n.date,
+    firm: n.firm,
+    position: n.position
+  }));
+}
+
+export const READERS = { lever, recruitee, workable, talentbrew, successfactors, workday, nirc };

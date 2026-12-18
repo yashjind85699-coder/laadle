@@ -1,0 +1,43 @@
+{
+  "paytm": {
+    "mode": "lever",
+    "urls": ["https://api.lever.co/v0/postings/paytm?mode=json"]
+  },
+  "lenskart": {
+    "mode": "recruitee",
+    "urls": ["https://lenskartcareers.recruitee.com/api/offers/"]
+  },
+  "citi": {
+    "mode": "talentbrew",
+    "urls": [
+      "https://jobs.citi.com/search-jobs/intern/India",
+      "https://jobs.citi.com/search-jobs/trainee/India"
+    ]
+  },
+  "barclays": {
+    "mode": "talentbrew",
+    "urls": [
+      "https://search.jobs.barclays/search-jobs/intern/India",
+      "https://search.jobs.barclays/search-jobs/trainee/India"
+    ]
+  },
+  "ey": {
+    "mode": "successfactors",
+    "urls": [
+      "https://careers.ey.com/ey/search/?q=intern&locationsearch=India",
+      "https://careers.ey.com/ey/search/?q=trainee&locationsearch=India"
+    ]
+  },
+  "deloitte": {
+    "mode": "successfactors",
+    "urls": [
+      "https://southasiacareers.deloitte.com/search/?q=intern&locationsearch=India",
+      "https://southasiacareers.deloitte.com/search/?q=trainee&locationsearch=India"
+    ]
+  },
+  "fti": {
+    "mode": "workday",
+    "urls": ["https://fticonsulting.wd108.myworkdayjobs.com/wday/cxs/fticonsulting/FTIConsultingCareers/jobs"],
+    "search": "intern"
+  }
+}

@@ -1,0 +1,1658 @@
+{
+ "note": "Full Delhi NCR list from the MSC industrial-training PDF, with the PDF text-extraction damage repaired and duplicates merged. Not shown in the app: Yash asked for only the 41 priority companies there.",
+ "source_rows": 216,
+ "clean_rows": 206,
+ "companies": [
+  {
+   "name": "DE Shaw",
+   "city": "Gurgaon",
+   "salary": "₹1,25,000",
+   "salaryNum": 125000,
+   "tier": 1,
+   "note": ""
+  },
+  {
+   "name": "Citi",
+   "city": "Gurgaon",
+   "salary": "₹75,000 / ₹50,000",
+   "salaryNum": 75000,
+   "tier": 1,
+   "note": ""
+  },
+  {
+   "name": "Barclays",
+   "city": "Noida/Gurgaon",
+   "salary": "₹50,000",
+   "salaryNum": 50000,
+   "tier": 1,
+   "note": ""
+  },
+  {
+   "name": "Microsoft",
+   "city": "Gurgaon",
+   "salary": "₹50,000",
+   "salaryNum": 50000,
+   "tier": 1,
+   "note": "But not sure if still hires"
+  },
+  {
+   "name": "HSBC",
+   "city": "Gurgaon",
+   "salary": "₹40,000",
+   "salaryNum": 40000,
+   "tier": 1,
+   "note": ""
+  },
+  {
+   "name": "Blinkit",
+   "city": "Gurgaon",
+   "salary": "₹35,000",
+   "salaryNum": 35000,
+   "tier": 1,
+   "note": ""
+  },
+  {
+   "name": "Airtel",
+   "city": "Gurgaon",
+   "salary": "₹25,000",
+   "salaryNum": 25000,
+   "tier": 1,
+   "note": ""
+  },
+  {
+   "name": "Avery Dennison",
+   "city": "Gurgaon",
+   "salary": "₹35,000",
+   "salaryNum": 35000,
+   "tier": 2,
+   "note": ""
+  },
+  {
+   "name": "Corning",
+   "city": "Gurgaon",
+   "salary": "₹35,000",
+   "salaryNum": 35000,
+   "tier": 2,
+   "note": ""
+  },
+  {
+   "name": "DBS Bank",
+   "city": "Gurgaon",
+   "salary": "₹35,000",
+   "salaryNum": 35000,
+   "tier": 2,
+   "note": ""
+  },
+  {
+   "name": "Mizuho Bank",
+   "city": "Gurgaon",
+   "salary": "₹35,000",
+   "salaryNum": 35000,
+   "tier": 2,
+   "note": ""
+  },
+  {
+   "name": "Aditya Birla Finance",
+   "city": "Delhi",
+   "salary": "₹30,000",
+   "salaryNum": 30000,
+   "tier": 2,
+   "note": ""
+  },
+  {
+   "name": "Consilio",
+   "city": "Delhi",
+   "salary": "₹30,000",
+   "salaryNum": 30000,
+   "tier": 2,
+   "note": ""
+  },
+  {
+   "name": "HDFC Bank",
+   "city": "Gurgaon",
+   "salary": "₹30,000",
+   "salaryNum": 30000,
+   "tier": 2,
+   "note": ""
+  },
+  {
+   "name": "PayU",
+   "city": "Gurgaon",
+   "salary": "₹30,000",
+   "salaryNum": 30000,
+   "tier": 2,
+   "note": ""
+  },
+  {
+   "name": "Philips Signify",
+   "city": "Gurgaon",
+   "salary": "₹30,000",
+   "salaryNum": 30000,
+   "tier": 2,
+   "note": ""
+  },
+  {
+   "name": "Reckitt India",
+   "city": "Gurgaon",
+   "salary": "₹30,000",
+   "salaryNum": 30000,
+   "tier": 2,
+   "note": ""
+  },
+  {
+   "name": "CarDekho",
+   "city": "Gurgaon",
+   "salary": "₹25,000",
+   "salaryNum": 25000,
+   "tier": 2,
+   "note": ""
+  },
+  {
+   "name": "Cars24",
+   "city": "Gurgaon",
+   "salary": "₹25,000",
+   "salaryNum": 25000,
+   "tier": 2,
+   "note": ""
+  },
+  {
+   "name": "FTI Consulting",
+   "city": "Delhi",
+   "salary": "₹25,000",
+   "salaryNum": 25000,
+   "tier": 2,
+   "note": ""
+  },
+  {
+   "name": "Hindustan Times",
+   "city": "Delhi",
+   "salary": "₹25,000",
+   "salaryNum": 25000,
+   "tier": 2,
+   "note": ""
+  },
+  {
+   "name": "Inflection Point Ventures",
+   "city": "Gurgaon",
+   "salary": "₹25,000",
+   "salaryNum": 25000,
+   "tier": 2,
+   "note": ""
+  },
+  {
+   "name": "InterGlobe Aviation",
+   "city": "Gurgaon",
+   "salary": "₹25,000",
+   "salaryNum": 25000,
+   "tier": 2,
+   "note": ""
+  },
+  {
+   "name": "Lenskart",
+   "city": "Gurgaon",
+   "salary": "₹25,000",
+   "salaryNum": 25000,
+   "tier": 2,
+   "note": ""
+  },
+  {
+   "name": "MobiKwik",
+   "city": "Gurgaon",
+   "salary": "₹25,000",
+   "salaryNum": 25000,
+   "tier": 2,
+   "note": ""
+  },
+  {
+   "name": "PepsiCo",
+   "city": "Gurgaon",
+   "salary": "₹25,000",
+   "salaryNum": 25000,
+   "tier": 2,
+   "note": ""
+  },
+  {
+   "name": "Schneider Electric",
+   "city": "Gurgaon",
+   "salary": "₹25,000",
+   "salaryNum": 25000,
+   "tier": 2,
+   "note": ""
+  },
+  {
+   "name": "The Man Company",
+   "city": "Gurgaon",
+   "salary": "₹25,000",
+   "salaryNum": 25000,
+   "tier": 2,
+   "note": ""
+  },
+  {
+   "name": "1MG",
+   "city": "Gurgaon",
+   "salary": "₹20,000",
+   "salaryNum": 20000,
+   "tier": 2,
+   "note": ""
+  },
+  {
+   "name": "Dabur India",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 2,
+   "note": ""
+  },
+  {
+   "name": "Paytm",
+   "city": "Noida",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 2,
+   "note": ""
+  },
+  {
+   "name": "Physics Wallah",
+   "city": "Noida",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 2,
+   "note": ""
+  },
+  {
+   "name": "Reliance MET",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 2,
+   "note": ""
+  },
+  {
+   "name": "Urban Company",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 2,
+   "note": ""
+  },
+  {
+   "name": "World Bank",
+   "city": "Delhi",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 2,
+   "note": ""
+  },
+  {
+   "name": "NTPC",
+   "city": "Delhi",
+   "salary": "₹60,000",
+   "salaryNum": 60000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Daikin",
+   "city": "Gurgaon",
+   "salary": "₹50,000",
+   "salaryNum": 50000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "PI Industries",
+   "city": "Gurgaon",
+   "salary": "₹30,000",
+   "salaryNum": 30000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Valueon Advisor",
+   "city": "Gurgaon",
+   "salary": "₹30,000",
+   "salaryNum": 30000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Viney Corp",
+   "city": "Gurgaon",
+   "salary": "₹30,000",
+   "salaryNum": 30000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "VMart Retail",
+   "city": "Gurgaon",
+   "salary": "₹30,000",
+   "salaryNum": 30000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Anand Group",
+   "city": "Delhi",
+   "salary": "₹25,000",
+   "salaryNum": 25000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Axis Bank",
+   "city": "Gurgaon",
+   "salary": "₹25,000",
+   "salaryNum": 25000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Bata",
+   "city": "Gurgaon",
+   "salary": "₹25,000",
+   "salaryNum": 25000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Bharat Electronics Limited",
+   "city": "Ghaziabad",
+   "salary": "₹25,000",
+   "salaryNum": 25000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Campus Shoes",
+   "city": "Gurgaon",
+   "salary": "₹25,000",
+   "salaryNum": 25000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Care Health Insurance",
+   "city": "Gurgaon",
+   "salary": "₹25,000",
+   "salaryNum": 25000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "ESME Consumer",
+   "city": "Gurgaon",
+   "salary": "₹25,000",
+   "salaryNum": 25000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Havells India",
+   "city": "Delhi",
+   "salary": "₹25,000",
+   "salaryNum": 25000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "HealthKart",
+   "city": "Gurgaon",
+   "salary": "₹25,000",
+   "salaryNum": 25000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Hero Moto Corp",
+   "city": "Gurgaon",
+   "salary": "₹25,000",
+   "salaryNum": 25000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Hindware",
+   "city": "Delhi",
+   "salary": "₹25,000",
+   "salaryNum": 25000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "KLJ India",
+   "city": "Delhi",
+   "salary": "₹25,000",
+   "salaryNum": 25000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Kotak Mahindra Trusteeship Services Ltd",
+   "city": "Gurgaon",
+   "salary": "₹25,000",
+   "salaryNum": 25000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Lalpath Labs",
+   "city": "Gurgaon",
+   "salary": "₹25,000",
+   "salaryNum": 25000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Morning Star",
+   "city": "Noida",
+   "salary": "₹25,000",
+   "salaryNum": 25000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Morris Garages",
+   "city": "Gurgaon",
+   "salary": "₹25,000",
+   "salaryNum": 25000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Motorola",
+   "city": "Gurgaon",
+   "salary": "₹25,000",
+   "salaryNum": 25000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Nestle",
+   "city": "Gurgaon",
+   "salary": "₹25,000",
+   "salaryNum": 25000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "ONGC",
+   "city": "Delhi",
+   "salary": "₹25,000",
+   "salaryNum": 25000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "SAEL",
+   "city": "Delhi",
+   "salary": "₹25,000",
+   "salaryNum": 25000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Stryker India",
+   "city": "Gurgaon",
+   "salary": "₹25,000",
+   "salaryNum": 25000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "WedMeGood",
+   "city": "Delhi",
+   "salary": "₹25,000",
+   "salaryNum": 25000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Zupee",
+   "city": "Gurgaon",
+   "salary": "₹25,000",
+   "salaryNum": 25000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Indian Oil Corp Limited",
+   "city": "Gurgaon",
+   "salary": "₹22,000",
+   "salaryNum": 22000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "JSW MG Motor India Pvt Ltd",
+   "city": "Gurgaon",
+   "salary": "₹22,000",
+   "salaryNum": 22000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Apraava Energy",
+   "city": "Delhi",
+   "salary": "₹20,000",
+   "salaryNum": 20000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Azure Power",
+   "city": "Gurgaon",
+   "salary": "₹20,000",
+   "salaryNum": 20000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Bharat Petroleum Corporation Limited (BPCL)",
+   "city": "Noida",
+   "salary": "₹20,000",
+   "salaryNum": 20000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Canara HSBC Life",
+   "city": "Gurgaon",
+   "salary": "₹20,000",
+   "salaryNum": 20000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Canon India",
+   "city": "Gurgaon",
+   "salary": "₹20,000",
+   "salaryNum": 20000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Capwisefin",
+   "city": "Gurgaon",
+   "salary": "₹20,000",
+   "salaryNum": 20000,
+   "tier": 3,
+   "note": "Good Domain"
+  },
+  {
+   "name": "Centricity",
+   "city": "Gurgaon",
+   "salary": "₹20,000",
+   "salaryNum": 20000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Centrum India",
+   "city": "Gurgaon",
+   "salary": "₹20,000",
+   "salaryNum": 20000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "DLF",
+   "city": "Delhi",
+   "salary": "₹20,000",
+   "salaryNum": 20000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "DMI Housing Finance",
+   "city": "Delhi",
+   "salary": "₹20,000",
+   "salaryNum": 20000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Domino's (Jubilant FoodWorks)",
+   "city": "Delhi",
+   "salary": "₹20,000",
+   "salaryNum": 20000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Honda",
+   "city": "Noida",
+   "salary": "₹20,000",
+   "salaryNum": 20000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Honeywell",
+   "city": "Gurgaon",
+   "salary": "₹20,000",
+   "salaryNum": 20000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Jakson Group",
+   "city": "Noida",
+   "salary": "₹20,000",
+   "salaryNum": 20000,
+   "tier": 3,
+   "note": "Good Domain"
+  },
+  {
+   "name": "Limeroad",
+   "city": "Gurgaon",
+   "salary": "₹20,000",
+   "salaryNum": 20000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Mankind Pharma",
+   "city": "Delhi",
+   "salary": "₹20,000",
+   "salaryNum": 20000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "OYO",
+   "city": "Gurgaon",
+   "salary": "₹20,000",
+   "salaryNum": 20000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Pernod Ricard",
+   "city": "Delhi",
+   "salary": "₹20,000",
+   "salaryNum": 20000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Spinny",
+   "city": "Gurgaon",
+   "salary": "₹20,000",
+   "salaryNum": 20000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "SRF",
+   "city": "Gurgaon",
+   "salary": "₹20,000",
+   "salaryNum": 20000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Taxmann",
+   "city": "Delhi",
+   "salary": "₹20,000",
+   "salaryNum": 20000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Ayvens",
+   "city": "Gurgaon",
+   "salary": "₹18,000",
+   "salaryNum": 18000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Niva Bupa",
+   "city": "Gurgaon",
+   "salary": "₹15,000",
+   "salaryNum": 15000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "BHEL",
+   "city": "Delhi",
+   "salary": "₹12,000",
+   "salaryNum": 12000,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Bajaj Capital",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Bellavita",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Blackberry",
+   "city": "Delhi",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "BMW",
+   "city": "Delhi",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Bombay Shaving Company",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Brillon Consumer Products",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Business Next",
+   "city": "Noida",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Capgrid",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Carlsberg",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Chambal Fertilizers",
+   "city": "Delhi",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Coca-Cola",
+   "city": "Delhi",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Ethos Watches",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "GE HealthCare",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "GE Power",
+   "city": "Noida",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Grey Orange",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "HCL Tech",
+   "city": "Noida",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "HeadsUp B2B",
+   "city": "Delhi",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Indiamart Intermesh Ltd",
+   "city": "Delhi",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "JK Paper Limited",
+   "city": "Delhi",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "JLL",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Joveo",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "KFC",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Louis Dreyfus Company",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Mahindra Defence",
+   "city": "Faridabad",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Mohan Clothing Company",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "National Industrial Corridor Development Corporation Ltd",
+   "city": "Delhi",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "National Investment and Infrastructure Fund (NIIF)",
+   "city": "Delhi",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "National Pension System Trust",
+   "city": "Delhi",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "NBCC (India) Ltd.",
+   "city": "Delhi",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "NEC Corporation India",
+   "city": "Noida",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "NHPC",
+   "city": "Faridabad",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Nomad Pizza",
+   "city": "Delhi",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "OakNorth",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "OfBusiness",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Orbit Financial Services",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Oxygo",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Piramal Pharma Limited",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "REC",
+   "city": "Delhi",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Renew Power",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Share India",
+   "city": "Noida",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Shiprocket",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Shivalik Small Finance Bank",
+   "city": "Noida",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Solar Energy Corporation of India Limited (SECI)",
+   "city": "Delhi",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": "",
+   "also": [
+    "Solar Energy Corporation of India Ltd (SECI)"
+   ]
+  },
+  {
+   "name": "Somany Ceramics",
+   "city": "Noida",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Somany Impresa",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Stride One",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "UNIVO Education",
+   "city": "Noida",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Urbanic",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Valvoline",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Wheelseye",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Whirlpool Corporation",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "WIOM",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Wishlink",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 3,
+   "note": ""
+  },
+  {
+   "name": "Haashi Corp",
+   "city": "Noida",
+   "salary": "₹30,000",
+   "salaryNum": 30000,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "M2K Group",
+   "city": "Delhi",
+   "salary": "₹30,000",
+   "salaryNum": 30000,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "Clix Capital",
+   "city": "Gurgaon",
+   "salary": "₹25,000",
+   "salaryNum": 25000,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "Dalmiabharat",
+   "city": "Delhi",
+   "salary": "₹25,000",
+   "salaryNum": 25000,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "Plan & Serve Consultancy",
+   "city": "Gurgaon",
+   "salary": "₹25,000",
+   "salaryNum": 25000,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "International Travel House",
+   "city": "Delhi",
+   "salary": "₹22,000",
+   "salaryNum": 22000,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "Jubilant Ingrevia Limited",
+   "city": "Delhi",
+   "salary": "₹22,000",
+   "salaryNum": 22000,
+   "tier": 4,
+   "note": "Not Sure if they are hiring at present"
+  },
+  {
+   "name": "BSES Yamuna Power Ltd",
+   "city": "Delhi",
+   "salary": "₹20,000",
+   "salaryNum": 20000,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "Pramerica Life Insurance",
+   "city": "Gurgaon",
+   "salary": "₹20,000",
+   "salaryNum": 20000,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "QSS Global",
+   "city": "Delhi",
+   "salary": "₹20,000",
+   "salaryNum": 20000,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "SIS India",
+   "city": "Delhi",
+   "salary": "₹20,000",
+   "salaryNum": 20000,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "Agrevolution",
+   "city": "Gurgaon",
+   "salary": "₹15,000",
+   "salaryNum": 15000,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "Fenesta Building Systems Private Limited",
+   "city": "Gurgaon",
+   "salary": "₹15,000",
+   "salaryNum": 15000,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "91 Square Feet",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "Almondz Global Securities",
+   "city": "Delhi",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "Arch Bridge Capital",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "Arise LLP",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "Artsan India",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "BLS International",
+   "city": "Delhi",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "Burger Singh",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "Calcom Vision Ltd",
+   "city": "Noida",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "Complete Circle Wealth",
+   "city": "Delhi",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "D.Light",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "DeHaat",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "Dynamic Orbits",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "Emaar India",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "Encore Capital Group",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "Genpact",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "IEX India",
+   "city": "Noida",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "IHCL",
+   "city": "Delhi",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "Indifi",
+   "city": "Delhi",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "Indigrid",
+   "city": "Noida",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "Innovaccer",
+   "city": "Noida",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "Jindal Stainless",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "KAS Direct Sourcing",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "Krishna Maruti Ltd.",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "LabBuddy",
+   "city": "Delhi",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "Leaseplan",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "MaxOp Engineering",
+   "city": "Delhi",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "Medtronic",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "Midland Credit Management, Encore Capital",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "Noventis IT",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "Orange Business Services",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "Oyster Global",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "Philip Morris International",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "ProcMart",
+   "city": "Noida",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "Rebel Foods",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "Serentica",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "Shivchem Agro Limited",
+   "city": "Delhi",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "Sonalika",
+   "city": "Delhi",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "Sunsure Energy Private Limited",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "SureFin Advisors",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "SW India",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "Terra Clean Limited",
+   "city": "Delhi",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "The Leela Palace",
+   "city": "Delhi",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "Tigris Mobility Pvt Ltd",
+   "city": "Sonipat",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "Wholsum Foods",
+   "city": "Gurgaon",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 4,
+   "note": ""
+  },
+  {
+   "name": "EY",
+   "city": "Noida",
+   "salary": "₹20,000",
+   "salaryNum": 20000,
+   "tier": 5,
+   "note": "Articleship and industrial training. Listed as Decent in your PDF."
+  },
+  {
+   "name": "KPMG",
+   "city": "Gurgaon",
+   "salary": "₹20,000",
+   "salaryNum": 20000,
+   "tier": 5,
+   "note": "Articleship and industrial training. Listed as Decent in your PDF."
+  },
+  {
+   "name": "BDO",
+   "city": "Delhi NCR",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 5,
+   "note": "Articleship and industrial training. Not in your PDF."
+  },
+  {
+   "name": "Deloitte",
+   "city": "Delhi NCR",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 5,
+   "note": "Articleship and industrial training. Not in your PDF."
+  },
+  {
+   "name": "Grant Thornton",
+   "city": "Delhi NCR",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 5,
+   "note": "Articleship and industrial training. Not in your PDF."
+  },
+  {
+   "name": "PwC",
+   "city": "Delhi NCR",
+   "salary": "",
+   "salaryNum": 0,
+   "tier": 5,
+   "note": "Articleship and industrial training. Not in your PDF."
+  }
+ ]
+}
