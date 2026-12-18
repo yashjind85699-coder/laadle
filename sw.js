@@ -1,5 +1,5 @@
-/* Laadle service worker: app shell cached, vacancy feed always fresh when online. */
-var CACHE = "laadle-v1";
+/* Nerd service worker: app shell cached, vacancy feed always fresh when online. */
+var CACHE = "laadle-v6";
 var SHELL = [
   "./", "index.html", "styles.css", "data.js", "app.js", "manifest.json",
   "icons/icon.svg", "icons/icon-180.png", "icons/icon-192.png",
@@ -24,7 +24,7 @@ self.addEventListener("fetch", function (e) {
   var url = new URL(req.url);
 
   // Vacancy feed: network first, fall back to the last good copy.
-  if (url.pathname.endsWith("jobs.json")) {
+  if (url.pathname.endsWith("jobs.json") || url.pathname.endsWith("updates.json")) {
     e.respondWith(fetch(req).then(function (r) {
       var copy = r.clone();
       caches.open(CACHE).then(function (c) { c.put(req, copy); });
