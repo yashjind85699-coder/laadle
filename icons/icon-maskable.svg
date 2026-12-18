@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Nerd">
+  <rect width="512" height="512" fill="#123D33"/>
+  <rect x="140.3" y="106.9" width="32.1" height="297.6" fill="#488D70"/>
+  <path d="M173 106.9 H236.1 V404.5 H173 Z" fill="#F5F5EB"/>
+  <path d="M308 106.9 H371.1 V404.5 H308 Z" fill="#F5F5EB"/>
+  <path d="M173 106.9 H236.1 L371.1 404.5 H308 Z" fill="#F5F5EB"/>
+</svg>
