@@ -1,5 +1,5 @@
 /* Nerd service worker: app shell cached, vacancy feed always fresh when online. */
-var CACHE = "nerd-v7";
+var CACHE = "nerd-v8";
 var SHELL = [
   "./", "index.html", "styles.css", "data.js", "app.js", "manifest.json",
   "icons/icon.svg", "icons/icon-180.png", "icons/icon-192.png",

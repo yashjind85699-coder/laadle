@@ -1,8 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Nerd">
-  <rect width="512" height="512" fill="#123D33"/>
-  <rect x="140.3" y="106.9" width="32.1" height="297.6" fill="#488D70"/>
-  <path d="M173 106.9 H236.1 V404.5 H173 Z" fill="#F5F5EB"/>
-  <path d="M308 106.9 H371.1 V404.5 H308 Z" fill="#F5F5EB"/>
-  <path d="M173 106.9 H236.1 L371.1 404.5 H308 Z" fill="#F5F5EB"/>
-  <path d="M484.4 469.3 Q488 480 498.9 483.8 Q488 487.6 484.4 498.3 Q480.8 487.6 469.9 483.8 Q480.8 480 484.4 469.3 Z" fill="#6E8C84"/>
+  <rect width="512" height="512" fill="#1F4E9C"/>
+  <g fill="#FFFFFF" stroke="#FFFFFF" stroke-width="16" stroke-linejoin="round">
+    <rect x="140" y="124" width="62" height="264"/>
+    <rect x="310" y="124" width="62" height="264"/>
+    <path d="M140 124 H202 L372 388 H310 Z"/>
+  </g>
+  <circle cx="418" cy="392" r="26" fill="#9CC4FF"/>
 </svg>
