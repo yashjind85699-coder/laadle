@@ -410,12 +410,21 @@
       '<div class="item-actions"><button class="btn sm ghost" id="addvac">+ Add a vacancy I found</button>' +
       '<button class="btn sm ghost" id="refreshfeed">Refresh</button></div>';
 
-    chipRow($("chips-vac"), [
-      { value: "all", label: "All" }, { value: "ncr", label: "Delhi NCR" },
-      { value: "articleship", label: "Articleship" },
-      { value: "it", label: "Training" }, { value: "icai", label: "ICAI" }, { value: "mine", label: "My list" }
-    ], VFILTER, function (v) { VFILTER = v; renderVacancies(); });
+  var cAll = jobs.filter(function (j) { return !j.source; }).length;
+    var cNcr = jobs.filter(function (j) { return !!j.ncr && !j.source; }).length;
+    var cArt = jobs.filter(function (j) { return jobType(j) === "articleship" && !j.source; }).length;
+    var cIt = jobs.filter(function (j) { return (jobType(j) === "it" || jobType(j) === "trainee") && !j.source; }).length;
+    var cIcai = jobs.filter(function (j) { return !!j.source; }).length;
+    var cMine = jobs.filter(function (j) { return j.src === "mine"; }).length;
 
+    chipRow($("chips-vac"), [
+      { value: "all", label: "All " + cAll },
+      { value: "ncr", label: "Delhi NCR " + cNcr },
+      { value: "articleship", label: "Articleship " + cArt },
+      { value: "it", label: "Training " + cIt },
+      { value: "icai", label: "ICAI " + cIcai },
+      { value: "mine", label: "My list " + cMine }
+    ], VFILTER, function (v) { VFILTER = v; renderVacancies(); });
     var rows = jobs.filter(function (j) {
       if (VFILTER === "mine") return j.src === "mine";
       if (VFILTER === "icai") return !!j.source;
