@@ -2,23 +2,24 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Laadle | लाडले</title>
+<title>Nerd | नर्ड</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#e8590c">
-<meta name="description" content="Laadle tracks industrial training and articleship openings at 39 Delhi NCR companies, plus ICAI notices.">
+<meta name="theme-color" content="#fbf7f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121010" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Nerd tracks industrial training and articleship openings at 39 Delhi NCR companies, plus ICAI notices.">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Laadle">
+<meta name="apple-mobile-web-app-title" content="Nerd">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-<header class="appbar">
-  <img src="icons/icon.svg" alt="" width="30" height="30">
-  <div class="brand"><b>Laadle</b><span>लाडले</span></div>
+<header class="appbar" id="appbar">
+  <img src="icons/icon.svg" alt="" width="26" height="26">
+  <div class="brand"><b>Nerd</b><span>नर्ड</span></div>
   <span id="netdot" class="dot" title="Online"></span>
 </header>
 
@@ -26,12 +27,15 @@
   <!-- TODAY -->
   <section id="view-today" class="view">
     <div class="hero">
-      <p class="hero-kicker" id="todayDate"></p>
-      <h1 id="todayTitle">Loading…</h1>
-      <p class="hero-sub" id="todaySub"></p>
+      <div class="hero-text">
+        <p class="hero-kicker" id="todayDate"></p>
+        <h1 id="todayTitle">Loading</h1>
+        <p class="hero-sub" id="todaySub"></p>
+      </div>
+      <div class="ring" id="ring"><i id="ringNum">0%</i></div>
     </div>
 
-    <div class="statrow" id="stats"></div>
+    <div class="statstrip" id="stats"></div>
 
     <div id="todayDue"></div>
     <div id="todayNew"></div>
@@ -73,12 +77,19 @@
     </details>
   </section>
 
+  <!-- UPDATES -->
+  <section id="view-updates" class="view" hidden>
+    <div class="panel" id="updmeta"></div>
+    <div class="chips" id="chips-upd"></div>
+    <div id="ulist"></div>
+  </section>
+
   <!-- MORE -->
   <section id="view-more" class="view" hidden>
     <div class="panel">
       <h2 class="h2">Install on your phone</h2>
-      <p class="muted" id="installHint">Install Laadle so it opens like an app and works offline.</p>
-      <button class="btn wide" id="install2" hidden>Install Laadle</button>
+      <p class="muted small" id="installHint">Install Nerd so it opens like an app and works offline.</p>
+      <button class="btn wide" id="install2" hidden>Install Nerd</button>
     </div>
 
     <div class="panel">
@@ -119,22 +130,25 @@
         <li>Careers links: all 39 opened and checked by hand on 18 Dec 2026, and every one goes straight to that company's own careers or jobs page.</li>
         <li>Automatic checking: the GitHub checker reads 7 of the 39 companies reliably, plus ICAI's own NIRC vacancy board. For the other 32 the app can only open the page for you, so it never says "no vacancies" when it simply could not look.</li>
         <li>ICAI notices come from ICAI's own Northern India Regional Council board. That board has not posted anything since Nov 2024, so those notices are shown as an archive, never mixed into today's list.</li>
+        <li>Updates come only from official pages: CBIC's Tax Information portal, the Income Tax e-filing portal and MCA. Where a portal cannot be read by a scheduled job, the app says so instead of showing an empty list.</li>
         <li>Nothing is sent to any company from here. You apply yourself.</li>
       </ul>
-      <p class="muted small">Data version <span id="ver"></span></p>
+      <p class="muted small" style="margin-top:10px">Data version <span id="ver"></span></p>
     </div>
   </section>
 </main>
 
-<nav class="tabbar" id="tabbar">
-  <button data-tab="today"><i>☀</i>Today</button>
-  <button data-tab="companies"><i>▤</i>Companies</button>
-  <button data-tab="vacancies"><i>✦</i>Vacancies</button>
-  <button data-tab="more"><i>⋯</i>More</button>
+<nav class="tabbar" id="tabbar" role="tablist">
+  <button data-tab="today" role="tab"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Today</button>
+  <button data-tab="companies" role="tab"><svg viewBox="0 0 24 24"><path d="M4 21V6a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v15"/><path d="M12 10h6a1 1 0 0 1 1 1v10"/><path d="M3 21h18"/><path d="M7 9h2M7 13h2M7 17h2M16 14h1M16 17h1"/></svg>Companies</button>
+  <button data-tab="vacancies" role="tab"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 4.6 4.6 1.9-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M18 16l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg>Vacancies</button>
+  <button data-tab="updates" role="tab"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12h7M9 16h5"/></svg>Updates</button>
+  <button data-tab="more" role="tab"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h5M15 17h5"/><circle cx="16" cy="7" r="2.2"/><circle cx="12" cy="17" r="2.2"/></svg>More</button>
 </nav>
 
 <div class="sheetwrap" id="sheetwrap" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="grabber"></div>
     <div class="sheet-head">
       <h2 id="sheetTitle"></h2>
       <button class="x" id="sheetClose" aria-label="Close">×</button>

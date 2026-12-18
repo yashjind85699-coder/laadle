@@ -1,4 +1,4 @@
-/* Laadle app logic */
+/* Nerd app logic */
 (function () {
   "use strict";
 
@@ -16,7 +16,8 @@
     careers: {},       // companyId -> url he added himself
     manual: [],        // vacancies he added
     feedUrl: "",
-    seenJobs: 0
+    seenJobs: 0,
+    seenUpdates: 0
   };
 
   var J = { updated: null, companies: {}, jobs: [] };
@@ -54,6 +55,12 @@
     if (days === 1) return "yesterday";
     if (days < 30) return days + " days ago";
     return new Date(ts).toLocaleDateString();
+  }
+  function isoNice(iso) {
+    if (!iso) return "";
+    var d = new Date(iso + "T00:00:00");
+    if (isNaN(d)) return iso;
+    return d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
   }
   function dayStr(ts) {
     return new Date(ts).toLocaleDateString(undefined, { day: "numeric", month: "short" });
@@ -120,6 +127,74 @@
     next();
   }
 
+  /* ---------- regulatory updates ---------- */
+  var U = { updated: null, sources: {}, items: [] };
+  var updatesLoaded = false;
+
+  function loadUpdates() {
+    fetch("updates.json", { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("http " + r.status);
+      return r.json();
+    }).then(function (j) {
+      U = { updated: j.updated || null, sources: j.sources || {}, items: Array.isArray(j.items) ? j.items : [] };
+      updatesLoaded = true;
+      render();
+    }).catch(function () { updatesLoaded = true; render(); });
+  }
+
+  var UFILTER = "all";
+  var SOURCE_ORDER = ["gst", "itd", "mca"];
+
+  function renderUpdates() {
+    var items = U.items || [];
+    var okSources = SOURCE_ORDER.filter(function (k) { return U.sources[k] && U.sources[k].status === "ok"; });
+    var newest = items.length ? items[0].date : "";
+
+    var head;
+    if (!updatesLoaded) head = "Loading the updates feed";
+    else if (!U.updated) head = "No updates check has run yet.";
+    else head = okSources.length + " of 3 official sources can be read automatically.";
+    $("updmeta").innerHTML =
+      '<p style="font-weight:650;font-size:.95rem">' + esc(head) + "</p>" +
+      '<p class="muted small" style="margin-top:6px">' +
+      (U.updated
+        ? "Last checked " + relTime(new Date(U.updated).getTime()) + (newest ? " · newest item dated " + esc(isoNice(newest)) : "") + ". Only official pages are read: CBIC, the Income Tax e-filing portal and MCA."
+        : "The GitHub job writes this file. Until it runs, this tab stays empty.") +
+      "</p>" +
+      '<div style="margin-top:12px">' + SOURCE_ORDER.map(function (k) {
+        var src = U.sources[k] || {};
+        var name = { gst: "GST and CBIC", itd: "Income Tax", mca: "MCA" }[k];
+        var ok = src.status === "ok";
+        var detail = ok
+          ? (src.count || 0) + " items" + (src.newest ? " · newest " + esc(isoNice(src.newest)) : "")
+          : (src.status === "unreadable" ? "could not be read on the last check" : "cannot be read automatically");
+        return '<div class="strow wrap"><span class="nm"><b>' + name + "</b><br><span class=\"muted small\">" + detail + "</span></span>" +
+          '<a class="btn sm ghost" href="' + esc(src.url || "#") + '" target="_blank" rel="noopener noreferrer">Open ↗</a></div>';
+      }).join("") + "</div>";
+
+    var chips = [{ value: "all", label: "All" }, { value: "gst", label: "GST" }, { value: "itd", label: "Income Tax" }];
+    chipRow($("chips-upd"), chips, UFILTER, function (v) { UFILTER = v; renderUpdates(); });
+
+    var rows = items.filter(function (i) { return UFILTER === "all" || i.source === UFILTER; });
+    if (!rows.length) {
+      $("ulist").innerHTML = '<div class="empty"><div class="ico">▤</div><b>' +
+        (updatesLoaded ? "Nothing from this source yet" : "Loading") + "</b><p>" +
+        (updatesLoaded
+          ? "The check may not have run, or that portal could not be read. Open it with the button above."
+          : "Reading the official pages.") + "</p></div>";
+      return;
+    }
+    $("ulist").innerHTML = rows.map(function (i) {
+      var fresh = (i.seen || 0) > S.seenUpdates;
+      var srcName = { gst: "GST and CBIC", itd: "Income Tax", mca: "MCA" }[i.source] || i.sourceName || "";
+      return '<article class="item plain">' +
+        '<div class="vac-co">' + esc(srcName) + " · " + esc(isoNice(i.date)) + "</div>" +
+        '<div class="vac-title upd">' + esc(i.title) + "</div>" +
+        '<div class="badges">' + (fresh ? '<span class="badge new">NEW</span>' : "") + "</div>" +
+        '<div class="item-actions"><a class="btn sm ghost" href="' + esc(i.url) + '" target="_blank" rel="noopener noreferrer">Open ↗</a></div></article>';
+    }).join("");
+  }
+
   function icaiUrl() {
     var s = (DATA.sources || []).filter(function (x) { return x.id === "icai"; })[0];
     return s ? s.url : "https://nirc.icai.org/articlevacancy/viewdata.php";
@@ -151,7 +226,7 @@
     } else {
       var started = checkedRecent > 0;
       $("todayTitle").textContent = due.length
-        ? (started ? due.length + (due.length === 1 ? " company needs a look" : " companies need a look") : "Start with the first " + Math.min(6, due.length))
+        ? (started ? due.length + (due.length === 1 ? " company needs a look" : " companies need a look") : "Start with " + Math.min(6, due.length))
         : "New vacancies to see";
       $("todaySub").textContent = due.length
         ? (started
@@ -160,11 +235,14 @@
         : "The checker found something since your last visit.";
     }
 
+    var pct = Math.round((checkedRecent / CO.length) * 100);
+    var ring = $("ring");
+    if (ring) { ring.style.setProperty("--p", pct); $("ringNum").textContent = pct + "%"; }
+
     $("stats").innerHTML =
-      '<div class="stat' + (due.length ? " hot" : "") + '"><div class="n">' + due.length + '</div><div class="l">to check today</div></div>' +
-      '<div class="stat"><div class="n">' + checkedRecent + "/" + CO.length + '</div><div class="l">checked recently</div></div>' +
-      '<div class="stat' + (newJobs.length ? " hot" : "") + '"><div class="n">' + newJobs.length + '</div><div class="l">new vacancies</div></div>' +
-      '<div class="stat"><div class="n">' + allJobs().length + '</div><div class="l">vacancies on file</div></div>';
+      '<div class="stat' + (due.length ? " hot" : "") + '"><div class="n">' + due.length + '</div><div class="l">to check</div></div>' +
+      '<div class="stat"><div class="n">' + checkedRecent + '</div><div class="l">up to date</div></div>' +
+      '<div class="stat' + (newJobs.length ? " hot" : "") + '"><div class="n">' + newJobs.length + '</div><div class="l">new</div></div>';
 
     var d = "";
     if (due.length) {
@@ -190,49 +268,49 @@
   }
 
   /* ---------- company card ---------- */
-  function companyCard(c, compact) {
+  function companyCard(c) {
     var url = careersUrl(c);
     var lc = lastCheck(c);
     var fresh = lc && Date.now() - lc < 3 * 864e5;
     var st = S.status[c.id];
-    var stLabel = { applied: "Applied", interview: "Interview", offer: "Offer", nothiring: "Not hiring" }[st];
+    var stLabel = { watching: "Watching", applied: "Applied", interview: "Interview", offer: "Offer", nothiring: "Not hiring" }[st];
     var b = '<span class="badge ' + tierClass(c.tier) + '">' + TIER[c.tier] + "</span>";
-    b += '<span class="badge type">' + typeLabel(c) + "</span>";
+    b += '<span class="badge plain">' + typeLabel(c) + "</span>";
     if (stLabel) b += '<span class="badge soft">' + stLabel + "</span>";
-    if (c.verify === "found") b += '<span class="badge type">link unverified</span>';
+    if (c.verify === "found") b += '<span class="badge plain">link unverified</span>';
 
-    var actions = "";
-    if (url) {
-      actions += '<a class="btn sm" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" data-open="' + c.id + '">Open careers ↗</a>';
-    }
-    actions += '<button class="btn sm ghost" data-check="' + c.id + '">Mark checked</button>';
+    var actions = url
+      ? '<a class="btn sm" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" data-open="' + c.id + '">Careers ↗</a>'
+      : "";
+    actions += '<button class="btn sm ghost" data-check="' + c.id + '">' + (lc ? "Check again" : "Mark checked") + "</button>";
 
-    var line = lc
-      ? '<div class="checked-line' + (fresh ? " fresh" : "") + '">' + (fresh ? "✓" : "•") + " Checked " + relTime(lc) + "</div>"
-      : '<div class="checked-line">• Not checked yet</div>';
+    var line = '<div class="checked-line' + (fresh ? " fresh" : "") + '">' +
+      '<span class="tick' + (fresh ? "" : " pending") + '">' + (fresh ? "✓" : "•") + "</span>" +
+      (lc ? "Checked " + relTime(lc) : "Not checked yet") + "</div>";
 
-    var note = c.careersNote ? '<div class="item-note">' + esc(c.careersNote) + "</div>" : "";
+    var note = "";
+    if (c.careersNote) note += '<div class="item-note">' + esc(c.careersNote) + "</div>";
     if (c.note) note += '<div class="item-note">' + esc(c.note) + "</div>";
-    if (!url) note += '<div class="item-note"><b>No careers page found.</b> Tap More to add a link you find.</div>';
+    if (!url) note += '<div class="item-note"><b>No careers page found.</b> Tap the card to add a link.</div>';
 
-    return '<article class="item" data-more="' + c.id + '"><span class="chev">›</span>' +
+    return '<article class="item tap" data-more="' + c.id + '"><span class="chev">›</span>' +
       '<div class="item-main"><div class="item-body">' +
       '<div class="name">' + esc(c.name) + "</div>" +
       '<div class="meta">' + esc(c.city) + "</div></div>" +
       '<div class="sal">' + esc(c.salary || "") + "</div></div>" +
-      '<div class="badges">' + b + "</div>" +
-      note + line + '<div class="item-actions">' + actions + "</div></article>";
+      '<div class="badges">' + b + "</div>" + note + line +
+      '<div class="item-actions">' + actions + "</div></article>";
   }
 
   function jobCard(j) {
     var t = j.type === "articleship" ? "Articleship" : j.type === "it" ? "Industrial training" : "Trainee role";
     var fresh = j.src === "auto" && (j.seen || 0) > S.seenJobs;
-    var b = '<span class="badge soft">' + esc(t) + "</span>";
+    var b = '<span class="badge soft plain">' + esc(t) + "</span>";
     if (fresh) b = '<span class="badge new">NEW</span>' + b;
-    if (j.ncr) b += '<span class="badge type">Delhi NCR</span>';
-    else if (j.location) b += '<span class="badge type">outside NCR</span>';
-    if (j.count > 1) b += '<span class="badge type">' + j.count + " postings</span>";
-    if (j.source) b += '<span class="badge type">ICAI notice</span>';
+    if (j.ncr) b += '<span class="badge plain">Delhi NCR</span>';
+    else if (j.location) b += '<span class="badge plain">outside NCR</span>';
+    if (j.count > 1) b += '<span class="badge plain">' + j.count + " postings</span>";
+    if (j.source) b += '<span class="badge plain">ICAI notice</span>';
     var extra = "";
     if (j.deadline) {
       var d = Math.ceil((new Date(j.deadline + "T23:59:59").getTime() - Date.now()) / 864e5);
@@ -299,7 +377,7 @@
     $("count").textContent = "Showing " + rows.length + " of " + CO.length;
     $("list").innerHTML = rows.length
       ? rows.map(function (c) { return companyCard(c); }).join("")
-      : '<div class="empty"><b>Nothing matches</b>Try a different name, tier or city.<br><button class="btn ghost sm" id="resetf">Clear filters</button></div>';
+      : '<div class="empty"><div class="ico">⌕</div><b>Nothing matches</b><p>Try a different name, tier or city.</p><button class="btn ghost sm" id="resetf">Clear filters</button></div>';
     var rf = $("resetf");
     if (rf) rf.onclick = function () { FILTER = { tier: 0, city: "All" }; $("q").value = ""; renderCompanies(); };
   }
@@ -351,16 +429,16 @@
       icaiCard = '<div class="panel"><p style="font-weight:650">ICAI NIRC article vacancy board</p>' +
         '<p class="muted small" style="margin-top:6px">' + icaiCount + ' notices, newest ' + esc(icai.newest || "unknown") +
         '. ICAI\'s Northern India Regional Council has not posted a new notice in over a year, so these are an archive, not live openings. Kept separate so they never look like today\'s vacancies.</p>' +
-        '<div class="item-actions"><button class="btn sm ghost" data-vacfilter="icai">Show ICAI notices</button>' +
+        '<div class="item-actions"><button class="btn sm ghost" data-vacfilter="icai">Show notices</button>' +
         '<a class="btn sm ghost" href="' + esc(icaiUrl()) + '" target="_blank" rel="noopener noreferrer">Open the board ↗</a></div></div>';
     }
     $("vlist").innerHTML = icaiCard + (rows.length
       ? rows.map(jobCard).join("")
-      : '<div class="empty"><b>' + (VFILTER === "mine" ? "No vacancies added by you yet" : VFILTER === "ncr" ? "Nothing in Delhi NCR right now" : "Nothing found in the last check") + "</b>" +
+      : '<div class="empty"><div class="ico">✦</div><b>' + (VFILTER === "mine" ? "No vacancies added by you yet" : VFILTER === "ncr" ? "Nothing in Delhi NCR right now" : "Nothing found in the last check") + "</b><p>" +
         (VFILTER === "mine"
           ? "When you spot a posting yourself, add it here so the deadline shows up on Today."
           : "That does not mean there are none. " + (CO.length - autoCount) + " of the " + CO.length + " companies cannot be read automatically, so open their careers pages.") +
-        '<br><button class="btn sm ghost" data-goto="companies">Open Companies</button></div>');
+        '</p><button class="btn sm ghost" data-goto="companies">Open Companies</button></div>');
 
     var sl = "";
     if (icai) {
@@ -414,7 +492,7 @@
       '<div class="item-actions">' +
       (url ? '<a class="btn sm" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" data-open="' + id + '">Open careers ↗</a>' : "") +
       '<button class="btn sm ghost" data-check="' + id + '">Mark checked</button></div>' +
-      '<p class="h2" style="margin-top:20px">Where you stand</p><div class="seg" id="stseg">' + chips + "</div>" +
+      '<p class="micro">Where you stand</p><div class="seg" id="stseg">' + chips + "</div>" +
       '<label class="field"><span>Careers link (paste one if it is wrong or missing)</span>' +
       '<input id="curl" type="url" inputmode="url" value="' + esc(url) + '" placeholder="https://"></label>' +
       '<label class="field"><span>Note</span>' +
@@ -498,14 +576,15 @@
     renderToday();
     renderCompanies();
     renderVacancies();
+    renderUpdates();
     renderMore();
   }
 
   var currentTab = "today";
   function tab(name) {
-    if (["today", "companies", "vacancies", "more"].indexOf(name) < 0) name = "today";
+    if (["today", "companies", "vacancies", "updates", "more"].indexOf(name) < 0) name = "today";
     currentTab = name;
-    ["today", "companies", "vacancies", "more"].forEach(function (v) {
+    ["today", "companies", "vacancies", "updates", "more"].forEach(function (v) {
       $("view-" + v).hidden = v !== name;
     });
     Array.prototype.forEach.call($("tabbar").children, function (b) {
@@ -513,6 +592,10 @@
     });
     if (name === "vacancies") {
       S.seenJobs = Date.now();
+      save();
+    }
+    if (name === "updates") {
+      S.seenUpdates = Date.now();
       save();
     }
     try { history.replaceState(null, "", "#" + name); } catch (e) {}
@@ -569,7 +652,7 @@
       $("saverestore").hidden = true;
       $("backuptext").hidden = true;
       toast("Backup restored");
-    } catch (e) { toast("That text is not a Laadle backup"); }
+    } catch (e) { toast("That text is not a Nerd backup"); }
   };
 
   /* install */
@@ -578,7 +661,7 @@
     e.preventDefault();
     deferred = e;
     $("install2").hidden = false;
-    $("installHint").textContent = "Tap Install, then Laadle opens like an app from your home screen.";
+    $("installHint").textContent = "Tap Install, then Nerd opens like an app from your home screen.";
   });
   $("install2").onclick = function () {
     if (!deferred) { toast("Use your browser menu: Add to Home screen"); return; }
@@ -587,7 +670,7 @@
   };
   window.addEventListener("appinstalled", function () { $("install2").hidden = true; });
   var standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
-  if (standalone) $("installHint").textContent = "Laadle is installed on this device.";
+  if (standalone) $("installHint").textContent = "Nerd is installed on this device.";
   else if (/iphone|ipad|ipod/i.test(navigator.userAgent))
     $("installHint").textContent = "On iPhone or iPad: open this page in Safari, tap Share, then Add to Home Screen.";
 
@@ -600,12 +683,18 @@
   window.addEventListener("online", netdot);
   window.addEventListener("offline", netdot);
 
+  window.addEventListener("scroll", function () {
+    var bar = $("appbar");
+    if (bar) bar.classList.toggle("scrolled", window.scrollY > 4);
+  }, { passive: true });
+
   /* ---------- start ---------- */
   load();
   netdot();
   render();
   tab((location.hash || "#today").slice(1));
   loadJobs();
+  loadUpdates();
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
       navigator.serviceWorker.register("sw.js").catch(function () {});

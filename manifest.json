@@ -1,12 +1,12 @@
 {
-  "name": "Laadle – articleship and industrial training tracker",
-  "short_name": "Laadle",
-  "description": "Track industrial training and articleship openings at 39 Delhi NCR companies, plus ICAI NIRC notices.",
+  "name": "Nerd – articleship and industrial training tracker",
+  "short_name": "Nerd",
+  "description": "Track industrial training and articleship openings at 39 Delhi NCR companies, plus ICAI notices.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#fdf6ef",
+  "background_color": "#fbf7f2",
   "theme_color": "#e8590c",
   "lang": "en-IN",
   "categories": [
