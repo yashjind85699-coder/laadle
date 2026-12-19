@@ -20,7 +20,12 @@ const SOURCES = [
     id: "gst",
     name: "GST and CBIC",
     url: "https://taxinformation.cbic.gov.in/",
-    note: "CBIC's own Tax Information portal, Latest Updates block (notifications and circulars)."
+    note: "CBIC's own Tax Information portal, Latest Updates block (notifications and circulars).",
+    /* Checked 19 Dec 2026: the page is an Angular app whose list arrives from
+       CBIC's own API, and that API answers a signed-out request with 401 (the
+       search endpoints) or 500 (the plain ones). Nothing is fetched behind a
+       login here, so a scheduled job cannot read this portal. */
+    why: "CBIC's Tax Information Portal builds its list in the browser and the API behind it refuses a signed-out request, so a scheduled job cannot read it. Open the portal yourself."
   },
   {
     id: "itd",
@@ -96,9 +101,9 @@ export function cleanUrl(href, base) {
   let u = String(href || "").trim();
   if (!u) return "";
   u = u.replace(/#+$/, "").replace(/\?$/, "");
-  u = u.replace(/^http:\/\/wwwnew\.incometax\.gov\.in/i, "https://www.incometax.gov.in");
-  u = u.replace(/^http:\/\/www\.incometax\.gov\.in/i, "https://www.incometax.gov.in");
-  u = u.replace(/^http:\/\/incometax\.gov\.in/i, "https://www.incometax.gov.in");
+  u = u.replace(/^https?:\/\/wwwnew\.incometax\.gov\.in/i, "https://www.incometax.gov.in");
+  u = u.replace(/^https?:\/\/www\.incometax\.gov\.in/i, "https://www.incometax.gov.in");
+  u = u.replace(/^https?:\/\/incometax\.gov\.in/i, "https://www.incometax.gov.in");
   if (/^\//.test(u) && base) u = base.replace(/\/$/, "") + u;
   else if (/^[a-z0-9.-]+\.[a-z]{2,}\//i.test(u)) u = "https://" + u;
   return u;
@@ -203,6 +208,7 @@ for (const src of SOURCES) {
       url: src.url, note: src.note,
       error: String(err && err.message ? err.message : err).slice(0, 160)
     };
+    if (src.why) sourcesOut[src.id].why = src.why;
     console.log(`${src.name}: COULD NOT READ (${err && err.message}); kept ${kept.length} notices from ${lastOk || "no earlier read"}`);
   }
 }

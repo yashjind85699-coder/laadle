@@ -24,7 +24,10 @@
     seenUpdates: 0,
     shortlist: [],         /* saved leads, each a small snapshot */
     leadStatus: {},        /* where each lead stands, by job id */
-    lastBackup: 0          /* when he last saved a backup, for the reminder */
+    lastBackup: 0,         /* when he last saved a backup, for the reminder */
+    stars: {},             /* companies he pinned to the top */
+    bookmarks: {},         /* notices he kept */
+    theme: ""              /* "", "light" or "dark"; empty follows the device */
   };
   var S = load();
   /* One change back, kept apart from the main store so a backup never carries
@@ -128,6 +131,50 @@
     toast("Undid: " + label);
   }
   function checkedCount() { return Object.keys(S.checks || {}).length; }
+  /* The phone's own setting unless he picks one in Settings. */
+  function applyTheme() {
+    var t = S.theme || "";
+    if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+    else document.documentElement.removeAttribute("data-theme");
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      var dark = t === "dark" || (!t && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      meta.setAttribute("content", dark ? "#0d1b2e" : "#2e6fd6");
+    }
+  }
+  function csvCell(v) {
+    var s = String(v === undefined || v === null ? "" : v);
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  /* One row per company, the columns he asked for, straight from the device store. */
+  function exportCsv() {
+    var head = ["Company", "City", "Stipend", "Tier", "Status", "Follow-up date", "Last checked", "Careers URL", "Notes"];
+    var lines = [head.join(",")];
+    CO.forEach(function (c) {
+      var lc = lastCheck(c);
+      lines.push([
+        c.name,
+        c.city,
+        c.salary || "",
+        TIER[c.tier] || "",
+        S.status[c.id] ? STATUS_LABEL[S.status[c.id]] : "",
+        S.followup[c.id] || "",
+        lc ? new Date(lc).toISOString().slice(0, 10) : "",
+        careersUrl(c) || "",
+        S.notes[c.id] || ""
+      ].map(csvCell).join(","));
+    });
+    var blob = new Blob(["\ufeff" + lines.join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "nerd-companies-" + new Date().toISOString().slice(0, 10) + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+    toast("Spreadsheet downloaded");
+  }
   var toastTimer;
   function toast(msg, action) {
     var t = $("#toast");
@@ -403,6 +450,7 @@
       (S.followup[c.id] ? '<div class="crow-meta">Follow up ' + esc(dNice(S.followup[c.id])) + "</div>" : "") +
       "</div>" +
       '<div class="crow-act">' +
+      '<button class="star" data-act="star" data-id="' + c.id + '" aria-pressed="' + isStarred(c.id) + '" aria-label="' + (isStarred(c.id) ? "Unpin " : "Pin ") + esc(c.name) + '" title="' + (isStarred(c.id) ? "Unpin" : "Pin to the top") + '">' + (isStarred(c.id) ? "★" : "☆") + "</button>" +
       (url ? '<a class="btn xs" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" data-act="open-careers" data-id="' + c.id + '">Careers ↗</a>' : "") +
       '<button class="btn xs ghost" data-act="check" data-id="' + c.id + '">' + (lc ? "Recheck" : "Mark checked") + "</button>" +
       "</div></div>";
@@ -448,6 +496,7 @@
       '<button class="btn sm ghost save" data-act="save-job" data-id="' + esc(j.id) + '" aria-pressed="' + (isSaved(j.id) ? "true" : "false") + '">' + (isSaved(j.id) ? "Saved" : "Save") + "</button>" +
       (j.src === "mine" ? '<button class="btn sm ghost" data-act="del-job" data-id="' + esc(j.id) + '">Remove</button>' : "") +
       "</div>" +
+      '<div class="job-actions"><button class="btn xs ghost" data-act="prep" data-id="' + esc(j.id) + '">Copy prep prompt</button></div>' +
       '<div class="job-status"><span class="micro">Where it stands</span>' +
       '<select class="statusset" data-act="lead-status" data-id="' + esc(j.id) + '" aria-label="Where this lead stands">' +
       LEAD_STATUS.map(function (o) {
@@ -572,6 +621,12 @@
             : '<button class="btn ghost" data-act="' + step.secondary.act + '"' + (step.secondary.to ? ' data-to="' + step.secondary.to + '"' : "") + ' data-id="' + (step.secondary.id || "") + '">' + esc(step.secondary.label) + "</button>")
         : "") +
       "</div></div>";
+    var pinned = CO.filter(function (c) { return isStarred(c.id); })
+      .sort(function (a, b) { return ((S.status[a.id] === "nothiring") ? 1 : 0) - ((S.status[b.id] === "nothiring") ? 1 : 0); });
+    if (pinned.length) {
+      html += sectionHead("Pinned", '<button class="link" data-act="goto" data-to="companies">All companies</button>');
+      html += '<div class="rows">' + pinned.map(companyRow).join("") + "</div>";
+    }
     var fu = followupsDue();
     if (fu.length || news.length) {
       html += '<div class="today-actions">';
@@ -616,7 +671,13 @@
     }
     if (due.length) {
       html += sectionHead("To check", '<button class="link" data-act="goto" data-to="companies">All ' + due.length + "</button>");
-      html += '<div class="rows">' + due.slice(0, 6).map(companyRow).join("") + "</div>";
+      var dueFirst = due.slice().sort(function (a, b) {
+        var na = (S.status[a.id] === "nothiring") ? 1 : 0;
+        var nb = (S.status[b.id] === "nothiring") ? 1 : 0;
+        if (na !== nb) return na - nb;
+        return (isStarred(b.id) ? 1 : 0) - (isStarred(a.id) ? 1 : 0);
+      });
+      html += '<div class="rows">' + dueFirst.slice(0, 6).map(companyRow).join("") + "</div>";
       if (due.length > 6) html += '<p class="muted small">and ' + (due.length - 6) + " more in Companies.</p>";
     }
     return html;
@@ -828,16 +889,25 @@
   }
 
   /* ---------- Companies ---------- */
-  var CFILTER = { tier: 0, city: "All", type: "all", q: "", sort: "best" };
+  var CFILTER = { tier: 0, city: "All", type: "all", q: "", sort: "best", status: "" };
   function viewCompanies() {
     var cities = ["All", "Gurgaon", "Delhi", "Noida"];
     var rows = CO.filter(function (c) {
       if (CFILTER.tier && c.tier !== CFILTER.tier) return false;
       if (CFILTER.city !== "All" && c.city.toLowerCase().indexOf(CFILTER.city.toLowerCase()) < 0) return false;
       if (CFILTER.q && (c.name + " " + c.city).toLowerCase().indexOf(CFILTER.q.toLowerCase()) < 0) return false;
+      if (CFILTER.status && (S.status[c.id] || "") !== CFILTER.status) return false;
       return true;
     });
+    /* A company he has ruled out sinks to the bottom of every order, and a
+       starred one rises to the top. */
+    function rank(c) {
+      if ((S.status[c.id] || "") === "nothiring") return 2;
+      return isStarred(c.id) ? 0 : 1;
+    }
     rows.sort(function (a, b) {
+      var r = rank(a) - rank(b);
+      if (r) return r;
       if (CFILTER.sort === "name") return a.name.localeCompare(b.name);
       if (CFILTER.sort === "salary") return (b.salaryNum || 0) - (a.salaryNum || 0) || a.name.localeCompare(b.name);
       if (CFILTER.sort === "due") return (lastCheck(a) || 0) - (lastCheck(b) || 0);
@@ -859,6 +929,14 @@
       cities.map(function (c) {
         return '<button class="chip" aria-pressed="' + (CFILTER.city === c) + '" data-act="ccity" data-id="' + c + '">' + (c === "All" ? "All cities" : c) + "</button>";
       }).join("") + "</div>";
+    var stCounts = {};
+    CO.forEach(function (c) { var k = S.status[c.id] || ""; if (k) stCounts[k] = (stCounts[k] || 0) + 1; });
+    var stChips = ["watching", "applied", "interview", "offer"].filter(function (k) { return stCounts[k]; });
+    if (stChips.length || CFILTER.status) {
+      html += '<div class="chips">' + stChips.map(function (k) {
+        return '<button class="chip" aria-pressed="' + (CFILTER.status === k) + '" data-act="cstatus" data-id="' + k + '">' + STATUS_LABEL[k] + " " + (stCounts[k] || 0) + "</button>";
+      }).join("") + "</div>";
+    }
     html += rows.length ? '<div class="rows">' + rows.map(companyRow).join("") + "</div>"
       : emptyState("⌕", "Nothing matches", "Try a different name, tier or city.", '<button class="btn ghost" data-act="cclear">Clear filters</button>');
     return html;
@@ -866,6 +944,7 @@
 
   /* ---------- Notices (official updates) ---------- */
   var UFILTER = "all";
+  var UQ = "";
   function updateItems() {
     var items = (U.items || []).slice();
     if (LIVE.itd && LIVE.itd.length) {
@@ -888,7 +967,13 @@
   }
   function viewUpdates() {
     var items = updateItems();
-    var rows = items.filter(function (i) { return UFILTER === "all" || i.source === UFILTER; });
+    var q = UQ.trim().toLowerCase();
+    var rows = items.filter(function (i) {
+      if (UFILTER === "saved" && !(S.bookmarks || {})[i.id]) return false;
+      if (UFILTER !== "all" && UFILTER !== "saved" && i.source !== UFILTER) return false;
+      if (q && (String(i.title) + " " + String(i.date) + " " + String(i.id)).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
     var okCount = SRC_ORDER.filter(function (k) { return (U.sources[k] || {}).status === "ok"; }).length;
     var html = '<div class="page-head"><div><p class="kicker">Notices</p><h1>' + okCount + " of 3 official sources readable</h1>" +
       '<p class="muted">' + (U.updated ? "Last scheduled check " + when(U.updated) + "." : "No check has run yet.") + " Only official pages are read: CBIC, the Income Tax e-filing portal and MCA.</p></div></div>";
@@ -898,23 +983,30 @@
       var kept = items.filter(function (i) { return i.source === k; }).length;
       var detail;
       if (st.ok) detail = kept + " notices" + (src.newest ? " · newest " + dNice(src.newest) : "");
-      else if (src.status === "unreadable") detail = kept ? kept + " kept from " + when(src.lastOk || src.checked) : "no earlier list saved";
+      else if (src.status === "unreadable") detail = kept ? kept + (kept === 1 ? " notice kept from " : " notices kept from ") + when(src.lastOk || src.checked) : "no earlier list saved";
       else detail = src.why || "open the page yourself";
+      var whyText = !st.ok && src.status === "unreadable" ? (src.why || src.error || "") : "";
       return '<div class="card src-card">' +
         '<div class="src-head">' + sourceDot(st.ok ? "ok" : "bad") + "<b>" + esc(SRC_NAME[k]) + "</b></div>" +
         '<p class="muted small">' + esc(st.text) + " · " + esc(detail) + "</p>" +
+        (whyText ? '<p class="muted small src-why">' + esc(whyText) + "</p>" : "") +
         '<div class="src-actions">' +
         (k === "itd" ? '<button class="btn xs ghost" data-act="live-itd">Check now</button>' : "") +
         '<a class="btn xs ghost" href="' + esc(src.url || "#") + '" target="_blank" rel="noopener noreferrer">Open ↗</a>' +
         "</div></div>";
     }).join("") + "</div>";
-    html += '<div class="chips">' + [{ v: "all", l: "All" }, { v: "gst", l: "GST" }, { v: "itd", l: "Income Tax" }].map(function (f) {
+    html += '<div class="vsearch forms-search"><input id="uq" type="search" placeholder="Search a notice or a notification number" aria-label="Search notices" value="' + esc(UQ) + '"></div>';
+    var savedCount = Object.keys(S.bookmarks || {}).length;
+    html += '<div class="chips">' + [{ v: "all", l: "All" }, { v: "gst", l: "GST" }, { v: "itd", l: "Income Tax" }, { v: "saved", l: "Saved" + (savedCount ? " " + savedCount : "") }].map(function (f) {
       return '<button class="chip" aria-pressed="' + (UFILTER === f.v) + '" data-act="ufilter" data-id="' + f.v + '">' + f.l + "</button>";
     }).join("") + "</div>";
     if (!rows.length) {
       var failed = UFILTER !== "all" && (U.sources[UFILTER] || {}).status === "unreadable";
+      var failWhy = failed ? ((U.sources[UFILTER] || {}).why || (U.sources[UFILTER] || {}).error || "") : "";
       html += emptyState("▤", failed ? "This portal could not be read" : "Nothing here yet",
-        failed ? "The last check could not open it, and no earlier list is saved. Open it with the button above." : "The check may not have run, or that portal could not be read.",
+        failed
+          ? "The last check could not read it" + (failWhy ? ": " + failWhy : "") + " Open it with the button above."
+          : "The check may not have run, or that portal could not be read.",
         "");
     } else {
       html += '<div class="cards">' + rows.map(function (i) {
@@ -928,13 +1020,17 @@
         var note = "";
         if (i.live) note = "Read by this app from the Income Tax page " + rel(LIVE.itdAt) + ".";
         else if (stale) note = "Kept from the last good read" + (src.lastOk ? " on " + when(src.lastOk) : "") + ". " + SRC_NAME[i.source] + " could not be read" + (src.checked ? " at " + when(src.checked) : "") + ".";
+        var savedNotice = !!(S.bookmarks || {})[i.id];
         return '<article class="card notice">' +
           '<div class="job-top"><div class="job-co">' + esc(SRC_NAME[i.source] || i.sourceName) + "</div>" +
           '<div class="job-when">' + esc(dNice(i.date)) + "</div></div>" +
-          '<h3 class="job-title">' + esc(i.title) + "</h3>" +
+          '<h3 class="job-title">' + esc(clipTitle(i.title)) + "</h3>" +
           (badges ? '<div class="badges">' + badges + "</div>" : "") +
           (note ? '<p class="job-meta">' + esc(note) + "</p>" : "") +
-          '<div class="job-actions"><a class="btn sm ghost" href="' + esc(i.url) + '" target="_blank" rel="noopener noreferrer">Open ↗</a></div></article>';
+          '<div class="job-actions">' +
+          '<a class="btn sm ghost" href="' + esc(cleanLink(i.url)) + '" target="_blank" rel="noopener noreferrer">Open ↗</a>' +
+          '<button class="btn sm ghost" data-act="bookmark" data-id="' + esc(i.id) + '" aria-pressed="' + savedNotice + '">' + (savedNotice ? "Saved" : "Save") + "</button>" +
+          "</div></article>";
       }).join("") + "</div>";
     }
     return html;
@@ -942,6 +1038,7 @@
 
   /* ---------- Sources ---------- */
   function companyReaderCount() { return CO.filter(function (c) { return c.auto; }).length; }
+  function isStarred(id) { return !!(S.stars || {})[id]; }
   function sourceCatalog() {
     var icai = J.companies && J.companies.icai;
     var st = J.companies || {};
@@ -1495,12 +1592,18 @@
       "</select></label>" +
       '<label class="field"><span>Extra vacancy feed (optional)</span><input id="setFeed" type="url" inputmode="url" placeholder="https://raw.githubusercontent.com/…/jobs.json" value="' + esc(S.feedUrl) + '"></label>' +
       '<p class="muted small" id="feedNote">' + (S.feedUrl ? "Feed saved." : "Not set. The app reads jobs.json from this site.") + "</p></div>" +
+      '<div class="card"><h3>Appearance</h3>' +
+      '<p class="muted small">Auto follows your phone.</p>' +
+      '<div class="seg sm" role="group" aria-label="Theme">' +
+      [["", "Auto"], ["light", "Light"], ["dark", "Dark"]].map(function (o) {
+        return '<button aria-selected="' + ((S.theme || "") === o[0]) + '" data-act="theme" data-id="' + o[0] + '">' + o[1] + "</button>";
+      }).join("") + "</div></div>" +
       '<div class="card"><h3>Undo and resets</h3>' +
       '<p class="muted small">' + (UNDO
         ? "Last change: " + esc(UNDO.label) + " · " + rel(UNDO.at) + ". You can put it back."
         : "No change to undo yet. Every change you make here can be undone.") + "</p>" +
       '<div class="item-actions">' +
-      '<button class="btn sm" data-act="clear-checks"' + (checkedCount() ? "" : " disabled") + ">" +
+      '<button class="btn sm' + (checkedCount() ? "" : " ghost") + '" data-act="clear-checks"' + (checkedCount() ? "" : " disabled") + ">" +
       (checkedCount() ? "Clear all " + checkedCount() + (checkedCount() === 1 ? " check mark" : " check marks") : "No check marks to clear") + "</button>" +
       '<button class="btn sm ghost" data-act="undo-last"' + (UNDO ? "" : " disabled") + ">Undo last change</button></div>" +
       (CLEARASK && checkedCount()
@@ -1512,7 +1615,8 @@
       '<div class="card" id="dataCard"><h3>Your data</h3>' +
       '<p class="muted small">Checks, statuses, notes, follow-up dates and your own vacancies are saved in this browser only.' + (bytes ? " " + Math.round(bytes / 1024) + " KB stored." : "") + "</p>" +
       '<div class="item-actions"><button class="btn sm" data-act="backup-download">Download backup (.json)</button>' +
-      '<button class="btn sm ghost" data-act="backup-import">Import backup (.json)</button></div>' +
+      '<button class="btn sm ghost" data-act="backup-import">Import backup (.json)</button>' +
+      '<button class="btn sm ghost" data-act="export-csv">Export a spreadsheet (.csv)</button></div>' +
       '<input id="backupFile" type="file" accept=".json,application/json" hidden>' +
       '<p class="muted small">The file holds your checks, statuses, notes, follow-up dates, shortlist and your own vacancies. Keep it somewhere safe before changing phones.</p>' +
       '<details class="adv"><summary>Paste a backup instead</summary>' +
@@ -1657,6 +1761,31 @@
     if (sort) sort.addEventListener("change", function () { CFILTER.sort = this.value; render(); });
   }
 
+  /* A long headline is cut at a word boundary with an ellipsis, never mid-word,
+     and an official link loses the stray hashes and the old host name. */
+  function clipTitle(text, max) {
+    var t = String(text || "").replace(/\s+/g, " ").trim();
+    var limit = max || 240;
+    if (t.length > limit) {
+      var cut = t.slice(0, limit);
+      var space = cut.lastIndexOf(" ");
+      return (space > limit * 0.6 ? cut.slice(0, space) : cut).replace(/[\s,;:.\-]+$/, "") + "…";
+    }
+    /* An older copy of the data was cut at exactly 240 characters mid-word and
+       saved that way; it cannot be rebuilt, so it is at least marked as cut. */
+    if (t.length >= 238 && !/[.…!?]$/.test(t)) return t.replace(/[\s,;:\-]+$/, "") + "…";
+    return t;
+  }
+  function cleanLink(href) {
+    var u = String(href || "").trim();
+    if (!u) return "";
+    u = u.replace(/#+$/, "").replace(/\?$/, "");
+    u = u.replace(/^https?:\/\/wwwnew\.incometax\.gov\.in/i, "https://www.incometax.gov.in");
+    u = u.replace(/^https?:\/\/www\.incometax\.gov\.in/i, "https://www.incometax.gov.in");
+    u = u.replace(/^https?:\/\/incometax\.gov\.in/i, "https://www.incometax.gov.in");
+    return u;
+  }
+
   /* ---------- Income Tax, read by this app ---------- */
   function isoFromDate(s) {
     var m = String(s || "").match(/(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/);
@@ -1678,9 +1807,9 @@
       var title = (p && p.textContent || "").replace(/\s+/g, " ").trim();
       if (!date || title.length < 15) return;
       var url = (a && a.getAttribute("href")) || "https://www.incometax.gov.in/iec/foportal/latest-news";
-      url = url.replace(/###$/, "");
+      url = cleanLink(url);
       var id = "itd:" + (date + "|" + title).replace(/[^a-z0-9]+/gi, "-").slice(-80);
-      out.push({ id: id, source: "itd", sourceName: "Income Tax", title: title.slice(0, 240), date: date, url: url, seen: new Date().toISOString() });
+      out.push({ id: id, source: "itd", sourceName: "Income Tax", title: clipTitle(title), date: date, url: url, seen: new Date().toISOString() });
     });
     return out;
   }
@@ -1774,14 +1903,41 @@
       case "live-itd": checkITD(); return;
       case "ctier": CFILTER.tier = Number(id); render(); return;
       case "ccity": CFILTER.city = id; render(); return;
-      case "cclear": CFILTER = { tier: 0, city: "All", type: "all", q: "", sort: "best" }; render(); return;
+      case "cclear": CFILTER = { tier: 0, city: "All", type: "all", q: "", sort: "best", status: "" }; render(); return;
+      case "cstatus": CFILTER.status = CFILTER.status === id ? "" : id; render(); return;
+      case "star": {
+        S.stars = S.stars || {};
+        if (S.stars[id]) delete S.stars[id]; else S.stars[id] = Date.now();
+        save(); render();
+        toast(S.stars[id] ? ((BY_ID[id] || {}).name || "Company") + " pinned" : "Unpinned");
+        return;
+      }
+      case "bookmark": {
+        S.bookmarks = S.bookmarks || {};
+        if (S.bookmarks[id]) delete S.bookmarks[id]; else S.bookmarks[id] = Date.now();
+        save(); render();
+        toast(S.bookmarks[id] ? "Notice saved" : "Notice removed");
+        return;
+      }
       case "company": companySheet(id); return;
       case "open-careers": S.checks[id] = Date.now(); save(); return;
       case "check": markChecked(id); if (!$("#drawer").hidden) companySheet(id); return;
-      case "status":
-        pushUndo("set " + ((BY_ID[id] || {}).name || "the company") + " to " + statusLabel(t.getAttribute("data-status")));
-        S.status[id] = t.getAttribute("data-status");
-        save(); render(); companySheet(id); return;
+      case "status": {
+        var want = t.getAttribute("data-status");
+        var coName = (BY_ID[id] || {}).name || "the company";
+        if ((S.status[id] || "") === want) {
+          /* A second tap on the status that is already set clears it. */
+          pushUndo("cleared " + coName + "'s status");
+          delete S.status[id];
+          save(); render(); companySheet(id);
+          toast("Status cleared");
+          return;
+        }
+        pushUndo("set " + coName + " to " + statusLabel(want));
+        S.status[id] = want;
+        save(); render(); companySheet(id);
+        return;
+      }
       case "save-company": {
         pushUndo("saved the notes on " + ((BY_ID[id] || {}).name || "the company"));
         var u = ($("#cUrl") || {}).value || "";
@@ -1795,6 +1951,19 @@
       case "open-job": {
         var jj = allJobs().filter(function (x) { return x.id === id; })[0];
         if (jj) { S.seenJobs = Math.max(S.seenJobs, seenMs(jj) || 0); save(); }
+        return;
+      }
+      case "prep": {
+        var pj = allJobs().filter(function (x) { return x.id === id; })[0];
+        if (!pj) { toast("That vacancy is gone"); return; }
+        var bits = ["I am preparing for a " + (jobType(pj) === "articleship" ? "CA articleship" : "industrial training") + " application."];
+        bits.push("Company: " + pj.company + ".");
+        bits.push("Role: " + pj.title + ".");
+        if (pj.location) bits.push("Location: " + (/^\d{6}$/.test(pj.location) ? "pincode " + pj.location : pj.location) + ".");
+        if (pj.deadline) bits.push("Last date: " + pj.deadline + ".");
+        if (pj.url) bits.push("Posting: " + pj.url);
+        bits.push("Brief me on what this firm does in India, what an article assistant there actually does day to day, and six questions they are likely to ask, with short model answers. Then a 150-word covering note I can adapt. Keep it specific to this posting.");
+        copyText(bits.join(" "), "Prep prompt copied");
         return;
       }
       case "copy-shortlist": {
@@ -1846,6 +2015,18 @@
           S.lastBackup = Date.now(); save();
           toast("Backup downloaded");
         } catch (e) { toast("Could not make the file. Use the text backup instead."); }
+        return;
+      }
+      case "theme": {
+        S.theme = id || "";
+        save();
+        applyTheme();
+        render();
+        toast(S.theme ? "Theme: " + (S.theme === "dark" ? "dark" : "light") : "Theme: follow the phone");
+        return;
+      }
+      case "export-csv": {
+        exportCsv();
         return;
       }
       case "backup-import": {
@@ -1915,6 +2096,7 @@
   }
   var deferredInstall = null;
   function boot() {
+    applyTheme();
     if (!location.hash) location.hash = "#/today";
     document.addEventListener("click", onClick);
     document.addEventListener("change", function (e) {
@@ -1933,6 +2115,12 @@
         render();
         var n = $("#vq");
         if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
+      }
+      if (e.target && e.target.id === "uq") {
+        UQ = e.target.value;
+        render();
+        var uq = $("#uq");
+        if (uq) { uq.focus(); uq.setSelectionRange(uq.value.length, uq.value.length); }
       }
       if (e.target && e.target.id === "fq") {
         FORMSQ = e.target.value.trim().toLowerCase();

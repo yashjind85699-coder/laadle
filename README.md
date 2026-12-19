@@ -24,12 +24,18 @@ tab that fills itself where a page can be read reliably.
   date, a **Mark applied** button, and a Save button for the shortlist.
   Chips narrow the list: Delhi NCR only, location not stated, statutory audit in
   the title, **Big 4 and large firms** (EY, KPMG, Deloitte, PwC, Grant Thornton,
-  BDO, and the ways firms misspell themselves), and not marked yet.
+  BDO, and the ways firms misspell themselves), and not marked yet. Each card also
+  has a **Copy prep prompt** button: it copies a prompt about that posting to the
+  clipboard for whatever assistant you use. Nerd itself makes no AI call.
 - **Companies** — all 39, with the careers link, salary from your list, city, tier,
   a status you set yourself (Watching / Applied / Interview / Offer / Not hiring),
   and a label saying whether Nerd reads that page automatically or you check it
-  by hand.
+  by hand. A star pins a company to the top of Today and Companies; status chips
+  filter the list, and a company you mark Not hiring drops to the bottom. Tapping
+  the status that is already set clears it, so a wrong tap is one tap back.
 - **Notices** — Income Tax, GST and MCA updates, with the source and its state.
+  Search a keyword or a notification number, and save the ones you want to come
+  back to; the Saved chip shows only those.
 - **Tools** — seven calculators a CA student actually uses in a report:
   depreciation (SLM and WDV, Schedule II), materiality, tax audit (44AB, now
   section 63), GST split and inclusive amounts, TDS with interest, rounding, and
@@ -42,8 +48,10 @@ tab that fills itself where a page can be read reliably.
 - **Sources** — what was read, when, and what failed.
 - **Settings** — install, re-check interval, an optional extra vacancy feed, and
   **Undo and resets**: undo the last change, or clear all check marks in one go
-  (with a confirm and an undo). Your data lives here too: download or paste a
-  backup, and import one on a new phone.
+  (with a confirm and an undo), an Auto / Light / Dark theme, and an export of
+  every company to a spreadsheet (CSV: name, city, stipend, tier, status,
+  follow-up date, last checked, careers URL, notes). Your data lives here too:
+  download or paste a backup, and import one on a new phone.
 
 Your own data (checks, statuses, notes, follow-ups, shortlist, what you applied to)
 is stored in this browser only. Use Settings → Your data before changing phones.
