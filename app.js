@@ -12,7 +12,9 @@
   /* Logos fetched from each company's own site (apple-touch-icon or favicon,
      kept only where the mark still reads at 26px). Everything else falls back
      to the initials monogram. */
-  var LOGO = {"cardekho": 1, "aditya-birla-finance": 1, "bdo": 1, "consilio": 1, "dabur": 1, "deloitte": 1, "fti": 1, "hsbc": 1, "ht": 1, "indigo": 1, "lenskart": 1, "microsoft": 1, "payu": 1, "schneider": 1, "tata-1mg": 1, "urban-company": 1};
+  var LOGO = {"citi": 1, "barclays": 1, "microsoft": 1, "hsbc": 1, "blinkit": 1, "airtel": 1, "avery-dennison": 1, "dbs": 1, "mizuho": 1, "aditya-birla-finance": 1, "consilio": 1, "payu": 1, "signify": 1, "reckitt": 1, "cardekho": 1, "cars24": 1, "fti": 1, "ht": 1, "ipv": 1, "indigo": 1, "lenskart": 1, "pepsico": 1, "schneider": 1, "tata-1mg": 1, "dabur": 1, "paytm": 1, "reliance-met": 1, "urban-company": 1, "world-bank": 1, "deloitte": 1, "pwc": 1, "ey": 1, "grant-thornton": 1, "bdo": 1, "kpmg": 1};
+  // Wordmarks keep their own aspect ratio: a square tile would shrink them to mush.
+  var WIDE = { "kpmg": [68, 48] };
   CO.forEach(function (c) { BY_ID[c.id] = c; });
 
   var STORE = "laadle.v1";          /* unchanged, so an existing install keeps its data */
@@ -585,10 +587,15 @@
       { name: "Careers", ok: !!J.updated, at: J.updated, note: J.updated ? rel(J.updated) : "not read yet" },
       { name: "ICAI", ok: J.companies && J.companies.icai && J.companies.icai.status === "ok", at: J.companies && J.companies.icai && J.companies.icai.checked, note: J.companies && J.companies.icai ? (J.companies.icai.status === "ok" ? "read " + rel(J.companies.icai.checked) : "failed " + rel(J.companies.icai.checked)) : "no check yet" },
       { name: "Income Tax", ok: U.sources.itd && U.sources.itd.status === "ok", at: U.sources.itd && U.sources.itd.checked, note: U.sources.itd ? (U.sources.itd.status === "ok" ? rel(U.sources.itd.checked) : "failed " + rel(U.sources.itd.checked)) : "no check yet" },
-      { name: "GST", ok: U.sources.gst && U.sources.gst.status === "ok", at: U.sources.gst && U.sources.gst.checked, note: U.sources.gst ? (U.sources.gst.status === "ok" ? rel(U.sources.gst.checked) : "failed " + rel(U.sources.gst.checked)) : "no check yet" }
+      /* CBIC's portal needs a browser and a login, so the Sources tab calls it
+         Manual. This strip says the same word instead of "failed", which made
+         the two tabs disagree. */
+      { name: "GST and CBIC", ok: false, at: U.sources.gst && U.sources.gst.checked, note: "manual",
+        title: (U.sources.gst && U.sources.gst.checked ? "tried " + rel(U.sources.gst.checked) + ". " : "") +
+          "Opens only in a browser, so a scheduled check cannot read it. The last list it did read is kept." }
     ];
     return '<div class="strip">' + items.map(function (i) {
-      return '<div class="strip-item">' + sourceDot(i.ok ? "ok" : "bad") +
+      return '<div class="strip-item"' + (i.title ? ' title="' + esc(i.title) + '"' : "") + ">" + sourceDot(i.ok ? "ok" : "bad") +
         '<div><b>' + esc(i.name) + "</b><span>" + esc(i.note) + "</span></div></div>";
     }).join("") + "</div>";
   }
@@ -964,20 +971,28 @@
      border, 4px padding, contain. It lazy loads, and if the image cannot be
      fetched - offline, or the service has nothing - the img is hidden and the
      initials monogram behind it shows, so a row never breaks. */
+  /* A 36px rounded tile from a copy of the firm's own icon kept in
+     assets/logos, so the rail works offline and never calls a third-party
+     service. Firms with no local copy fall back to their initials, and an
+     image that fails to load hides itself and shows the initials behind it. */
   function logoTile(c) {
-    var d = coDomain(c);
-    var mono = '<span class="co-mono tile" aria-hidden="true"' + (d ? " hidden" : "") + ">" + esc(initials(c.name)) + "</span>";
-    var img = d ? '<img class="co-tile" src="https://www.google.com/s2/favicons?domain=' + encodeURIComponent(d) +
-      '&sz=128" alt="" width="36" height="36" loading="lazy" decoding="async" ' +
-      'onerror="this.style.display=\'none\';this.nextElementSibling.hidden=false">' : "";
-    return '<span class="co-tile-wrap">' + img + mono + "</span>";
+    var w = WIDE[c.id] || [36, 36];
+    var mono = '<span class="co-mono tile" aria-hidden="true"' + (LOGO[c.id] ? " hidden" : "") + ">" + esc(initials(c.name)) + "</span>";
+    var img = LOGO[c.id]
+      ? '<img class="co-tile' + (WIDE[c.id] ? " wide" : "") + '" src="assets/logos/' + esc(c.id) + '.webp" alt="" width="' + w[0] + '" height="' + w[1] + '" ' +
+        'loading="lazy" decoding="async" onerror="this.style.display=\'none\';this.nextElementSibling.hidden=false">'
+      : "";
+    return '<span class="co-tile-wrap' + (WIDE[c.id] ? " wide" : "") + '">' + img + mono + "</span>";
   }
   function coLogo(c, size) {
-    var cls = "co-logo" + (size === "lg" ? " lg" : "");
+    var wide = WIDE[c.id];
+    var cls = "co-logo" + (size === "lg" ? " lg" : "") + (wide ? " wide" : "");
     var mono = '<span class="co-mono' + (size === "lg" ? " lg" : "") + '" aria-hidden="true">' + esc(initials(c.name)) + "</span>";
     if (!LOGO[c.id]) return mono;
+    var w = wide ? (size === "lg" ? 104 : 64) : (size === "lg" ? 56 : 26);
+    var h = wide ? (size === "lg" ? 73 : 45) : w;
     return '<span class="' + cls + '">' + mono +
-      '<img src="assets/logos/' + esc(c.id) + '.webp" alt="" width="' + (size === "lg" ? 56 : 26) + '" height="' + (size === "lg" ? 56 : 26) + '" loading="lazy" decoding="async" onerror="this.remove()">' +
+      '<img src="assets/logos/' + esc(c.id) + '.webp" alt="" width="' + w + '" height="' + h + '" loading="lazy" decoding="async" onerror="this.remove()">' +
       "</span>";
   }
   function railCompanies(rows, sel) {
@@ -988,6 +1003,14 @@
       }).join("") +
       ["All", "Gurgaon", "Delhi", "Noida"].map(function (c) {
         return '<button class="chip xs" aria-pressed="' + (CFILTER.city === c) + '" data-act="ccity" data-id="' + c + '">' + (c === "All" ? "All cities" : c) + "</button>";
+      }).join("") +
+      /* His own status, as chips: the four states a company can be in while it
+         is still in play. Not hiring is left out on purpose; those rows sink to
+         the bottom of every list already. */
+      ["watching", "applied", "interview", "offer"].map(function (k) {
+        var n = CO.filter(function (c) { return (S.status[c.id] || "") === k; }).length;
+        return '<button class="chip xs" aria-pressed="' + (CFILTER.status === k) + '" data-act="cstatus" data-id="' + k + '">' +
+          STATUS_LABEL[k] + (n ? ' <b class="n">' + n + "</b>" : "") + "</button>";
       }).join("") + "</div>";
     html += '<p class="co-rail-count">' + rows.length + " of " + CO.length + " companies</p>";
     html += '<div class="co-rail-list">' + (rows.length ? rows.map(function (c) {
@@ -2003,7 +2026,7 @@
     today: { title: "Today", view: viewToday },
     vacancies: { title: "Vacancies", view: viewVacancies },
     companies: { title: "Companies", view: viewCompanies },
-    updates: { title: "Notices", view: viewUpdates },
+    notices: { title: "Notices", view: viewUpdates },
     sources: { title: "Sources", view: viewSources },
     tools: { title: "Tools", view: viewTools },
     forms: { title: "Forms", view: viewForms },
@@ -2011,6 +2034,9 @@
   };
   function routeName() {
     var h = String(location.hash || "").replace(/^#\/?/, "").split("?")[0];
+    /* The notices page used to live at #/updates. Old links and bookmarks still
+       work: they resolve to the same page under its proper name. */
+    if (h === "updates") h = "notices";
     return ROUTES[h] ? h : "today";
   }
   var CURRENT = "today";
@@ -2044,7 +2070,7 @@
     var updCount = updateItems().filter(function (i) { return ms(i.seen) > S.seenUpdates; }).length;
     $$("[data-count]").forEach(function (b) {
       var k = b.getAttribute("data-count");
-      var n = k === "vacancies" ? newCount : k === "updates" ? updCount : 0;
+      var n = k === "vacancies" ? newCount : k === "notices" ? updCount : 0;
       b.textContent = n ? String(n) : "";
       b.hidden = !n;
     });
@@ -2082,7 +2108,7 @@
     var boxes = [
       { el: $("#railCo"), route: "companies", build: function () { return railCompanies(companiesFiltered(), openCompany(companiesFiltered())); } },
       { el: $("#railVac"), route: "vacancies", build: railVacancies },
-      { el: $("#railNtc"), route: "updates", build: railNotices }
+      { el: $("#railNtc"), route: "notices", build: railNotices }
     ];
     boxes.forEach(function (b) {
       var box = b.el;

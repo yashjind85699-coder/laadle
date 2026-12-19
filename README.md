@@ -83,12 +83,11 @@ The photograph is the page background for the whole app, not a band at the top.
 - **Weight:** 123 KB as WebP, 338 KB as JPEG; a browser downloads one of the two.
   The source is the 1600x1600 file the user supplied, so the photo stays sharp at
   full-screen size instead of being stretched from the original 400x400.
-- **Where it reads through:** the boxes are a light frosted tint
-  (`rgba(255,255,255,0.76)` plus a 16px backdrop blur), so the photo shows
-  through every box and panel and is fully clear in the gutters, the margins and
-  the strip beside the sidebar. Text sits on that tint, and where a heading fell
-  on a bright part of the photo it carries a soft white text-shadow so it stays
-  readable.
+- **Where it reads through:** everywhere. No box has a fill, so the photo is the
+  background of every panel, and the only white left is the sidebar, the top
+  strip and the typing fields. The photo itself is softened (a 12px blur and a
+  light lift) so small type stays readable, and every line of text carries a
+  white halo instead of sitting on a plate.
 - **If it fails to load:** the page is simply the wash and the boxes; nothing
   else depends on it.
 
@@ -186,6 +185,22 @@ After that it runs by itself four times a day.
 - Only trainee-level roles are kept: articleship, industrial trainee, or a finance /
   audit / accounts internship. Senior roles and HR or design internships are dropped.
 
+## Company logos
+
+Every firm's icon is a copy kept in `assets/logos/`, not a call to a third-party
+favicon service, so the rail and the detail panel work offline and no request
+leaves the page. 35 of the 39 have a real icon. Four keep their initials on
+purpose: DE Shaw, HDFC Bank, Corning and Mobikwik publish only a 16px favicon or
+a generic placeholder, and an upscaled 16px blob reads worse than two letters.
+Adding one is dropping a webp into `assets/logos/<company id>.webp` and adding
+the id to the `LOGO` map in `app.js`.
+
+Most tiles are 36x36 squares. A wordmark cannot be squared off without turning
+to mush, so KPMG keeps its own aspect ratio in a 68x48 tile (white plate, no
+crop, whole mark visible) and is listed in the `WIDE` map in `app.js`. 68x48 is
+the smallest size tested where the letters still read; below that the wordmark
+is a smudge.
+
 ## The official notice pages
 
 Four pages are read, and each one says plainly whether the last check worked:
@@ -245,25 +260,23 @@ it: the tabs keep their own photo background and the frosted, see-through boxes.
   edge to edge, at full brightness and sharpness from the 1600x1600 file. It
   shows in the gutters, the margins, the strip beside the sidebar and between
   blocks, across the full width. There is no veil, no fade and no opacity change
-  on it. Every panel is a light frosted tint over it (76% white plus a 16px
-  backdrop blur), so the photo reads through the boxes instead of being hidden
-  behind solid white. It is decorative: no text is placed on his face, it
+  on it. No box has a fill any more: the photo is the background of every panel,
+  and the text carries its own white halo. It is decorative: no text is placed on his face, it
   carries no caption, and it is not presented as a client, a partner or a
   testimonial.
 - **Company logos beside names** are 36x36 tiles next to every company name on
   Today, Companies and the company detail panel: white plate, 1px hairline
   border, 4px padding, 10px radius, `object-fit: contain`, lazy loaded. The image
-  comes from Google's favicon service, `s2/favicons?domain=<domain>&sz=128`, and
-  the domain is the `logoDomain` field on each company in `data.js`. That field
-  holds the user's own domain list, which is not always the careers URL host
-  (DE Shaw is `deshaw.com`, not `deshawindia.com`; Schneider is `se.com`;
-  Reliance MET is `metcity.in`; Grant Thornton is `grantthornton.in`; BDO is
-  `bdo.in`). If an image cannot be fetched, the img hides itself and a monogram
-  of the company's initials shows in its place, so a row never breaks offline.
-- **Local logo files** in `assets/logos/` are 64x64 WebP, about 0.9 KB each, 16
-  of them, fetched from the companies' own sites (apple-touch-icon or favicon)
-  and kept only where the mark still reads at display size. They are precached
-  by the service worker and are used where the network is not available.
+  is a local copy in `assets/logos/<company id>.webp`, never a call to a remote
+  favicon service, so the rail works offline and no third-party request leaves
+  the page. `logoDomain` in `data.js` is only the domain the copy came from. If a
+  firm has no copy, or its image fails, a monogram of the initials shows instead,
+  so a row never breaks.
+- **Local logo files** in `assets/logos/` are 64x64 WebP, about 0.9 KB each,
+  fetched from the companies' own sites (apple-touch-icon or favicon) and kept
+  only where the mark still reads at display size, plus one 210x148 KPMG
+  wordmark shown in a 68x48 tile. They are precached by the service worker and
+  are used where the network is not available.
 - **Weight after the optimisation pass:** the background photo went from a
   138 KB JPEG to a 123 KB WebP plus a 338 KB JPEG fallback at 1600px, the logos from 40 KB of
   PNG to 13 KB of WebP, and the old hero photo files (104 KB) are gone. First
