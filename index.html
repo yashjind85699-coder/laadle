@@ -16,9 +16,24 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Nerd">
+<link rel="preload" as="image" href="assets/portrait.webp" type="image/webp" fetchpriority="high">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+
+<div class="photoband" aria-hidden="true"></div>
+
+<div id="landing" class="landing">
+  <div class="landing-top">
+    <span class="landing-mark">Nerd</span>
+    <span class="landing-sub">Articleship tracker</span>
+  </div>
+  <div class="landing-foot">
+    <h1 class="landing-name">Yash Goyal</h1>
+    <p class="landing-line">CA articleship and industrial training, tracked end to end.</p>
+    <button id="landing-enter" class="landing-enter" type="button">Enter Nerd</button>
+  </div>
+</div>
 
 <div class="shell">
   <aside class="rail">
@@ -27,6 +42,7 @@
       <span class="brand-text"><b>Nerd</b><em>Articleship tracker</em></span>
     </a>
     <nav class="nav" aria-label="Sections">
+      <p class="nav-label">Your hunt</p>
       <a href="#/today" data-route="today">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
         <span>Today</span>
@@ -43,6 +59,7 @@
         <svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12h7M9 16h5"/></svg>
         <span>Notices</span><b class="navcount" data-count="updates"></b>
       </a>
+      <p class="nav-label">Reference</p>
       <a href="#/tools" data-route="tools">
         <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h3M8 15h3M15 11v6"/></svg>
         <span>Tools</span>
@@ -52,6 +69,9 @@
         <span>Sources</span>
       </a>
     </nav>
+    <div class="rail-co" id="railCo" hidden></div>
+    <div class="rail-co" id="railVac" hidden></div>
+    <div class="rail-co" id="railNtc" hidden></div>
     <div class="rail-foot">
       <button class="btn ghost sm" id="installBtn" hidden>Install app</button>
       <a class="rail-link" href="#/settings">

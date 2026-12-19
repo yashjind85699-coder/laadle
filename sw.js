@@ -1,9 +1,28 @@
 /* Nerd service worker: the app shell is cached, the data files are always fresh. */
-var CACHE = "nerd-v21";
+var CACHE = "nerd-v60";
 var SHELL = [
   "./", "index.html", "styles.css", "data.js", "app.js", "manifest.json",
   "icons/icon.svg", "icons/icon-180.png", "icons/icon-192.png",
   "icons/icon-512.png", "icons/icon-maskable-512.png",
+  "assets/bg-light.png", "assets/bg-dark.png",
+  "assets/portrait.webp",
+  "assets/logos/aditya-birla-finance.webp",
+  "assets/logos/bdo.webp",
+  "assets/logos/cardekho.webp",
+  "assets/logos/consilio.webp",
+  "assets/logos/dabur.webp",
+  "assets/logos/deloitte.webp",
+  "assets/logos/fti.webp",
+  "assets/logos/hsbc.webp",
+  "assets/logos/ht.webp",
+  "assets/logos/indigo.webp",
+  "assets/logos/lenskart.webp",
+  "assets/logos/microsoft.webp",
+  "assets/logos/payu.webp",
+  "assets/logos/schneider.webp",
+  "assets/logos/tata-1mg.webp",
+  "assets/logos/urban-company.webp",
+
   "data/companies-forms.json", "data/income-tax-forms.json"
 ];
 

@@ -34,6 +34,12 @@ const SOURCES = [
     note: "The Income Tax Department's own e-filing portal, News and e-Campaigns page."
   },
   {
+    id: "icai",
+    name: "ICAI",
+    url: "https://www.icai.org/category/announcements",
+    note: "ICAI's own Announcements list on icai.org, with each notice's own date and PDF."
+  },
+  {
     id: "mca",
     name: "MCA",
     url: "https://www.mca.gov.in/content/mca/global/en/notifications-tender/circulars.html",
@@ -145,7 +151,33 @@ export function parseItd(html) {
   return out;
 }
 
-const READERS = { gst: parseCbic, itd: parseItd };
+/* ---- ICAI: list items whose title ends in the notice's own date, linking to the PDF ---- */
+export function parseIcai(html) {
+  const out = [];
+  const re = /<li[^>]*class=['"]list-group-item['"][^>]*>\s*<a[^>]*href\s*=\s*['"]([^'"]+)['"][^>]*>([\s\S]*?)<\/a>/gi;
+  let m;
+  while ((m = re.exec(html))) {
+    let title = m[2]
+      .replace(/<[^>]+>/g, " ")
+      .replace(/&nbsp;/g, " ")
+      .replace(/&amp;/g, "&")
+      .replace(/&#39;|&rsquo;/g, "'")
+      .replace(/&quot;/g, '"')
+      .replace(/\s+/g, " ")
+      .trim();
+    let date = "";
+    const dm = title.match(/\((\d{1,2})-(\d{1,2})-(\d{4})\)\s*$/);
+    if (dm) {
+      date = `${dm[3]}-${dm[2].padStart(2, "0")}-${dm[1].padStart(2, "0")}`;
+      title = title.replace(/\s*[-\u2013]?\s*\(\d{1,2}-\d{1,2}-\d{4}\)\s*$/, "").trim();
+    }
+    if (title.length < 12) continue;
+    out.push({ date, title: clip(title), url: cleanUrl(m[1], "https://www.icai.org") });
+  }
+  return out;
+}
+
+const READERS = { gst: parseCbic, itd: parseItd, icai: parseIcai };
 
 /* ---- previous run, so first-seen dates survive ---- */
 let previous = { items: [] };

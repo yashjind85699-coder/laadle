@@ -1,9 +1,9 @@
 {
-  "updated": "2026-12-19T08:36:42.755Z",
+  "updated": "2026-12-19T08:46:14.824Z",
   "sources": {
     "gst": {
       "status": "unreadable",
-      "checked": "2026-12-19T08:36:42.755Z",
+      "checked": "2026-12-19T08:46:14.824Z",
       "lastOk": "2026-12-18T09:39:52.898Z",
       "retained": 4,
       "url": "https://taxinformation.cbic.gov.in/",
@@ -13,16 +13,25 @@
     },
     "itd": {
       "status": "ok",
-      "checked": "2026-12-19T08:36:42.755Z",
-      "lastOk": "2026-12-19T08:36:42.755Z",
+      "checked": "2026-12-19T08:46:14.824Z",
+      "lastOk": "2026-12-19T08:46:14.824Z",
       "count": 10,
       "newest": "2026-12-16",
       "url": "https://www.incometax.gov.in/iec/foportal/latest-news?year=2026",
       "note": "The Income Tax Department's own e-filing portal, News and e-Campaigns page."
     },
+    "icai": {
+      "status": "ok",
+      "checked": "2026-12-19T08:46:14.824Z",
+      "lastOk": "2026-12-19T08:46:14.824Z",
+      "count": 20,
+      "newest": "2026-12-09",
+      "url": "https://www.icai.org/category/announcements",
+      "note": "ICAI's own Announcements list on icai.org, with each notice's own date and PDF."
+    },
     "mca": {
       "status": "manual",
-      "checked": "2026-12-19T08:36:42.755Z",
+      "checked": "2026-12-19T08:46:14.824Z",
       "url": "https://www.mca.gov.in/content/mca/global/en/notifications-tender/circulars.html",
       "note": "Ministry of Corporate Affairs circulars page.",
       "why": "The MCA listing pages build their list in the browser, so a scheduled fetch sees an empty page. Open MCA yourself."
@@ -57,6 +66,24 @@
       "seen": "2026-12-19T05:24:32.753Z"
     },
     {
+      "id": "icai:ation-schedule-on-Diploma-on-Management-and-Business-Finance-DMBF-February-2027-",
+      "source": "icai",
+      "sourceName": "ICAI",
+      "title": "Post Qualification Examination schedule on Diploma on Management and Business Finance (DMBF) - February 2027.",
+      "date": "2026-12-09",
+      "url": "https://resource.cdn.icai.org/95399exam-aps6929-dmbf-feb2026.pdf",
+      "seen": "2026-12-19T08:46:14.824Z"
+    },
+    {
+      "id": "icai:rtual-Sessions-for-students-appearing-in-CA-Foundation-January-2027-Examination-",
+      "source": "icai",
+      "sourceName": "ICAI",
+      "title": "Success at CA Exam BoS - Virtual Sessions for students appearing in CA Foundation January 2027 Examination.",
+      "date": "2026-12-08",
+      "url": "https://resource.cdn.icai.org/95380bosa-aps6914.pdf",
+      "seen": "2026-12-19T08:46:14.824Z"
+    },
+    {
       "id": "itd:arding-the-review-of-National-Small-Savings-Fund-NSSF-account-holders-including-",
       "source": "itd",
       "sourceName": "Income Tax",
@@ -84,6 +111,15 @@
       "seen": "2026-12-19T05:24:32.753Z"
     },
     {
+      "id": "icai:Managing-Director-in-Indian-Institute-of-Insolvency-Professionals-of-ICAI-IIIPI-",
+      "source": "icai",
+      "sourceName": "ICAI",
+      "title": "Recruitment of Managing Director in Indian Institute of Insolvency Professionals of ICAI (IIIPI).",
+      "date": "2026-12-07",
+      "url": "https://www.iiipicai.in/recruitment-of-managing-director/",
+      "seen": "2026-12-19T08:46:14.824Z"
+    },
+    {
       "id": "itd:-tax-Act-2025-vide-Notification-No-156-2026-dated-30-November-2026-by-inserting-",
       "source": "itd",
       "sourceName": "Income Tax",
@@ -100,6 +136,24 @@
       "date": "2026-11-30",
       "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-12/Notification-No-155-2026.pdf",
       "seen": "2026-12-19T05:24:32.753Z"
+    },
+    {
+      "id": "icai:-CA-Intermediate-for-January-2027-Examinations-starting-from-15th-December-2026-",
+      "source": "icai",
+      "sourceName": "ICAI",
+      "title": "Success at CA. Exam - Virtual Sessions for students appearing in CA Intermediate for January 2027 Examinations starting from 15th December, 2026.",
+      "date": "2026-11-30",
+      "url": "https://resource.cdn.icai.org/95269bosa-aps6814.pdf",
+      "seen": "2026-12-19T08:46:14.824Z"
+    },
+    {
+      "id": "icai:rt-on-Independent-Validation-of-the-process-adopted-for-implementation-of-Ind-AS",
+      "source": "icai",
+      "sourceName": "ICAI",
+      "title": "Illustrative Format of the Practitioner's Report on Independent Validation of the process adopted for implementation of Ind AS",
+      "date": "2026-11-28",
+      "url": "https://www.icai.org/post/asb-aasb-ivr",
+      "seen": "2026-12-19T08:46:14.824Z"
     },
     {
       "id": "itd:No-153-2026-dated-25-November-2026-under-the-Income-tax-Removal-of-Difficulties-",
@@ -131,6 +185,15 @@
       "stale": true
     },
     {
+      "id": "icai:-Skills-Advanced-ICITSS-Adv-Information-Technology-Test-Computer-Based-Mode-CBT-",
+      "source": "icai",
+      "sourceName": "ICAI",
+      "title": "Advanced Integrated Course on Information Technology and Soft Skills (Advanced ICITSS) - Adv. Information Technology Test – Computer Based Mode (CBT)",
+      "date": "2026-11-14",
+      "url": "https://resource.cdn.icai.org/95117exam141126.pdf",
+      "seen": "2026-12-19T08:46:14.824Z"
+    },
+    {
       "id": "itd:sing-to-another-IFSC-unit-engaged-in-aircraft-leasing-subject-to-furnishing-the-",
       "source": "itd",
       "sourceName": "Income Tax",
@@ -138,6 +201,33 @@
       "date": "2026-11-06",
       "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-11/Notification-No-141-2026.pdf",
       "seen": "2026-12-19T05:24:32.753Z"
+    },
+    {
+      "id": "icai:he-Chartered-Accountants-Foundation-Examination-held-in-September-2026-declared-",
+      "source": "icai",
+      "sourceName": "ICAI",
+      "title": "Results of the Chartered Accountants Foundation Examination held in September 2026 declared.",
+      "date": "2026-11-06",
+      "url": "https://caresults.icai.org/caresult/",
+      "seen": "2026-12-19T08:46:14.824Z"
+    },
+    {
+      "id": "icai:ons-of-the-candidates-on-the-question-papers-of-November-2026-Final-Examination-",
+      "source": "icai",
+      "sourceName": "ICAI",
+      "title": "Observations of the candidates on the question papers of November 2026 Final Examination.",
+      "date": "2026-11-02",
+      "url": "https://www.icai.org/post/final-exam-observation-02112026",
+      "seen": "2026-12-19T08:46:14.824Z"
+    },
+    {
+      "id": "icai:Valuation-Standards-2026-by-Insolvency-Bankruptcy-and-Valuation-Standards-Board-",
+      "source": "icai",
+      "sourceName": "ICAI",
+      "title": "Exposure draft of ICAI Valuation Standards, 2026 by Insolvency, Bankruptcy and Valuation Standards Board.",
+      "date": "2026-11-02",
+      "url": "https://www.icai.org/post/ibvsb-exp-draft-02112026",
+      "seen": "2026-12-19T08:46:14.824Z"
     },
     {
       "id": "gst:a-special-procedure-under-Section-148-for-payment-of-tax-under-the-Toll-Operate-",
@@ -158,6 +248,105 @@
       "url": "https://taxinformation.cbic.gov.in/",
       "seen": "2026-12-18T09:39:52.898Z",
       "stale": true
+    },
+    {
+      "id": "icai:-Chartered-Accountants-Intermediate-Examination-held-in-September-2026-declared-",
+      "source": "icai",
+      "sourceName": "ICAI",
+      "title": "Results of the Chartered Accountants Intermediate Examination held in September 2026 declared.",
+      "date": "2026-10-22",
+      "url": "https://caresults.icai.org/caresult/",
+      "seen": "2026-12-19T08:46:14.824Z"
+    },
+    {
+      "id": "icai:rs-Series-I-II-for-Students-appearing-in-CA-Foundation-January-2027-Examination-",
+      "source": "icai",
+      "sourceName": "ICAI",
+      "title": "Mock Test Papers Series - I & II for Students appearing in CA Foundation January 2027 Examination.",
+      "date": "2026-10-21",
+      "url": "https://resource.cdn.icai.org/94674bos-aps6572.pdf",
+      "seen": "2026-12-19T08:46:14.824Z"
+    },
+    {
+      "id": "icai:2026-10-16-ICAI-Jan-Utsav-National-Quiz-Competition-Winners-Announced-",
+      "source": "icai",
+      "sourceName": "ICAI",
+      "title": "ICAI Jan Utsav - National Quiz Competition Winners Announced.",
+      "date": "2026-10-16",
+      "url": "https://www.icai.org/post/icai-jan-utsav-nqc-winner",
+      "seen": "2026-12-19T08:46:14.824Z"
+    },
+    {
+      "id": "icai:2026-10-14-Announcement-Last-Opportunity-for-Submission-of-MEF-2026-27",
+      "source": "icai",
+      "sourceName": "ICAI",
+      "title": "Announcement - Last Opportunity for Submission of MEF 2026-27",
+      "date": "2026-10-14",
+      "url": "https://www.icai.org/post/mef141026n",
+      "seen": "2026-12-19T08:46:14.824Z"
+    },
+    {
+      "id": "icai:d-in-September-2026-is-likely-to-be-declared-by-the-evening-of-22nd-October-2026",
+      "source": "icai",
+      "sourceName": "ICAI",
+      "title": "Results of the Chartered Accountants Intermediate Examination held in September 2026 is likely to be declared by the evening of 22nd October 2026",
+      "date": "2026-10-14",
+      "url": "https://www.icai.org/post/exam141026r",
+      "seen": "2026-12-19T08:46:14.824Z"
+    },
+    {
+      "id": "icai:ries-II-for-students-appearing-in-CA-Intermediate-for-January-2027-Examinations-",
+      "source": "icai",
+      "sourceName": "ICAI",
+      "title": "Mock Test Papers Series - I & Series II for students appearing in CA Intermediate for January 2027 Examinations.",
+      "date": "2026-10-14",
+      "url": "https://resource.cdn.icai.org/94616bos-sp6524-mtp-jan2027.pdf",
+      "seen": "2026-12-19T08:46:14.824Z"
+    },
+    {
+      "id": "icai:2026-10-12-Guidelines-on-Tenders",
+      "source": "icai",
+      "sourceName": "ICAI",
+      "title": "Guidelines on Tenders",
+      "date": "2026-10-12",
+      "url": "https://resource.cdn.icai.org/94550pdc-aps6501-tdm-cg.pdf",
+      "seen": "2026-12-19T08:46:14.824Z"
+    },
+    {
+      "id": "icai:2026-10-09-Announcement-for-Empanelment-of-Observers-for-January-2027-Exams-",
+      "source": "icai",
+      "sourceName": "ICAI",
+      "title": "Announcement for Empanelment of Observers for January 2027 Exams.",
+      "date": "2026-10-09",
+      "url": "https://resource.cdn.icai.org/94538exam-aps6491.pdf",
+      "seen": "2026-12-19T08:46:14.824Z"
+    },
+    {
+      "id": "icai:ted-at-Survey-No-90-1-97-1-bearing-Plot-No-39-Sw-Baba-Mhaiskar-Nagar-Dhami-Road-",
+      "source": "icai",
+      "sourceName": "ICAI",
+      "title": "Public Notice inviting claim within 15 days regarding proposed purchase of land admeasuring 558.82 Square Meter (6012.90 Square Feet) situated at Survey No. 90/1/97/1, bearing Plot No. 39, Sw. Baba Mhaiskar Nagar, Dhami Road…",
+      "date": "2026-10-05",
+      "url": "https://resource.cdn.icai.org/94396pnidc250926.pdf",
+      "seen": "2026-12-19T08:46:14.824Z"
+    },
+    {
+      "id": "icai:2026-10-05-Opening-of-Nominations-for-the-20th-ICAI-Awards-",
+      "source": "icai",
+      "sourceName": "ICAI",
+      "title": "Opening of Nominations for the 20th ICAI Awards.",
+      "date": "2026-10-05",
+      "url": "https://www.icai.org/post/cmib-20th-icai-award-2026-27",
+      "seen": "2026-12-19T08:46:14.824Z"
+    },
+    {
+      "id": "icai:rated-Course-on-Information-Technology-and-Soft-Skills-AICITSS-Advanced-IT-test-",
+      "source": "icai",
+      "sourceName": "ICAI",
+      "title": "Invitation for contribution to Question Bank in respect of Advanced Integrated Course on Information Technology and Soft Skills (AICITSS) - Advanced IT test.",
+      "date": "2026-10-01",
+      "url": "https://www.icai.org/post/icai-exam-announcement-01102026",
+      "seen": "2026-12-19T08:46:14.824Z"
     }
   ]
 }

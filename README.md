@@ -33,9 +33,13 @@ tab that fills itself where a page can be read reliably.
   by hand. A star pins a company to the top of Today and Companies; status chips
   filter the list, and a company you mark Not hiring drops to the bottom. Tapping
   the status that is already set clears it, so a wrong tap is one tap back.
-- **Notices** — Income Tax, GST and MCA updates, with the source and its state.
-  Search a keyword or a notification number, and save the ones you want to come
-  back to; the Saved chip shows only those.
+- **Notices** — ICAI announcements, Income Tax, GST and MCA notices. The
+  departments run down the left in the same column as the Companies firm list,
+  each under its own heading with its count and its newest notice; **Show all**
+  opens that department's full list in the rail, and the notice you pick opens
+  full size on the right. Search a keyword or a notification number, filter to
+  one department with the chips, and save the ones you want to come back to; the
+  Saved chip shows only those.
 - **Tools** — seven calculators a CA student actually uses in a report:
   depreciation (SLM and WDV, Schedule II), materiality, tax audit (44AB, now
   section 63), GST split and inclusive amounts, TDS with interest, rounding, and
@@ -45,6 +49,13 @@ tab that fills itself where a page can be read reliably.
   and the Income-tax Act 2025 forms with the 1961 number beside them (191 forms
   and the 8 returns), searchable by number, name or purpose. An entry the source
   could not confirm is marked rather than dropped.
+  Every form carries a link: 77 of them have their own page on MCA and say
+  **Form page on MCA**; the rest link to MCA's Company e-Filing list and say
+  **MCA e-filing list**, so a direct link never looks like a list link. The
+  income-tax forms link to the Department's own lists, the **2025 Act** list
+  first and the **1961 Act** list (where the familiar ITR numbers live) second.
+  The same tab carries **Schedule III** to the Companies Act 2013: what it is,
+  its three divisions, and a link to the text on India Code.
 - **Sources** — what was read, when, and what failed.
 - **Settings** — install, re-check interval, an optional extra vacancy feed, and
   **Undo and resets**: undo the last change, or clear all check marks in one go
@@ -55,6 +66,89 @@ tab that fills itself where a page can be read reliably.
 
 Your own data (checks, statuses, notes, follow-ups, shortlist, what you applied to)
 is stored in this browser only. Use Settings → Your data before changing phones.
+
+### The photo on Today
+
+The photograph is the page background for the whole app, not a band at the top.
+
+- **Photo:** supplied by the user on 19 Dec 2026 as a 400x400 JPEG (a man in a
+  suit and glasses at a desk, bright window behind). Provenance beyond that is
+  not known: he chose it and said "take this image only". It is decorative - one
+  full-bleed layer behind the content area, at full brightness and sharpness. It
+  is not a client, a testimonial or an endorsement, no words are placed over his
+  face, and nothing in the app says anything in his name.
+- **Where it lives:** `assets/portrait.webp` with `assets/portrait.jpg` as the
+  fallback for browsers without WebP. Stored in the repo, so the app never calls
+  a third-party server and it works offline.
+- **Weight:** 123 KB as WebP, 338 KB as JPEG; a browser downloads one of the two.
+  The source is the 1600x1600 file the user supplied, so the photo stays sharp at
+  full-screen size instead of being stretched from the original 400x400.
+- **Where it reads through:** the boxes are a light frosted tint
+  (`rgba(255,255,255,0.76)` plus a 16px backdrop blur), so the photo shows
+  through every box and panel and is fully clear in the gutters, the margins and
+  the strip beside the sidebar. Text sits on that tint, and where a heading fell
+  on a bright part of the photo it carries a soft white text-shadow so it stays
+  readable.
+- **If it fails to load:** the page is simply the wash and the boxes; nothing
+  else depends on it.
+
+## Few boxes, small boxes, more photo
+
+A page shows a handful of boxes, not a stack of twenty.
+
+- **Vacancies, Companies and Notices all work the same way: a list down the
+  very left, one open item on the right.** The list sits inside the sidebar
+  column under its own section header (VACANCIES, COMPANIES, CIRCULARS), and the
+  item you pick opens full size in the content area. On Vacancies that is the
+  firm's listing (badges, date, apply, save, prep prompt, status); on Notices it
+  is the circular (department, date, full headline, official link, save).
+  Picking another row swaps the panel without leaving the page, and the list
+  keeps its own scroll position.
+- **Notices groups its list by department.** ICAI, Income Tax and GST and CBIC
+  each get a heading with a count and its newest notice, and **Show all** opens
+  that department's list in the rail (then **Less** folds it back). With the
+  counts in the headings, all three departments are visible at once instead of
+  one long mixed list.
+- **Other lists are one panel.** Today's "new vacancies" and "to check", and the
+  company rows, are each a single panel with hairline dividers and one compact
+  line per row (firm, role, date, More).
+- **Each box opens small.** A box shows its heading and one key line; the rest
+  sits behind a small **More** link at the right. Clicking it expands that box
+  in place, the link turns to **Less**, and clicking again folds it. The link is
+  a real `<button>`, so Tab reaches it, Enter and Space work, and it carries
+  `aria-expanded`. Which boxes are open is stored per box (`S.boxes`, keyed
+  `route:index`) in the same `laadle.v1` record, so a box stays open across a
+  tab switch and across a reload.
+- **Long lists stop at a short first page.** Vacancies shows 12 firms with a
+  "Show 12 more" button, each notices department shows its newest notice with
+  "Show all", and Today's lists show 3 and 5.
+- **The sidebar reads as two short lists**, "Your hunt" (Today, Vacancies,
+  Companies, Notices) and "Reference" (Tools, Sources), with Settings at the
+  bottom, so seven equal rows do not compete.
+- **No fill at all.** Every box, panel, row, table and page header is fully
+  transparent: no tint, no frosted sheet, no blur layer of its own. The photo is
+  the background of every box, edge to edge. Only the typing fields (search box,
+  dropdowns, text inputs) stay opaque white, and the sidebar and top strip stay
+  white because they are chrome rather than boxes.
+- **Readability without a panel.** Three things carry the text instead of a
+  fill: a white halo behind every line of type (two tight shadows plus one soft
+  one), a darker ink for second-line and muted text, and a 9px blur with a 12%
+  lift on the photo itself, since a busy backdrop is what makes small type hard
+  to read. Selection and hover are a blue rule and a bolder line, not a fill.
+
+## How it looks
+
+The app is built to read like a firm's site rather than a phone toy: a navy ink
+for headings, hairline rules instead of shadows, small radii, and one type scale
+(11px letterspaced eyebrows, 20 to 22px section titles, 30 to 34px page titles,
+15px body at 1.55, tabular figures for every count and amount). Records sit in
+one bordered block with row dividers instead of a stack of floating cards. On a
+wide screen the sidebar marks the current tab with a thin blue rule, the content
+holds to 1120px, and Today runs in two columns: the work on the left, the counts
+and sources on the right. A tab change fades in over 150ms, and nothing moves
+when reduced motion is on. The blurred blue-and-grey backdrop is generated for
+this app and lives in assets/. The only photo on the page is the user's own
+portrait at the right edge.
 
 ## Put it online with your own GitHub account (about 5 minutes)
 
@@ -92,6 +186,24 @@ After that it runs by itself four times a day.
 - Only trainee-level roles are kept: articleship, industrial trainee, or a finance /
   audit / accounts internship. Senior roles and HR or design internships are dropped.
 
+## The official notice pages
+
+Four pages are read, and each one says plainly whether the last check worked:
+
+- **ICAI** — icai.org's own Announcements list. Each notice links to ICAI's PDF,
+  and the date is the one ICAI prints beside the title.
+- **Income Tax** — the e-filing portal's News and e-Campaigns page.
+- **GST and CBIC** — CBIC's Tax Information Portal, whose list is built in the
+  browser and whose API refuses a signed-out request, so the scheduled job
+  usually cannot read it. The app keeps the last list it did read, marks those
+  notices "Kept, not re-read", and says so on the source row.
+- **MCA** — the circulars page builds its list with a script, so it is marked as
+  one to open yourself.
+
+`checker/updates.mjs` holds these readers (`parseIcai`, `parseItd`, `parseCbic`)
+and writes `updates.json`. It runs in the same scheduled job as the vacancy
+checker, so a new notice appears on the next run without anyone opening the app.
+
 ## Adding a reader later
 
 `checker/readers.json` maps a company id to a reader and the page it should read.
@@ -104,11 +216,57 @@ After that it runs by itself four times a day.
 ```
 index.html  styles.css  app.js  data.js  manifest.json  sw.js  jobs.json
 icons/            app icons
+assets/           the blurred backdrop, the user's portrait, and the company logos
 checker/check.mjs the vacancy checker (plain Node, no dependencies)
 checker/sources.mjs  the readers
 checker/readers.json which company uses which reader
 checker/sources.json ICAI and other official notice boards
 data/all-companies.json  the full Delhi NCR list (206 rows, cleaned), kept for reference only -
                          the app shows the 39 priority companies
+data/companies-forms.json  the Companies Act 2013 forms, chapter by chapter, with LLP forms apart
+data/income-tax-forms.json the Income-tax Act 2025 forms, with the 1961 number beside each
 .github/workflows/vacancies.yml  runs the checker four times a day
 ```
+
+
+## The opening screen
+
+The app opens on a full-screen landing: the user's own photo, edge to edge, no
+blur, no veil, no dimming. His name sits bottom-left in a light serif with the
+wordmark top-left and one button, "Enter Nerd", in `#2E6FD6`. It shows only when
+Nerd is opened at its root; a deep link or a tab switch never brings it back, and
+once entered the app goes straight to Today. Nothing else in the app changed for
+it: the tabs keep their own photo background and the frosted, see-through boxes.
+
+## The photo and the company logos
+
+- **The portrait** is the user's own image, supplied by him at 1600x1600, and it
+  is the page background: one full-bleed layer behind the whole content area,
+  edge to edge, at full brightness and sharpness from the 1600x1600 file. It
+  shows in the gutters, the margins, the strip beside the sidebar and between
+  blocks, across the full width. There is no veil, no fade and no opacity change
+  on it. Every panel is a light frosted tint over it (76% white plus a 16px
+  backdrop blur), so the photo reads through the boxes instead of being hidden
+  behind solid white. It is decorative: no text is placed on his face, it
+  carries no caption, and it is not presented as a client, a partner or a
+  testimonial.
+- **Company logos beside names** are 36x36 tiles next to every company name on
+  Today, Companies and the company detail panel: white plate, 1px hairline
+  border, 4px padding, 10px radius, `object-fit: contain`, lazy loaded. The image
+  comes from Google's favicon service, `s2/favicons?domain=<domain>&sz=128`, and
+  the domain is the `logoDomain` field on each company in `data.js`. That field
+  holds the user's own domain list, which is not always the careers URL host
+  (DE Shaw is `deshaw.com`, not `deshawindia.com`; Schneider is `se.com`;
+  Reliance MET is `metcity.in`; Grant Thornton is `grantthornton.in`; BDO is
+  `bdo.in`). If an image cannot be fetched, the img hides itself and a monogram
+  of the company's initials shows in its place, so a row never breaks offline.
+- **Local logo files** in `assets/logos/` are 64x64 WebP, about 0.9 KB each, 16
+  of them, fetched from the companies' own sites (apple-touch-icon or favicon)
+  and kept only where the mark still reads at display size. They are precached
+  by the service worker and are used where the network is not available.
+- **Weight after the optimisation pass:** the background photo went from a
+  138 KB JPEG to a 123 KB WebP plus a 338 KB JPEG fallback at 1600px, the logos from 40 KB of
+  PNG to 13 KB of WebP, and the old hero photo files (104 KB) are gone. First
+  load on Today at 1280 is about 273 KB against about 388 KB before, with the
+  background preloaded and no layout shift (it is a fixed layer, not an element
+  in the flow).

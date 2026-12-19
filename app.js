@@ -8,6 +8,11 @@
   var DATA = globalThis.LAADLE_DATA || { companies: [], sources: [], sites: [] };
   var CO = DATA.companies || [];
   var BY_ID = {};
+  /* Companies whose mark is in assets/logos/ (filled in from what was fetched). */
+  /* Logos fetched from each company's own site (apple-touch-icon or favicon,
+     kept only where the mark still reads at 26px). Everything else falls back
+     to the initials monogram. */
+  var LOGO = {"cardekho": 1, "aditya-birla-finance": 1, "bdo": 1, "consilio": 1, "dabur": 1, "deloitte": 1, "fti": 1, "hsbc": 1, "ht": 1, "indigo": 1, "lenskart": 1, "microsoft": 1, "payu": 1, "schneider": 1, "tata-1mg": 1, "urban-company": 1};
   CO.forEach(function (c) { BY_ID[c.id] = c; });
 
   var STORE = "laadle.v1";          /* unchanged, so an existing install keeps its data */
@@ -22,6 +27,7 @@
     feedUrl: "",
     seenJobs: 0,
     seenUpdates: 0,
+    selCompany: "",       /* the company open in the Companies panel */
     shortlist: [],         /* saved leads, each a small snapshot */
     leadStatus: {},        /* where each lead stands, by job id */
     lastBackup: 0,         /* when he last saved a backup, for the reminder */
@@ -43,8 +49,8 @@
   var STATUS_LABEL = { watching: "Watching", applied: "Applied", interview: "Interview", offer: "Offer", nothiring: "Not hiring" };
   var STATUS_LIST = ["watching", "applied", "interview", "offer", "nothiring"];
   var TIER = { 1: "Best", 2: "Good", 5: "CA firm" };
-  var SRC_NAME = { gst: "GST and CBIC", itd: "Income Tax", mca: "MCA" };
-  var SRC_ORDER = ["gst", "itd", "mca"];
+  var SRC_NAME = { icai: "ICAI", gst: "GST and CBIC", itd: "Income Tax", mca: "MCA" };
+  var SRC_ORDER = ["icai", "itd", "gst", "mca"];
 
   /* ---------- small helpers ---------- */
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -369,7 +375,7 @@
     if (d === 0) return "Closes today";
     return "Closed " + (-d) + (d === -1 ? " day ago" : " days ago");
   }
-  function cardList(list) { return '<div class="cards">' + list.map(jobCard).join("") + "</div>"; }
+  function cardList(list) { return '<div class="cards jobs">' + list.map(jobCard).join("") + "</div>"; }
 
   function auditEvidence(j) {
     /* Only the notice's own words count. No guessing a firm's specialty. */
@@ -441,21 +447,21 @@
     var meta = [TIER[c.tier], c.city, c.salary, st ? STATUS_LABEL[st] : "", lc ? "checked " + rel(lc) : "not checked yet"].filter(Boolean);
     var src = J.companies && J.companies[c.id];
     var auto = !!(src && (src.status === "ok" || src.status === "unreadable"));
+    var star = '<button class="star inline" data-act="star" data-id="' + c.id + '" aria-pressed="' + isStarred(c.id) + '" aria-label="' + (isStarred(c.id) ? "Unpin " : "Pin ") + esc(c.name) + '" title="' + (isStarred(c.id) ? "Unpin" : "Pin to the top") + '">' + (isStarred(c.id) ? "★" : "☆") + "</button>";
     return '<div class="crow" data-act="company" data-id="' + c.id + '" role="button" tabindex="0">' +
-      '<div class="crow-main"><div class="crow-name">' + esc(c.name) +
+      '<div class="crow-main crow-logoed">' + logoTile(c) + '<div class="crow-text"><div class="crow-name">' + esc(c.name) + star +
       '<span class="pill ' + (auto ? "auto" : "manual") + '">' + (auto ? "Checked automatically" : "Check by hand") + "</span></div>" +
       '<div class="crow-meta">' + esc(meta.join(" · ")) + "</div>" +
-      (c.note ? '<div class="crow-meta">' + esc(c.note) + "</div>" : "") +
+      (c.note ? '<div class="crow-meta">' + esc(c.note) + "</div>" : "") + "</div>" +
       (S.notes[c.id] ? '<div class="crow-meta">Your note: ' + esc(S.notes[c.id]) + "</div>" : "") +
       (S.followup[c.id] ? '<div class="crow-meta">Follow up ' + esc(dNice(S.followup[c.id])) + "</div>" : "") +
       "</div>" +
       '<div class="crow-act">' +
-      '<button class="star" data-act="star" data-id="' + c.id + '" aria-pressed="' + isStarred(c.id) + '" aria-label="' + (isStarred(c.id) ? "Unpin " : "Pin ") + esc(c.name) + '" title="' + (isStarred(c.id) ? "Unpin" : "Pin to the top") + '">' + (isStarred(c.id) ? "★" : "☆") + "</button>" +
       (url ? '<a class="btn xs" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" data-act="open-careers" data-id="' + c.id + '">Careers ↗</a>' : "") +
       '<button class="btn xs ghost" data-act="check" data-id="' + c.id + '">' + (lc ? "Recheck" : "Mark checked") + "</button>" +
       "</div></div>";
   }
-  function jobCard(j) {
+  function jobCard(j, open) {
     var fresh = isFresh(j);
     var badges = badge(typeName(j), "soft");
     var tag = auditEvidence(j);
@@ -482,7 +488,7 @@
     if (j.notices > 1 && j.firstPosted && j.firstPosted !== j.posted) meta.push("first posted " + dNice(j.firstPosted));
     if (needsChecking(j)) meta.push("Why: " + checkingReason(j));
     if (!isBoard(j) && J.updated) meta.push("page read " + rel(J.updated));
-    return '<article class="card job">' +
+    return '<article class="card job' + (open ? " job-open" : "") + '">' +
       '<div class="job-top"><div class="job-co">' + esc(j.company) + "</div>" +
       '<div class="job-when">' + (j.posted ? (isBoard(j) ? "ICAI posted " : "") + esc(j.posted) : "") + "</div></div>" +
       '<h3 class="job-title">' + esc(j.title) + "</h3>" +
@@ -596,11 +602,23 @@
     var step = nextStep();
     var today = new Date();
     var html = "";
-    html += '<div class="page-head">' +
-      '<div><p class="kicker">' + today.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }) + "</p>" +
+    /* Today opens on a photograph with the heading and the counts sitting on
+       it. The band runs the full width above the two columns. If the image
+       does not load it keeps the wash behind the same scrim, so the white
+       text still reads. */
+    var hero = '<header class="hero">' +
+      '<div class="hero-body"><p class="hero-kicker">' +
+      today.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }) + "</p>" +
       '<h1>Hello' + (due.length ? ", " + due.length + " to check" : ", you are up to date") + "</h1></div>" +
-      '<div class="progress" style="--p:' + pct(checked, CO.length) + '"><b>' + pct(checked, CO.length) + "%</b></div>" +
-      "</div>";
+      '<div class="hero-side">' +
+      '<div class="progress hero-ring" style="--p:' + pct(checked, CO.length) + '"><b>' + pct(checked, CO.length) + "%</b></div>" +
+      '<dl class="hero-stats">' +
+      "<div><dt>" + due.length + "</dt><dd>to check</dd></div>" +
+      "<div><dt>" + checked + "</dt><dd>up to date</dd></div>" +
+      "<div><dt>" + news.length + "</dt><dd>new</dd></div>" +
+      "<div><dt>" + icaiJobs.length + "</dt><dd>ICAI notices</dd></div>" +
+      "</dl></div>" +
+      "</header>";
     var backupStale = !S.lastBackup || Date.now() - S.lastBackup > 30 * 864e5;
     if (backupStale) {
       html += '<div class="card nudge"><p><b>Copy your backup.</b> ' +
@@ -628,6 +646,10 @@
       html += '<div class="rows">' + pinned.map(companyRow).join("") + "</div>";
     }
     var fu = followupsDue();
+    /* The stats, the source strip and anything closing go in the rail on a
+       wide screen; on a phone they follow the lists, which is the order that
+       keeps the new vacancies above the fold. */
+    var rail = "";
     if (fu.length || news.length) {
       html += '<div class="today-actions">';
       if (fu.length) {
@@ -646,7 +668,7 @@
       if (news.length) {
         html += sectionHead(news.length + (news.length === 1 ? " new vacancy" : " new vacancies"),
           '<button class="link" data-act="goto" data-to="vacancies">See all</button>');
-        html += '<div class="rows">' + news.slice(0, 5).map(function (j) {
+        html += '<div class="rows">' + news.slice(0, 3).map(function (j) {
           return '<div class="crow" data-act="goto" data-to="vacancies" role="button" tabindex="0">' +
             '<div class="crow-main"><div class="crow-name">' + esc(j.company) + "</div>" +
             '<div class="crow-meta">' + esc(j.title) + " · " + esc(typeName(j)) + "</div></div>" +
@@ -657,17 +679,12 @@
       }
       html += "</div>";
     }
-    html += '<div class="stats">' +
-      stat(due.length, "to check", due.length > 0) +
-      stat(checked, "up to date", false) +
-      stat(news.length, "new", news.length > 0) +
-      stat(icaiJobs.length, "ICAI notices", false) +
-      "</div>";
-    html += sectionHead("Where the data comes from", '<a class="link" href="#/sources">All sources</a>');
-    html += sourceStrip();
+    /* The counts sit in the photo band now, so the rail starts at the sources. */
+    rail += sectionHead("Where the data comes from", '<a class="link" href="#/sources">All sources</a>');
+    rail += sourceStrip();
     if (closing.length) {
-      html += sectionHead("Closing this week");
-      html += '<div class="cards">' + closing.slice(0, 2).map(jobCard).join("") + "</div>";
+      rail += sectionHead("Closing this week");
+      rail += '<div class="cards jobs">' + closing.slice(0, 2).map(jobCard).join("") + "</div>";
     }
     if (due.length) {
       html += sectionHead("To check", '<button class="link" data-act="goto" data-to="companies">All ' + due.length + "</button>");
@@ -677,10 +694,11 @@
         if (na !== nb) return na - nb;
         return (isStarred(b.id) ? 1 : 0) - (isStarred(a.id) ? 1 : 0);
       });
-      html += '<div class="rows">' + dueFirst.slice(0, 6).map(companyRow).join("") + "</div>";
-      if (due.length > 6) html += '<p class="muted small">and ' + (due.length - 6) + " more in Companies.</p>";
+      html += '<div class="rows">' + dueFirst.slice(0, 5).map(companyRow).join("") + "</div>";
+      if (due.length > 5) html += '<p class="muted small">and ' + (due.length - 5) + " more in Companies.</p>";
     }
-    return html;
+    return hero + '<div class="today-grid"><div class="today-main">' + html +
+      '</div><aside class="today-rail">' + rail + "</aside></div>";
   }
 
   /* ---------- Vacancies ---------- */
@@ -689,7 +707,18 @@
   var VSEARCH = { q: "", sort: "lead" };
   var VSORTS = [["lead", "NCR articleship first"], ["posted", "Newest post first"], ["read", "Recently read"], ["firm", "Firm A to Z"]];
   var ICAI_RECENT = true;
-  var ICAI_SHOWN = 40;
+  var ICAI_SHOWN = 12;
+  var USHOWN = 8;
+  var NTC_SHOWN = 1;
+  /* Vacancies is master-detail: a firm list on the left, the picked listing
+     open on the right, the way Companies already works. */
+  var VSEL = "";
+  var VACROWS = null;
+  var USEL = "";
+  var NTCROWS = null;
+  var NEXP = {};
+  function vacRows() { return VACROWS || []; }
+  function updateRows() { return NTCROWS || []; }
   var CLEARASK = false;
   function boardJobs() {
     return allJobs().filter(isBoard).sort(function (a, b) { return (ms(b.posted) || 0) - (ms(a.posted) || 0); });
@@ -816,6 +845,7 @@
     ].map(function (c) {
       return '<button class="chip" aria-pressed="' + VFILTER[c[0]] + '" data-act="vfilter" data-id="' + c[0] + '">' + c[1] + ' <b class="n">' + chipCount[c[0]] + "</b></button>";
     }).join("") + "</div>";
+    VACROWS = rows;
 
     if (VTAB === "board") {
       var unclearRows = rows.filter(needsChecking);
@@ -826,13 +856,13 @@
         '<div class="seg sm"><button aria-selected="' + ICAI_RECENT + '" data-act="icai-range" data-id="recent">Last 12 months <b>' + recentBoardJobs().length + "</b></button>" +
         '<button aria-selected="' + (!ICAI_RECENT) + '" data-act="icai-range" data-id="all">All notices <b>' + boardAll.length + "</b></button></div>" +
         '<div class="item-actions"><a class="btn sm ghost" href="' + esc(boardUrl()) + '" target="_blank" rel="noopener noreferrer">Open the board ↗</a></div></div>';
+      VACROWS = boardRows;
       if (!boardRows.length) {
         html += emptyState("▤", "No ICAI notices saved", "The board has not been read yet, or the last read failed and no earlier list is saved. Open the board with the button above.", "");
       } else {
-        html += '<div class="cards">' + boardRows.slice(0, ICAI_SHOWN).map(jobCard).join("") + "</div>";
-        if (boardRows.length > ICAI_SHOWN) {
-          html += '<div class="more"><button class="btn ghost" data-act="icai-more">Show ' + Math.min(40, boardRows.length - ICAI_SHOWN) + " more of " + boardRows.length + "</button></div>";
-        }
+        var bsel = boardRows.filter(function (j) { return j.id === VSEL; })[0] || boardRows[0];
+        VSEL = bsel.id;
+        html += '<div class="vac-detail">' + jobCard(bsel, true) + "</div>";
       }
       if (unclearRows.length) {
         html += '<details class="fold">' +
@@ -865,21 +895,12 @@
       html += emptyState("✦", "Nothing here from the last check",
         "That does not mean there is nothing. 32 of the 39 careers pages cannot be read automatically, so open them yourself.",
         '<button class="btn" data-act="goto" data-to="companies">Open companies</button>');
-    } else if (VTAB === "saved" || VTAB === "mine") {
-      html += cardList(rows);
     } else {
-      /* Delhi and the five NCR cities first, then everything else folded away. */
-      var rest = [];
-      NCR_CITIES.forEach(function (city) {
-        var group = rows.filter(function (j) { return cityOf(j) === city; });
-        if (!group.length) return;
-        html += sectionHead(city, '<span class="muted small">' + group.length + "</span>");
-        html += cardList(group);
-      });
-      rest = rows.filter(function (j) { return NCR_CITIES.indexOf(cityOf(j)) < 0; });
-      if (rest.length) {
-        html += '<details class="fold"' + (VSEARCH.q ? " open" : "") + '><summary>Other cities <b>' + rest.length + "</b></summary>" + cardList(rest) + "</details>";
-      }
+      /* The firm list lives in the left rail; here is the picked listing. */
+      var sel = null;
+      for (var si = 0; si < rows.length; si++) { if (rows[si].id === VSEL) { sel = rows[si]; break; } }
+      if (!sel) { sel = rows[0]; VSEL = sel ? sel.id : ""; }
+      html += '<div class="vac-detail">' + (sel ? jobCard(sel, true) : emptyState("✦", "Nothing to show", "Pick another tab or clear the filters.", "")) + "</div>";
     }
     return html;
   }
@@ -890,8 +911,10 @@
 
   /* ---------- Companies ---------- */
   var CFILTER = { tier: 0, city: "All", type: "all", q: "", sort: "best", status: "" };
-  function viewCompanies() {
-    var cities = ["All", "Gurgaon", "Delhi", "Noida"];
+  /* ---------- Companies ----------
+     Wide screen: the names live in the rail under the Companies tab and one
+     company opens large on the right. A phone keeps the plain list it had. */
+  function companiesFiltered() {
     var rows = CO.filter(function (c) {
       if (CFILTER.tier && c.tier !== CFILTER.tier) return false;
       if (CFILTER.city !== "All" && c.city.toLowerCase().indexOf(CFILTER.city.toLowerCase()) < 0) return false;
@@ -913,6 +936,167 @@
       if (CFILTER.sort === "due") return (lastCheck(a) || 0) - (lastCheck(b) || 0);
       return a.tier - b.tier || (b.salaryNum || 0) - (a.salaryNum || 0) || a.name.localeCompare(b.name);
     });
+    return rows;
+  }
+  function openCompany(rows) {
+    var want = S.selCompany;
+    var hit = rows.filter(function (c) { return c.id === want; })[0];
+    return hit || rows[0] || BY_ID[want] || CO[0] || null;
+  }
+  function companyAuto(c) {
+    var src = J.companies && J.companies[c.id];
+    return !!(src && (src.status === "ok" || src.status === "unreadable"));
+  }
+  function initials(name) {
+    var words = String(name || "").replace(/[^A-Za-z0-9 ]/g, " ").split(/\s+/).filter(Boolean);
+    if (!words.length) return "?";
+    if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+    return (words[0][0] + words[1][0]).toUpperCase();
+  }
+  /* A logo if the repo has one, otherwise the initials in a navy square. The
+     image is lazy, so 39 of them never hold up the first paint. */
+  function coDomain(c) {
+    if (c && c.logoDomain) return String(c.logoDomain).replace(/^www\./, "");
+    var u = careersUrl(c) || "";
+    try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return ""; }
+  }
+  /* A 36px rounded tile from the company's own domain: white plate, hairline
+     border, 4px padding, contain. It lazy loads, and if the image cannot be
+     fetched - offline, or the service has nothing - the img is hidden and the
+     initials monogram behind it shows, so a row never breaks. */
+  function logoTile(c) {
+    var d = coDomain(c);
+    var mono = '<span class="co-mono tile" aria-hidden="true"' + (d ? " hidden" : "") + ">" + esc(initials(c.name)) + "</span>";
+    var img = d ? '<img class="co-tile" src="https://www.google.com/s2/favicons?domain=' + encodeURIComponent(d) +
+      '&sz=128" alt="" width="36" height="36" loading="lazy" decoding="async" ' +
+      'onerror="this.style.display=\'none\';this.nextElementSibling.hidden=false">' : "";
+    return '<span class="co-tile-wrap">' + img + mono + "</span>";
+  }
+  function coLogo(c, size) {
+    var cls = "co-logo" + (size === "lg" ? " lg" : "");
+    var mono = '<span class="co-mono' + (size === "lg" ? " lg" : "") + '" aria-hidden="true">' + esc(initials(c.name)) + "</span>";
+    if (!LOGO[c.id]) return mono;
+    return '<span class="' + cls + '">' + mono +
+      '<img src="assets/logos/' + esc(c.id) + '.webp" alt="" width="' + (size === "lg" ? 56 : 26) + '" height="' + (size === "lg" ? 56 : 26) + '" loading="lazy" decoding="async" onerror="this.remove()">' +
+      "</span>";
+  }
+  function railCompanies(rows, sel) {
+    var html = '<p class="co-rail-title">Companies</p><div class="co-rail-head"><input class="search sm" id="coq" type="search" placeholder="Search company or city" value="' + esc(CFILTER.q) + '" autocomplete="off" aria-label="Search companies"></div>';
+    html += '<div class="co-rail-filters">' +
+      [{ v: 0, l: "All" }, { v: 5, l: "CA firms" }, { v: 1, l: "Best" }, { v: 2, l: "Good" }].map(function (t) {
+        return '<button class="chip xs" aria-pressed="' + (CFILTER.tier === t.v) + '" data-act="ctier" data-id="' + t.v + '">' + t.l + "</button>";
+      }).join("") +
+      ["All", "Gurgaon", "Delhi", "Noida"].map(function (c) {
+        return '<button class="chip xs" aria-pressed="' + (CFILTER.city === c) + '" data-act="ccity" data-id="' + c + '">' + (c === "All" ? "All cities" : c) + "</button>";
+      }).join("") + "</div>";
+    html += '<p class="co-rail-count">' + rows.length + " of " + CO.length + " companies</p>";
+    html += '<div class="co-rail-list">' + (rows.length ? rows.map(function (c) {
+      var st = S.status[c.id];
+      return '<button class="co-item" data-act="co-pick" data-id="' + esc(c.id) + '"' + (sel && sel.id === c.id ? ' aria-current="true"' : "") + ">" +
+        logoTile(c) +
+        '<span class="co-item-name">' + esc(c.name) + "</span>" +
+        (isStarred(c.id) ? '<span class="co-item-star" aria-hidden="true">★</span>' : "") +
+        (st === "nothiring" ? '<span class="co-item-out" aria-hidden="true">–</span>' : "") +
+        "</button>";
+    }).join("") : '<p class="co-rail-empty">Nothing matches.</p>') + "</div>";
+    return html;
+  }
+  function railVacancies() {
+    var rows = vacRows();
+    var shown = rows.slice(0, ICAI_SHOWN);
+    var sel = null;
+    for (var i = 0; i < shown.length; i++) { if (shown[i].id === VSEL) { sel = shown[i]; break; } }
+    if (!sel) sel = shown[0] || null;
+    var html = '<p class="co-rail-title">Vacancies</p>';
+    html += '<p class="co-rail-count">' + rows.length + (rows.length === 1 ? " listing" : " listings") + "</p>";
+    html += '<div class="co-rail-list">' + (shown.length ? shown.map(function (j) {
+      return '<button class="co-item vac-co-item" data-act="vpick" data-id="' + esc(j.id) + '"' +
+        (sel && sel.id === j.id ? ' aria-current="true"' : "") + ">" +
+        '<span class="co-item-name">' + esc(j.company) + "</span></button>";
+    }).join("") : '<p class="co-rail-empty">Nothing matches.</p>') + "</div>";
+    if (rows.length > ICAI_SHOWN) {
+      html += '<button class="btn ghost sm vac-more" data-act="icai-more">Show ' + Math.min(12, rows.length - ICAI_SHOWN) + " more</button>";
+    }
+    return html;
+  }
+  function railNotices() {
+    var rows = updateRows();
+    var groups = [
+      { key: "icai", name: "ICAI" },
+      { key: "itd", name: "Income Tax" },
+      { key: "gst", name: "GST and CBIC" }
+    ];
+    var seenKeys = {};
+    groups.forEach(function (g) { seenKeys[g.key] = true; });
+    rows.forEach(function (r) {
+      if (seenKeys[r.source]) return;
+      seenKeys[r.source] = true;
+      groups.push({ key: r.source, name: SRC_NAME[r.source] || r.sourceName || r.source });
+    });
+    var sel = null;
+    for (var i = 0; i < rows.length; i++) { if (rows[i].id === USEL) { sel = rows[i]; break; } }
+    if (!sel) sel = rows[0] || null;
+    var html = '<p class="co-rail-title">Circulars</p>';
+    html += '<p class="co-rail-count">' + rows.length + (rows.length === 1 ? " notice" : " notices") + "</p>";
+    html += '<div class="co-rail-list">';
+    groups.forEach(function (g) {
+      var gr = rows.filter(function (r) { return r.source === g.key; });
+      if (!gr.length && UFILTER !== "all") return;
+      var open = !!NEXP[g.key];
+      var show = open ? gr : gr.slice(0, NTC_SHOWN);
+      html += '<button class="ntc-grp" data-act="ngmore" data-id="' + esc(g.key) + '" aria-expanded="' + open + '">' +
+        "<span>" + esc(g.name) + '</span><span class="ntc-grp-n">' + gr.length + "</span>" +
+        '<span class="ntc-grp-t">' + (gr.length > NTC_SHOWN ? (open ? "Less" : "Show all") : "") + "</span></button>";
+      if (!gr.length) { html += '<p class="co-rail-empty">No notices today.</p>'; return; }
+      html += show.map(function (i2) {
+        return '<button class="co-item ntc-co-item" data-act="upick" data-id="' + esc(i2.id) + '"' +
+          (sel && sel.id === i2.id ? ' aria-current="true"' : "") + ">" +
+          '<span class="co-item-name ntc-co-title">' + esc(clipTitle(i2.title, 96)) + "</span>" +
+          '<span class="ntc-co-date">' + esc(dNice(i2.date)) + "</span></button>";
+      }).join("");
+    });
+    html += "</div>";
+    return html;
+  }
+  function companyDetail(c) {
+    var id = c.id;
+    var url = careersUrl(c);
+    var lc = lastCheck(c);
+    var st = S.status[id] || "";
+    var auto = companyAuto(c);
+    var html = '<div class="co-panel">';
+    html += '<div class="co-head">' + logoTile(c) +
+      '<div class="co-head-main">' +
+      '<p class="kicker">' + esc(TIER[c.tier] || "Firm") + " · " + esc(typeLabel(c)) + "</p>" +
+      '<h1 class="co-name">' + esc(c.name) +
+      '<button class="star inline" data-act="star" data-id="' + id + '" aria-pressed="' + isStarred(id) + '" aria-label="' + (isStarred(id) ? "Unpin " : "Pin ") + esc(c.name) + '" title="' + (isStarred(id) ? "Unpin" : "Pin to the top") + '">' + (isStarred(id) ? "★" : "☆") + "</button></h1>" +
+      '<p class="co-sub">' + esc(c.city) + (c.salary ? " · " + esc(c.salary) : "") + "</p>" +
+      "</div></div>";
+    html += '<div class="co-badges">' +
+      '<span class="pill ' + (auto ? "auto" : "manual") + '">' + (auto ? "Checked automatically" : "Checked by hand") + "</span>" +
+      (st ? '<span class="pill soft">' + esc(STATUS_LABEL[st]) + "</span>" : "") +
+      '<span class="muted small">' + (lc ? "Last checked " + rel(lc) : "Not checked yet") + "</span></div>";
+    html += '<div class="co-actions">' +
+      (url ? '<a class="btn" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" data-act="open-careers" data-id="' + id + '">Open careers ↗</a>' : '<span class="muted small">No careers page found</span>') +
+      '<button class="btn ghost" data-act="check" data-id="' + id + '">' + (lc ? "Check again" : "Mark checked") + "</button></div>";
+    html += '</div><div class="co-panel co-panel-b"><div class="co-body">' +
+      '<div class="co-field"><p class="micro">Where you stand</p><div class="seg sm wrap">' +
+      STATUS_LIST.map(function (s2) { return '<button aria-selected="' + (st === s2) + '" data-act="status" data-id="' + id + '" data-status="' + s2 + '">' + STATUS_LABEL[s2] + "</button>"; }).join("") +
+      "</div></div>" +
+      '<label class="field"><span>Careers link</span><input id="coUrl" type="url" inputmode="url" value="' + esc(url) + '" placeholder="https://"></label>' +
+      '<label class="field"><span>Your note</span><textarea id="coNote" class="ta" rows="4" placeholder="Recruiter, referral, what they said">' + esc(S.notes[id] || "") + "</textarea></label>" +
+      '<label class="field"><span>Follow up on (optional)</span><input id="coFollow" type="date" value="' + esc(S.followup[id] || "") + '"></label>' +
+      '<div class="co-save"><button class="btn" data-act="save-company-panel" data-id="' + id + '">Save</button></div>' +
+      "</div>";
+    if (c.careersNote) html += '<p class="co-note">' + esc(c.careersNote) + "</p>";
+    if (c.note) html += '<p class="co-note">' + esc(c.note) + "</p>";
+    html += "</div>";
+    return html;
+  }
+  function viewCompanies() {
+    var rows = companiesFiltered();
+    var sel = openCompany(rows);
+    var wide = '<div class="co-wide">' + (sel ? companyDetail(sel) : emptyState("⌕", "Nothing matches", "Try a different name, tier or city.", '<button class="btn ghost" data-act="cclear">Clear filters</button>')) + "</div>";
     var html = '<div class="page-head"><div><p class="kicker">Companies</p><h1>' + rows.length + " of " + CO.length + "</h1>" +
       '<p class="muted">Every careers link here was opened and checked by hand on 18 Dec 2026.</p></div></div>';
     html += '<div class="toolbar">' +
@@ -926,7 +1110,7 @@
       [{ v: 0, l: "All" }, { v: 5, l: "CA firms" }, { v: 1, l: "Best" }, { v: 2, l: "Good" }].map(function (t) {
         return '<button class="chip" aria-pressed="' + (CFILTER.tier === t.v) + '" data-act="ctier" data-id="' + t.v + '">' + t.l + "</button>";
       }).join("") +
-      cities.map(function (c) {
+      ["All", "Gurgaon", "Delhi", "Noida"].map(function (c) {
         return '<button class="chip" aria-pressed="' + (CFILTER.city === c) + '" data-act="ccity" data-id="' + c + '">' + (c === "All" ? "All cities" : c) + "</button>";
       }).join("") + "</div>";
     var stCounts = {};
@@ -939,7 +1123,7 @@
     }
     html += rows.length ? '<div class="rows">' + rows.map(companyRow).join("") + "</div>"
       : emptyState("⌕", "Nothing matches", "Try a different name, tier or city.", '<button class="btn ghost" data-act="cclear">Clear filters</button>');
-    return html;
+    return wide + '<div class="co-narrow">' + html + "</div>";
   }
 
   /* ---------- Notices (official updates) ---------- */
@@ -975,29 +1159,26 @@
       return true;
     });
     var okCount = SRC_ORDER.filter(function (k) { return (U.sources[k] || {}).status === "ok"; }).length;
-    var html = '<div class="page-head"><div><p class="kicker">Notices</p><h1>' + okCount + " of 3 official sources readable</h1>" +
-      '<p class="muted">' + (U.updated ? "Last scheduled check " + when(U.updated) + "." : "No check has run yet.") + " Only official pages are read: CBIC, the Income Tax e-filing portal and MCA.</p></div></div>";
-    html += '<div class="cards src-cards">' + SRC_ORDER.map(function (k) {
+    var html = '<div class="page-head"><div><p class="kicker">Notices</p><h1>' + okCount + " of " + SRC_ORDER.length + " official sources readable</h1>" +
+      '<p class="muted">' + (U.updated ? "Last scheduled check " + when(U.updated) + "." : "No check has run yet.") + " Only official pages are read: ICAI, the Income Tax e-filing portal, CBIC and MCA.</p></div></div>";
+    html += '<div class="vsearch forms-search"><input id="uq" type="search" placeholder="Search a notice or a notification number" aria-label="Search notices" value="' + esc(UQ) + '"></div>';
+    html += '<div class="card src-line">' + SRC_ORDER.map(function (k) {
       var src = U.sources[k] || {};
       var st = sourceState(k);
       var kept = items.filter(function (i) { return i.source === k; }).length;
       var detail;
-      if (st.ok) detail = kept + " notices" + (src.newest ? " · newest " + dNice(src.newest) : "");
-      else if (src.status === "unreadable") detail = kept ? kept + (kept === 1 ? " notice kept from " : " notices kept from ") + when(src.lastOk || src.checked) : "no earlier list saved";
-      else detail = src.why || "open the page yourself";
-      var whyText = !st.ok && src.status === "unreadable" ? (src.why || src.error || "") : "";
-      return '<div class="card src-card">' +
-        '<div class="src-head">' + sourceDot(st.ok ? "ok" : "bad") + "<b>" + esc(SRC_NAME[k]) + "</b></div>" +
-        '<p class="muted small">' + esc(st.text) + " · " + esc(detail) + "</p>" +
-        (whyText ? '<p class="muted small src-why">' + esc(whyText) + "</p>" : "") +
-        '<div class="src-actions">' +
+      if (st.ok) detail = kept + (kept === 1 ? " notice" : " notices") + (src.newest ? " · newest " + dNice(src.newest) : "");
+      else if (src.status === "unreadable") detail = kept ? kept + " kept from " + when(src.lastOk || src.checked) : "no earlier list saved";
+      else detail = src.why || "open it yourself";
+      return '<div class="src-row">' + sourceDot(st.ok ? "ok" : "bad") +
+        "<b>" + esc(SRC_NAME[k]) + "</b>" +
+        '<span class="src-row-st" title="' + esc(detail) + '">' + esc(detail) + "</span>" +
         (k === "itd" ? '<button class="btn xs ghost" data-act="live-itd">Check now</button>' : "") +
         '<a class="btn xs ghost" href="' + esc(src.url || "#") + '" target="_blank" rel="noopener noreferrer">Open ↗</a>' +
-        "</div></div>";
+        "</div>";
     }).join("") + "</div>";
-    html += '<div class="vsearch forms-search"><input id="uq" type="search" placeholder="Search a notice or a notification number" aria-label="Search notices" value="' + esc(UQ) + '"></div>';
     var savedCount = Object.keys(S.bookmarks || {}).length;
-    html += '<div class="chips">' + [{ v: "all", l: "All" }, { v: "gst", l: "GST" }, { v: "itd", l: "Income Tax" }, { v: "saved", l: "Saved" + (savedCount ? " " + savedCount : "") }].map(function (f) {
+    html += '<div class="chips">' + [{ v: "all", l: "All" }, { v: "icai", l: "ICAI" }, { v: "itd", l: "Income Tax" }, { v: "gst", l: "GST" }, { v: "saved", l: "Saved" + (savedCount ? " " + savedCount : "") }].map(function (f) {
       return '<button class="chip" aria-pressed="' + (UFILTER === f.v) + '" data-act="ufilter" data-id="' + f.v + '">' + f.l + "</button>";
     }).join("") + "</div>";
     if (!rows.length) {
@@ -1009,33 +1190,39 @@
           : "The check may not have run, or that portal could not be read.",
         "");
     } else {
-      html += '<div class="cards">' + rows.map(function (i) {
-        var src = U.sources[i.source] || {};
-        var stale = !!(i.stale || src.status === "unreadable");
-        var fresh = ms(i.seen) > S.seenUpdates && !stale;
-        var badges = "";
-        if (i.live) badges += badge("Live read", "new");
-        if (fresh) badges += badge("New", "new");
-        if (stale) badges += badge("Kept, not re-read", "warn");
-        var note = "";
-        if (i.live) note = "Read by this app from the Income Tax page " + rel(LIVE.itdAt) + ".";
-        else if (stale) note = "Kept from the last good read" + (src.lastOk ? " on " + when(src.lastOk) : "") + ". " + SRC_NAME[i.source] + " could not be read" + (src.checked ? " at " + when(src.checked) : "") + ".";
-        var savedNotice = !!(S.bookmarks || {})[i.id];
-        return '<article class="card notice">' +
-          '<div class="job-top"><div class="job-co">' + esc(SRC_NAME[i.source] || i.sourceName) + "</div>" +
-          '<div class="job-when">' + esc(dNice(i.date)) + "</div></div>" +
-          '<h3 class="job-title">' + esc(clipTitle(i.title)) + "</h3>" +
-          (badges ? '<div class="badges">' + badges + "</div>" : "") +
-          (note ? '<p class="job-meta">' + esc(note) + "</p>" : "") +
-          '<div class="job-actions">' +
-          '<a class="btn sm ghost" href="' + esc(cleanLink(i.url)) + '" target="_blank" rel="noopener noreferrer">Open ↗</a>' +
-          '<button class="btn sm ghost" data-act="bookmark" data-id="' + esc(i.id) + '" aria-pressed="' + savedNotice + '">' + (savedNotice ? "Saved" : "Save") + "</button>" +
-          "</div></article>";
-      }).join("") + "</div>";
+      NTCROWS = rows;
+      var nsel = rows.filter(function (x) { return x.id === USEL; })[0] || rows[0];
+      USEL = nsel.id;
+      html += '<div class="vac-detail">' + noticeDetail(nsel) + "</div>";
     }
     return html;
   }
 
+  /* One circular, opened large: its source, date, full headline, state, the
+     official link and a save. The list of circulars lives in the left rail. */
+  function noticeDetail(i) {
+    var src = U.sources[i.source] || {};
+    var stale = !!(i.stale || src.status === "unreadable");
+    var fresh = ms(i.seen) > S.seenUpdates && !stale;
+    var badges = "";
+    if (i.live) badges += badge("Live read", "new");
+    if (fresh) badges += badge("New", "new");
+    if (stale) badges += badge("Kept, not re-read", "warn");
+    var note = "";
+    if (i.live) note = "Read by this app from the Income Tax page " + rel(LIVE.itdAt) + ".";
+    else if (stale) note = "Kept from the last good read" + (src.lastOk ? " on " + when(src.lastOk) : "") + ". " + SRC_NAME[i.source] + " could not be read" + (src.checked ? " at " + when(src.checked) : "") + ".";
+    var saved = !!(S.bookmarks || {})[i.id];
+    return '<article class="card notice job-open">' +
+      '<div class="job-top"><div class="job-co">' + esc(SRC_NAME[i.source] || i.sourceName) + "</div>" +
+      '<div class="job-when">' + esc(dNice(i.date)) + "</div></div>" +
+      '<h3 class="job-title">' + esc(clipTitle(i.title, 400)) + "</h3>" +
+      (badges ? '<div class="badges">' + badges + "</div>" : "") +
+      (note ? '<p class="job-meta">' + esc(note) + "</p>" : "") +
+      '<div class="job-actions">' +
+      '<a class="btn sm ghost" href="' + esc(cleanLink(i.url)) + '" target="_blank" rel="noopener noreferrer">Open the notice ↗</a>' +
+      '<button class="btn sm ghost" data-act="bookmark" data-id="' + esc(i.id) + '" aria-pressed="' + saved + '">' + (saved ? "Saved" : "Save") + "</button>" +
+      "</div></article>";
+  }
   /* ---------- Sources ---------- */
   function companyReaderCount() { return CO.filter(function (c) { return c.auto; }).length; }
   function isStarred(id) { return !!(S.stars || {})[id]; }
@@ -1406,23 +1593,145 @@
     });
   }
   function viewTools() {
-    var html = '<div class="page-head"><div><p class="kicker">Tools</p><h1>Calculators</h1>' +
-      '<p class="muted">Seven calculators a CA uses in a report. Each one names the rule it follows, the year it applies to, and the source; where the law leaves room for judgement it says so instead of picking a number.</p></div></div>';
-    html += '<div class="cards">' + CALCS.map(function (c) {
+    var html = '<div class="page-head"><div><p class="kicker">Tools</p><h1>Calculators and forms</h1>' +
+      '<p class="muted">Seven calculators a CA uses in a report, and the forms and schedules they point back to. Each calculator names the rule it follows, the year it applies to, and the source; where the law leaves room for judgement it says so instead of picking a number.</p></div></div>';
+    html += '<div class="section-head"><h2>Calculators</h2><span class="muted small">Seven</span></div>';
+    html += '<div class="cards tools-grid">' + CALCS.map(function (c) {
       return '<article class="card tool" data-act="calc" data-id="' + esc(c.id) + '" role="button" tabindex="0">' +
         '<h3 class="job-title">' + esc(c.name) + "</h3>" +
         '<p class="muted small">' + esc(c.blurb) + "</p>" +
         '<p class="muted small"><b>' + esc(c.fy) + "</b> · " + esc(c.src) + "</p></article>";
     }).join("") + "</div>";
-    html += '<div class="cards"><article class="card tool" data-act="forms" role="button" tabindex="0">' +
+    html += '<div class="section-head"><h2>Forms and schedules</h2><span class="muted small">Companies Act 2013 and Income-tax Act 2025</span></div>';
+    html += '<div class="cards tools-grid"><article class="card tool" data-act="forms" role="button" tabindex="0">' +
       '<h3 class="job-title">Forms</h3>' +
-      '<p class="muted small">Every Companies Act 2013 form, chapter by chapter, and the Income-tax Act 2025 forms with the 1961 number beside them. Searchable.</p>' +
-      '<p class="muted small"><b>241 Companies Act forms, 199 income-tax forms</b> · MCA and the Income-tax Department, checked 19 December 2026</p></article></div>';
+      '<p class="muted small">Every Companies Act 2013 form, chapter by chapter, and the Income-tax Act 2025 forms with the 1961 number beside them. Each form links to its own page on MCA, or to the official list it sits on. Searchable.</p>' +
+      '<p class="muted small"><b>241 Companies Act forms, 199 income-tax forms</b> · MCA and the Income-tax Department, checked 19 December 2026</p></article>' +
+      '<a class="card tool tool-a" href="' + SCHED3_URL + '" target="_blank" rel="noopener noreferrer">' +
+      '<h3 class="job-title">Schedule III</h3>' +
+      '<p class="muted small">The format a company\'s balance sheet, profit and loss and notes have to follow, under section 129 of the Companies Act 2013, with its three divisions. Opens the text on India Code.</p>' +
+      '<p class="muted small"><b>Companies Act 2013</b> · Schedule III, India Code</p></a></div>';
     html += '<div class="card note"><p><b>On the rates.</b> The GST structure, the tax audit limits in section 63, the TDS rates and thresholds in section 393, the rounding rule in section 516, the Schedule II useful lives and the Schedule III rounding levels were all checked against official sources on 18 December 2026: the Income Tax Department, CBIC and the India Code text of the Companies Act. Materiality follows SA 320, which sets no percentage. Nothing here is filed for you; every figure is worked out on this device.</p></div>';
     return html;
   }
 
   /* ---------- Forms (Companies Act 2013 and Income-tax Act 2025) ---------- */
+  /* Official links. MCA publishes a page for many forms; these came from the
+     site's own sitemap and each one was opened and checked on 19 December 2026.
+     A form without a page of its own links to MCA's Company e-Filing list, and
+     the link says it is a list. */
+  var MCA_BASE = "https://www.mca.gov.in";
+  var MCA_LIST = MCA_BASE + "/content/mca/global/en/mca/e-filing.html";
+  var ITD_2025 = "https://www.incometax.gov.in/iec/foportal/downloads/income-tax-forms?field_income_tax_act_forms_target_id=2";
+  var ITD_1961 = "https://www.incometax.gov.in/iec/foportal/downloads/income-tax-forms";
+  var SCHED3_URL = "https://upload.indiacode.nic.in/schedulefile?aid=AC_CEN_22_29_00008_201318_1517807327856&rid=10";
+  var MCA_EBOOK = MCA_BASE + "/content/mca/global/en/acts-rules/ebooks.html";
+  var FORM_PAGES = {
+    "ADJ": "/content/mca/global/en/mca/e-filing/approval-services-roc-rd-hq/form-adj.html",
+    "ADT1": "/content/mca/global/en/mca/e-filing/complianceServices/ADT-1.html",
+    "ADT2": "/content/mca/global/en/mca/e-filing/approval-services-roc-rd-hq/ADT-2.html",
+    "ADT3": "/content/mca/global/en/mca/e-filing/complianceServices/ADT-3.html",
+    "ADT4": "/content/mca/global/en/mca/e-filing/approval-services-roc-rd-hq/form-adt4.html",
+    "AOC4": "/content/mca/global/en/mca/e-filing/annual-filings/form-aoc4.html",
+    "AOC4CFS": "/content/mca/global/en/mca/e-filing/annual-filings/form-aoc4cfs.html",
+    "AOC4XBRL": "/content/mca/global/en/mca/e-filing/annual-filings/aoc-4-xbrl.html",
+    "AOC5": "/content/mca/global/en/mca/e-filing/annual-filings/AOC-5.html",
+    "BEN2": "/content/mca/global/en/mca/e-filing/complianceServices/ben2.html",
+    "CHG1": "/content/mca/global/en/mca/e-filing/charge-management/form-chg1.html",
+    "CHG4": "/content/mca/global/en/mca/e-filing/charge-management/form-chg4.html",
+    "CHG6": "/content/mca/global/en/mca/e-filing/charge-management/form-chg6.html",
+    "CHG8": "/content/mca/global/en/mca/e-filing/charge-management/form-chg8.html",
+    "CRA2": "/content/mca/global/en/mca/e-filing/approval-services-roc-rd-hq/form-cra2.html",
+    "CRA4": "/content/mca/global/en/mca/e-filing/annual-filings/form-cra-4.html",
+    "CRL1": "/content/mca/global/en/mca/e-filing/Informational-and-Investor-services/CRL-1.html",
+    "CSR1": "/content/mca/global/en/mca/e-filing/complianceServices/CSR-1.html",
+    "CSR2": "/content/mca/global/en/mca/e-filing/annual-filings/CSR-2.html",
+    "DIR10": "/content/mca/global/en/mca/e-filing/din-related-forms/DIR-10.html",
+    "DIR11": "/content/mca/global/en/mca/e-filing/din-related-forms/form-dir11.html",
+    "DIR12": "/content/mca/global/en/mca/e-filing/din-related-forms/form-dir12.html",
+    "DIR3": "/content/mca/global/en/mca/e-filing/din-related-forms/form-dir3.html",
+    "DIR3C": "/content/mca/global/en/mca/e-filing/din-related-forms/form-dir3c.html",
+    "DIR3KYCWEB": "/content/mca/global/en/mca/e-filing/din-related-forms/form-dir3kycweb.html",
+    "DIR5": "/content/mca/global/en/mca/e-filing/din-related-forms/form-dir5.html",
+    "DIR6": "/content/mca/global/en/mca/e-filing/din-related-forms/form-dir6.html",
+    "DIR9": "/content/mca/global/en/mca/e-filing/din-related-forms/DIR-9.html",
+    "DPT3": "/content/mca/global/en/mca/e-filing/foreigncompany-deposits-and-Nidhi-services/DPT-3.html",
+    "DPT4": "/content/mca/global/en/mca/e-filing/foreigncompany-deposits-and-Nidhi-services/DPT-4.html",
+    "FC1": "/content/mca/global/en/mca/e-filing/foreigncompany-deposits-and-Nidhi-services/FormFC1.html",
+    "FC2": "/content/mca/global/en/mca/e-filing/foreigncompany-deposits-and-Nidhi-services/FC-2-Alteration-in-the-documents-of-foreign-company.html",
+    "FC3": "/content/mca/global/en/mca/e-filing/foreigncompany-deposits-and-Nidhi-services/FC-3.html",
+    "FC4": "/content/mca/global/en/mca/e-filing/foreigncompany-deposits-and-Nidhi-services/FC-4.html",
+    "GNL1": "/content/mca/global/en/mca/e-filing/approval-services-roc-rd-hq/GNL-1.html",
+    "GNL2": "/content/mca/global/en/mca/e-filing/complianceServices/GNL-2.html",
+    "GNL3": "/content/mca/global/en/mca/e-filing/complianceServices/GNL-3.html",
+    "GNL4": "/content/mca/global/en/mca/e-filing/Informational-and-Investor-services/GNL-4.html",
+    "INC12": "/content/mca/global/en/mca/e-filing/approval-services-roc-rd-hq/form-inc12.html",
+    "INC18": "/content/mca/global/en/mca/e-filing/approval-services-roc-rd-hq/form-inc18.html",
+    "INC20": "/content/mca/global/en/mca/e-filing/Informational-and-Investor-services/INC-20.html",
+    "INC20A": "/content/mca/global/en/mca/e-filing/Informational-and-Investor-services/INC-20A.html",
+    "INC22": "/content/mca/global/en/mca/e-filing/incorporation-change-services/INC-22.html",
+    "INC22A": "/content/mca/global/en/mca/e-filing/complianceServices/INC-22A.html",
+    "INC23": "/content/mca/global/en/mca/e-filing/approval-services-roc-rd-hq/INC-23.html",
+    "INC24": "/content/mca/global/en/mca/e-filing/approval-services-roc-rd-hq/INC24.html",
+    "INC27": "/content/mca/global/en/mca/e-filing/incorporation-change-services/INC-27.html",
+    "INC28": "/content/mca/global/en/mca/e-filing/Informational-and-Investor-services/INC-28.html",
+    "INC4": "/content/mca/global/en/mca/e-filing/incorporation-change-services/INC-4.html",
+    "INC6": "/content/mca/global/en/mca/e-filing/incorporation-change-services/INC-6.html",
+    "LEAP1": "/content/mca/global/en/mca/e-filing/complianceServices/leap-1.html",
+    "MGT14": "/content/mca/global/en/mca/e-filing/complianceServices/form-mgt-14.html",
+    "MGT15": "/content/mca/global/en/mca/e-filing/annual-filings/form-mgt15.html",
+    "MGT3": "/content/mca/global/en/mca/e-filing/Informational-and-Investor-services/MGT-3.html",
+    "MGT6": "/content/mca/global/en/mca/e-filing/complianceServices/Form-MGT-6.html",
+    "MGT7": "/content/mca/global/en/mca/e-filing/annual-filings/form-mgt7.html",
+    "MGT7A": "/content/mca/global/en/mca/e-filing/annual-filings/form-mgt7a.html",
+    "MR1": "/content/mca/global/en/mca/e-filing/incorporation-change-services/MR-1.html",
+    "MR2": "/content/mca/global/en/mca/e-filing/approval-services-roc-rd-hq/MR-2.html",
+    "MSC1": "/content/mca/global/en/mca/e-filing/approval-services-roc-rd-hq/msc-1.html",
+    "MSC3": "/content/mca/global/en/mca/e-filing/complianceServices/MSC-3.html",
+    "MSC4": "/content/mca/global/en/mca/e-filing/approval-services-roc-rd-hq/msc-4.html",
+    "NDH1": "/content/mca/global/en/mca/e-filing/foreigncompany-deposits-and-Nidhi-services/form-ndh1.html",
+    "NDH2": "/content/mca/global/en/mca/e-filing/foreigncompany-deposits-and-Nidhi-services/form-ndh2.html",
+    "NDH3": "/content/mca/global/en/mca/e-filing/foreigncompany-deposits-and-Nidhi-services/form-ndh3.html",
+    "NDH4": "/content/mca/global/en/mca/e-filing/foreigncompany-deposits-and-Nidhi-services/ndh-4-.html",
+    "PAS2": "/content/mca/global/en/mca/e-filing/Informational-and-Investor-services/form-pas-2.html",
+    "PAS3": "/content/mca/global/en/mca/e-filing/complianceServices/pas-3.html",
+    "PAS6": "/content/mca/global/en/mca/e-filing/complianceServices/PAS-6.html",
+    "PAS7": "/content/mca/global/en/mca/e-filing/complianceServices/PAS-7.html",
+    "RD1": "/content/mca/global/en/mca/e-filing/approval-services-roc-rd-hq/form-rd-1.html",
+    "RUN": "/content/mca/global/en/mca/e-filing/incorporation-change-services/run.html",
+    "SH11": "/content/mca/global/en/mca/e-filing/complianceServices/SH-11.html",
+    "SH7": "/content/mca/global/en/mca/e-filing/incorporation-change-services/SH-7.html",
+    "SH8": "/content/mca/global/en/mca/e-filing/complianceServices/SH-8.html",
+    "SH9": "/content/mca/global/en/mca/e-filing/complianceServices/SH-9.html",
+    "STK2": "/content/mca/global/en/mca/e-filing/approval-services-roc-rd-hq/STK-2.html",
+  };
+  function normForm(s) { return String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); }
+  function mcaLink(f) {
+    var href = FORM_PAGES[normForm(f.form_number)];
+    if (href) return '<a class="form-link" href="' + esc(MCA_BASE + href) + '" target="_blank" rel="noopener noreferrer">Form page on MCA \u2197</a>';
+    return '<a class="form-link list" href="' + esc(MCA_LIST) + '" target="_blank" rel="noopener noreferrer">MCA e-filing list \u2197</a>';
+  }
+  function itdLink(url, label) {
+    return '<a class="form-link list" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(label) + " \u2197</a>";
+  }
+  function formsWhere() {
+    return '<div class="card note forms-where"><p><b>Where the forms live.</b> A form with its own page on MCA is linked as <i>Form page on MCA</i>; a form that has none links to the official list it sits on and says so, so a direct link never looks like a list link.</p>' +
+      '<p class="muted small">Income-tax forms: <a class="link-inline" href="' + esc(ITD_2025) + '" target="_blank" rel="noopener noreferrer">2025 Act list, with SAHAJ and the new numbers</a> first, then <a class="link-inline" href="' + esc(ITD_1961) + '" target="_blank" rel="noopener noreferrer">1961 Act list, where the familiar ITR numbers live</a>. Companies Act: <a class="link-inline" href="' + esc(MCA_LIST) + '" target="_blank" rel="noopener noreferrer">MCA Company e-Filing list</a>. Every one of these was opened on 19 December 2026.</p></div>';
+  }
+  function sched3Card() {
+    return '<div class="card sched"><p class="sched-kicker">Schedule III \u00b7 section 129</p>' +
+      '<h3>Schedule III to the Companies Act 2013: financial statements</h3>' +
+      '<p class="muted small">The format a company\'s balance sheet, statement of profit and loss and notes have to follow. It is a schedule to the Companies Act 2013, not to the Income-tax Act.</p>' +
+      '<div class="sched-div">' +
+      '<div><b>Division I</b><span>Companies whose accounts follow the Accounting Standards (Companies (Accounting Standards) Rules, 2006).</span></div>' +
+      '<div><b>Division II</b><span>Companies whose accounts follow Ind AS (Companies (Indian Accounting Standards) Rules, 2015).</span></div>' +
+      '<div><b>Division III</b><span>NBFCs whose accounts follow Ind AS.</span></div>' +
+      '</div>' +
+      '<div class="item-actions"><a class="btn sm ghost" href="' + esc(SCHED3_URL) + '" target="_blank" rel="noopener noreferrer">Schedule III text, India Code \u2197</a>' +
+      '<a class="btn sm ghost" href="' + esc(MCA_EBOOK) + '" target="_blank" rel="noopener noreferrer">MCA e-book \u2197</a></div>' +
+      '<p class="muted small">Source: the India Code schedule file for the Companies Act 2013, which opens on Schedule III (see section 129). The MCA e-book is the Ministry\'s own copy of the Act and its rules if that file does not open.</p></div>';
+  }
+
   var FORMS = { loaded: false, busy: false, error: "", companies: null, income: null };
   var FORMSQ = "";
   function loadForms() {
@@ -1468,13 +1777,13 @@
     var bits = parts.filter(Boolean);
     return bits.length ? '<div class="form-meta">' + esc(bits.join(" · ")) + "</div>" : "";
   }
-  function formRow(no, alt, name, meta, purpose, flag) {
+  function formRow(no, alt, name, meta, purpose, flag, link) {
     return '<div class="form-row">' +
       '<div class="form-no">' + esc(no) + (alt ? '<span class="form-alt">' + esc(alt) + "</span>" : "") + "</div>" +
       '<div class="form-body">' +
       (name ? '<div class="form-name">' + esc(name) + "</div>" : "") +
       (purpose ? '<div class="form-purpose">' + esc(purpose) + "</div>" : "") +
-      meta + flag +
+      meta + (link ? '<div class="form-links">' + link + "</div>" : "") + flag +
       "</div></div>";
   }
   function viewForms() {
@@ -1493,6 +1802,9 @@
       return html;
     }
     html += '<div class="vsearch forms-search"><input id="fq" type="search" placeholder="Search a form number, a name or what it does" aria-label="Search forms" value="' + esc(FORMSQ) + '"></div>';
+    /* While a search is running the results come first, so the explainer and
+       the Schedule III card step out of the way. */
+    if (!FORMSQ) html += formsWhere();
     var C = FORMS.companies, I = FORMS.income;
     var cForms = (C.forms || []).filter(formHit);
     var llp = (C.llp_forms || []).filter(formHit);
@@ -1506,6 +1818,7 @@
     /* ---- Companies Act 2013 ---- */
     html += '<div class="section-head"><h2>Companies Act 2013</h2><span class="muted small">' +
       (C.meta && C.meta.counts ? C.meta.counts.forms + " forms · " + C.meta.counts.chapters_with_forms + " of " + C.meta.counts.chapters_in_act + " chapters" : "") + "</span></div>";
+    if (!FORMSQ) html += sched3Card();
     var chapters = (C.chapters || []);
     var shown = 0;
     chapters.forEach(function (ch) {
@@ -1523,7 +1836,7 @@
           if (f.note) flag += '<div class="form-note">' + esc(f.note) + "</div>";
           return formRow(f.form_number, "", f.name,
             formBits([f.rule, f.rule_number ? "rule " + f.rule_number : "", f.section ? "section " + f.section : "", f.filed_by ? "Filed by " + f.filed_by : ""]),
-            f.purpose, flag);
+            f.purpose, flag, mcaLink(f));
         }).join("") + "</div>";
       }
       html += "</details>";
@@ -1535,7 +1848,7 @@
         '<p class="muted small fold-note">Filed under the Limited Liability Partnership Act, 2008, not the Companies Act 2013. Kept here because they sit on the same MCA e-filing page.</p>' +
         '<div class="form-list">' + llp.map(function (f) {
           return formRow(f.form_number, "", f.name, formBits([f.act, f.rule, f.filed_by ? "Filed by " + f.filed_by : ""]), f.purpose,
-            f.note ? '<div class="form-note">' + esc(f.note) + "</div>" : "");
+            f.note ? '<div class="form-note">' + esc(f.note) + "</div>" : "", mcaLink(f));
         }).join("") + "</div></details>";
     }
     /* ---- Income-tax Act 2025 ---- */
@@ -1546,7 +1859,8 @@
       html += '<details class="fold chapter"' + (FORMSQ ? " open" : "") + '><summary>Returns<b>' + iRet.length + "</b></summary><div class=\"form-list\">" +
         iRet.map(function (r) {
           return formRow(r.form_number_2025, r.form_number_1961 ? "was " + r.form_number_1961 : "", r.name,
-            formBits([r.section_2025 ? "section " + r.section_2025 : "", r.rule_2025 ? "rule " + r.rule_2025 : "", r.filed_by]), r.purpose, "");
+            formBits([r.section_2025 ? "section " + r.section_2025 : "", r.rule_2025 ? "rule " + r.rule_2025 : "", r.filed_by]), r.purpose, "",
+            itdLink(ITD_2025, "2025 Act forms list"));
         }).join("") + "</div></details>";
     }
     if (iForms.length) {
@@ -1562,7 +1876,8 @@
           var purpose = f.purpose && f.purpose !== "---" ? f.purpose : "";
           return formRow(no && no !== "---" ? "Form " + no : "Number not confirmed",
             f.form_number_1961 && f.form_number_1961 !== "---" ? "was " + f.form_number_1961 : "",
-            f.name, formBits([f.section_2025 ? "section " + f.section_2025 : "", f.filed_by]), purpose, flag);
+            f.name, formBits([f.section_2025 ? "section " + f.section_2025 : "", f.filed_by]), purpose, flag,
+            itdLink(ITD_2025, "2025 Act forms list"));
         }).join("") + "</div></details>";
     }
     if (iOld.length) {
@@ -1570,7 +1885,7 @@
         '<p class="muted small fold-note">These forms have no 2025 equivalent in the mapping. They are listed so a form you know does not simply disappear.</p>' +
         '<div class="form-list">' + iOld.map(function (f) {
           return formRow("Form " + f.form_number_1961, "", f.name, formBits([f.section_2025 ? "section " + f.section_2025 : "", f.filed_by]), f.purpose,
-            f.status ? '<div class="form-flag">' + esc(f.status) + "</div>" : "");
+            f.status ? '<div class="form-flag">' + esc(f.status) + "</div>" : "", itdLink(ITD_1961, "1961 Act forms list"));
         }).join("") + "</div></details>";
     }
     html += '<div class="card note"><p><b>Where this comes from.</b> The Companies Act forms are from MCA\'s own form lists and the rules text, chapter by chapter. ' +
@@ -1743,7 +2058,12 @@
     var name = routeName();
     CURRENT = name;
     $("#topTitle").textContent = ROUTES[name].title;
+    document.body.setAttribute("data-route", name);
     $("#view").innerHTML = ROUTES[name].view();
+    var v = $("#view");
+    v.classList.remove("enter");
+    void v.offsetWidth;
+    v.classList.add("enter");
     $$("[data-route]").forEach(function (a) {
       var on = a.getAttribute("data-route") === name;
       if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
@@ -1752,13 +2072,42 @@
     navCounts();
     var note = $("#railNote");
     if (note) note.textContent = J.updated ? "Data " + rel(J.updated) : "";
+    fillRails(name);
     if (name === "companies") bindCompanyInputs();
     if (name === "vacancies") keepTabVisible();
+  }
+  /* The rail keeps the company list, so it is rebuilt with the view but its
+     own scroll position is kept. */
+  function fillRails(name) {
+    var boxes = [
+      { el: $("#railCo"), route: "companies", build: function () { return railCompanies(companiesFiltered(), openCompany(companiesFiltered())); } },
+      { el: $("#railVac"), route: "vacancies", build: railVacancies },
+      { el: $("#railNtc"), route: "updates", build: railNotices }
+    ];
+    boxes.forEach(function (b) {
+      var box = b.el;
+      if (!box) return;
+      if (name !== b.route) { box.hidden = true; box.innerHTML = ""; return; }
+      var keep = 0;
+      var list = box.querySelector(".co-rail-list");
+      if (list) keep = list.scrollTop;
+      box.hidden = false;
+      box.innerHTML = b.build();
+      var fresh = box.querySelector(".co-rail-list");
+      if (fresh) fresh.scrollTop = keep;
+    });
   }
   function bindCompanyInputs() {
     var q = $("#cq"), sort = $("#csort");
     if (q) q.addEventListener("input", function () { CFILTER.q = this.value; render(); var n = $("#cq"); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } });
     if (sort) sort.addEventListener("change", function () { CFILTER.sort = this.value; render(); });
+    var rq = $("#coq");
+    if (rq) rq.addEventListener("input", function () {
+      CFILTER.q = this.value;
+      render();
+      var n = $("#coq");
+      if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
+    });
   }
 
   /* A long headline is cut at a word boundary with an ellipsis, never mid-word,
@@ -1863,7 +2212,7 @@
     var to = t.getAttribute("data-to");
     switch (act) {
       case "goto": go(to); return;
-      case "vtab": VTAB = id; ICAI_SHOWN = 40; render(); return;
+      case "vtab": VTAB = id; ICAI_SHOWN = 12; VSEL = ""; render(); return;
       case "vfilter": VFILTER[id] = !VFILTER[id]; render(); return;
       case "vclear": VFILTER = { ncr: false, noloc: false, audit: false, fresh: false, big4: false }; VSEARCH = { q: "", sort: "lead" }; render(); return;
       case "mark-applied": {
@@ -1883,8 +2232,24 @@
         return;
       }
       case "save-job": toggleSave(id); render(); toast(isSaved(id) ? "Saved to your shortlist" : "Removed from your shortlist"); return;
-      case "icai-range": ICAI_RECENT = id === "recent"; ICAI_SHOWN = 40; render(); return;
-      case "icai-more": ICAI_SHOWN += 40; render(); return;
+      case "icai-range": ICAI_RECENT = id === "recent"; ICAI_SHOWN = 12; render(); return;
+      case "icai-more": ICAI_SHOWN += 12; render(); return;
+      case "notices-more": USHOWN += 8; render(); return;
+      case "ngmore": NEXP[id] = !NEXP[id]; render(); return;
+      case "upick": {
+        USEL = id;
+        var ky = window.scrollY;
+        render();
+        window.scrollTo(0, ky);
+        return;
+      }
+      case "vpick": {
+        VSEL = id;
+        var keepY = window.scrollY;
+        render();
+        window.scrollTo(0, keepY);
+        return;
+      }
       case "undo-last": undoLast(); return;
       case "clear-checks": CLEARASK = true; render(); return;
       case "clear-checks-no": CLEARASK = false; render(); return;
@@ -1920,22 +2285,44 @@
         return;
       }
       case "company": companySheet(id); return;
+      case "co-pick": {
+        S.selCompany = id;
+        save();
+        render();
+        var panel = $("#view");
+        if (panel && panel.scrollTo) panel.scrollTo(0, 0);
+        return;
+      }
+      case "save-company-panel": {
+        pushUndo("saved the notes on " + ((BY_ID[id] || {}).name || "the company"));
+        var pu = ($("#coUrl") || {}).value || "";
+        var pn = ($("#coNote") || {}).value || "";
+        var pf = ($("#coFollow") || {}).value || "";
+        if (pu.trim()) S.careers[id] = pu.trim(); else delete S.careers[id];
+        if (pn.trim()) S.notes[id] = pn.trim(); else delete S.notes[id];
+        if (pf) S.followup[id] = pf; else delete S.followup[id];
+        save();
+        render();
+        toast("Saved");
+        return;
+      }
       case "open-careers": S.checks[id] = Date.now(); save(); return;
       case "check": markChecked(id); if (!$("#drawer").hidden) companySheet(id); return;
       case "status": {
         var want = t.getAttribute("data-status");
         var coName = (BY_ID[id] || {}).name || "the company";
+        var wasDrawer = !$("#drawer").hidden;
         if ((S.status[id] || "") === want) {
           /* A second tap on the status that is already set clears it. */
           pushUndo("cleared " + coName + "'s status");
           delete S.status[id];
-          save(); render(); companySheet(id);
+          save(); render(); if (wasDrawer) companySheet(id);
           toast("Status cleared");
           return;
         }
         pushUndo("set " + coName + " to " + statusLabel(want));
         S.status[id] = want;
-        save(); render(); companySheet(id);
+        save(); render(); if (wasDrawer) companySheet(id);
         return;
       }
       case "save-company": {
@@ -2097,6 +2484,7 @@
   var deferredInstall = null;
   function boot() {
     applyTheme();
+    var openedAtRoot = !location.hash;
     if (!location.hash) location.hash = "#/today";
     document.addEventListener("click", onClick);
     document.addEventListener("change", function (e) {
@@ -2165,13 +2553,82 @@
     var hint = $("#installHint");
     if (hint) hint.textContent = standalone ? "Nerd is installed on this device." : /iphone|ipad|ipod/i.test(navigator.userAgent) ? "On iPhone or iPad: open this page in Safari, Share, then Add to Home Screen." : "Install Nerd so it opens like an app and works offline.";
     render();
+    initLanding(openedAtRoot);
     loadFeeds();
     scheduleRefresh();
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
     }
   }
+  /* Opening screen. Shows when the app is opened at its root, never on a tab
+     switch or a deep link, and never again once entered. */
+  function initLanding(show) {
+    var el = document.getElementById("landing");
+    if (!el) return;
+    if (!show) { el.classList.add("is-gone"); return; }
+    var enter = document.getElementById("landing-enter");
+    function dismiss() {
+      el.classList.add("is-gone");
+      el.setAttribute("aria-hidden", "true");
+      var v = document.getElementById("view");
+      if (v) v.focus({ preventScroll: true });
+    }
+    if (enter) enter.addEventListener("click", dismiss);
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" || e.key === "Enter") dismiss();
+    });
+    if (enter) enter.focus({ preventScroll: true });
+  }
+
+  /* ---------- Small boxes with a More link ----------
+     Every box shows its heading and one key line at rest. The rest of its
+     content sits behind a small More link on the right of the heading, which
+     expands the box in place. Which boxes are open is kept per box key, so the
+     state survives a tab switch and a reload. */
+  var BOXES = (S.boxes && typeof S.boxes === "object") ? S.boxes : (S.boxes = {});
+  function applyBoxes() {
+    var route = routeName();
+    var boxes = document.querySelectorAll(".view .card:not(.job-open), .view .crow, .view .co-panel, .view .src-card, .view .fold");
+    Array.prototype.forEach.call(boxes, function (box, i) {
+      if (box.getAttribute("data-boxed")) return;
+      var kids = Array.prototype.filter.call(box.children, function (k) {
+        return !(k.tagName === "BUTTON" && k.classList.contains("more-link"));
+      });
+      if (kids.length < 2) return;
+      var key = route + ":" + (box.getAttribute("data-key") || i);
+      var keep = kids.length >= 3 ? 2 : 1;
+      var wrap = document.createElement("div");
+      wrap.className = "more-body";
+      kids.slice(keep).forEach(function (k) { wrap.appendChild(k); });
+      box.appendChild(wrap);
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "more-link";
+      btn.setAttribute("data-box-key", key);
+      var open = !!BOXES[key];
+      btn.textContent = open ? "Less" : "More";
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      btn.setAttribute("aria-label", (open ? "Show less" : "Show more") + " in this box");
+      box.appendChild(btn);
+      if (!open) box.classList.add("is-collapsed");
+      box.setAttribute("data-boxed", "1");
+      ["mousedown", "pointerdown", "keydown"].forEach(function (ev) {
+        btn.addEventListener(ev, function (e) { e.stopPropagation(); });
+      });
+      btn.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var nowOpen = !BOXES[key];
+        BOXES[key] = nowOpen;
+        save();
+        box.classList.toggle("is-collapsed", !nowOpen);
+        btn.textContent = nowOpen ? "Less" : "More";
+        btn.setAttribute("aria-expanded", nowOpen ? "true" : "false");
+        btn.setAttribute("aria-label", (nowOpen ? "Show less" : "Show more") + " in this box");
+      });
+    });
+  }
   var origRender = render;
-  render = function () { origRender(); if (routeName() === "settings") bindSettings(); };
+  render = function () { origRender(); applyBoxes(); if (routeName() === "settings") bindSettings(); };
   boot();
 })();
