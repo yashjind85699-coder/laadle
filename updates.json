@@ -1,9 +1,9 @@
 {
-  "updated": "2026-12-19T05:34:57.631Z",
+  "updated": "2026-12-19T08:36:42.755Z",
   "sources": {
     "gst": {
       "status": "unreadable",
-      "checked": "2026-12-19T05:34:57.631Z",
+      "checked": "2026-12-19T08:36:42.755Z",
       "lastOk": "2026-12-18T09:39:52.898Z",
       "retained": 4,
       "url": "https://taxinformation.cbic.gov.in/",
@@ -13,8 +13,8 @@
     },
     "itd": {
       "status": "ok",
-      "checked": "2026-12-19T05:34:57.631Z",
-      "lastOk": "2026-12-19T05:34:57.631Z",
+      "checked": "2026-12-19T08:36:42.755Z",
+      "lastOk": "2026-12-19T08:36:42.755Z",
       "count": 10,
       "newest": "2026-12-16",
       "url": "https://www.incometax.gov.in/iec/foportal/latest-news?year=2026",
@@ -22,7 +22,7 @@
     },
     "mca": {
       "status": "manual",
-      "checked": "2026-12-19T05:34:57.631Z",
+      "checked": "2026-12-19T08:36:42.755Z",
       "url": "https://www.mca.gov.in/content/mca/global/en/notifications-tender/circulars.html",
       "note": "Ministry of Corporate Affairs circulars page.",
       "why": "The MCA listing pages build their list in the browser, so a scheduled fetch sees an empty page. Open MCA yourself."
