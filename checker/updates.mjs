@@ -80,6 +80,30 @@ function isoDate(s) {
   return "";
 }
 
+/* A long headline is cut at a word boundary, never mid-word. */
+export function clip(text, max) {
+  const s = String(text || "").replace(/\s+/g, " ").trim();
+  const limit = max || 240;
+  if (s.length <= limit) return s;
+  const cut = s.slice(0, limit);
+  const space = cut.lastIndexOf(" ");
+  return (space > limit * 0.6 ? cut.slice(0, space) : cut).replace(/[\s,;:.\-]+$/, "") + "…";
+}
+
+/* Official links arrive with stray trailing hashes and the old host name; fix
+   them so the link a reader taps actually opens the document. */
+export function cleanUrl(href, base) {
+  let u = String(href || "").trim();
+  if (!u) return "";
+  u = u.replace(/#+$/, "").replace(/\?$/, "");
+  u = u.replace(/^http:\/\/wwwnew\.incometax\.gov\.in/i, "https://www.incometax.gov.in");
+  u = u.replace(/^http:\/\/www\.incometax\.gov\.in/i, "https://www.incometax.gov.in");
+  u = u.replace(/^http:\/\/incometax\.gov\.in/i, "https://www.incometax.gov.in");
+  if (/^\//.test(u) && base) u = base.replace(/\/$/, "") + u;
+  else if (/^[a-z0-9.-]+\.[a-z]{2,}\//i.test(u)) u = "https://" + u;
+  return u;
+}
+
 /* ---- GST / CBIC: a dated list where the title sits on the line after the date ---- */
 export function parseCbic(html) {
   const lines = textLines(html);
@@ -91,7 +115,7 @@ export function parseCbic(html) {
     const title = lines[j];
     if (!title || title.length < 12) continue;
     if (/^\d{1,2}-[A-Za-z]{3}-\d{4}$/.test(title)) continue;
-    out.push({ date: isoDate(lines[i]), title: title.slice(0, 240), url: "https://taxinformation.cbic.gov.in/" });
+    out.push({ date: isoDate(lines[i]), title: clip(title), url: "https://taxinformation.cbic.gov.in/" });
   }
   return out;
 }
@@ -109,8 +133,8 @@ export function parseItd(html) {
     if (title.length < 15) continue;
     out.push({
       date: isoDate(d[1]),
-      title: title.slice(0, 240),
-      url: href ? href[1].replace(/###$/, "") : "https://www.incometax.gov.in/iec/foportal/latest-news"
+      title: clip(title),
+      url: (href && cleanUrl(href[1], "https://www.incometax.gov.in")) || "https://www.incometax.gov.in/iec/foportal/latest-news"
     });
   }
   return out;

@@ -51,8 +51,10 @@ const INDIA = /india|delhi|gurugram|gurgaon|noida|faridabad|ghaziabad|sonipat|ha
 
 export function classify(title) {
   const t = title || "";
-  if (ARTICLESHIP.test(t)) return "articleship";
+  /* Industrial training is decided first: a title that says "Industrial
+     Trainee" is training even if it also mentions articles or CA. */
   if (INDUSTRIAL.test(t)) return "it";
+  if (ARTICLESHIP.test(t)) return "articleship";
   // A plain "intern" only counts when the role is finance, audit or accounts work.
   if (TRAINEE.test(t) && FINANCE.test(t)) return "it";
   return null;
@@ -90,7 +92,7 @@ for (const company of DATA.companies) {
     const urls = cfg.urls || [cfg.url];
     const all = [];
     for (const u of urls) {
-      const batch = cfg.mode === "workday" ? await reader(u, cfg.search) : await reader(u);
+      const batch = cfg.mode === "workday" ? await reader(u, cfg.search) : cfg.mode === "oracle" ? await reader(u, cfg) : await reader(u);
       for (const p of batch) all.push(p);
     }
     const seenKey = new Set();
@@ -141,40 +143,151 @@ for (const company of DATA.companies) {
   }
 }
 
+/* ---- what makes a board entry unreadable ----
+   The board is typed in by hundreds of firms, so some entries cannot be read as
+   a clean row: a firm name that is only initials, a "position" that is a city,
+   no location at all. Those are marked here, once, so the app can keep them out
+   of the clean list and show them apart instead of guessing. */
+/* ---- reading the board's own typing ----
+   The board is typed in by hundreds of firms, so the same firm arrives as
+   "KPMG", "Kpmg" and "komg", and "Sahni Natarajan and Bahl" arrives five ways.
+   A firm is matched on a plain key (case, "and"/"&", and the words that only
+   say what kind of firm it is), and the cleanest spelling seen that day is what
+   gets shown. Nothing is merged that the key does not match. */
+function tidyFirm(name) {
+  /* initials typed with a space between each letter are one word */
+  return String(name || "")
+    .replace(/\b(?:[A-Za-z] ){2,}[A-Za-z]\b/g, (run) => run.replace(/ /g, ""))
+    .replace(/\s+/g, " ")
+    .trim();
+}
+const FIRM_ALIAS = {
+  delloit: "Deloitte",
+  "grant thronton": "Grant Thornton",
+  komg: "KPMG",
+  "shani natrajan and bhal": "Sahni Natarajan and Bahl",
+  "sahani natarajan and bahl": "Sahni Natarajan and Bahl",
+  "ernst and young": "EY",
+  "ernst & young": "EY"
+};
+function firmKey(name) {
+  return tidyFirm(name)
+    .toLowerCase()
+    .replace(/&/g, " and ")
+    .replace(/[^a-z0-9]+/g, " ")
+    .replace(/\b(llp|pvt|private|limited|ltd|chartered|accountants?|co|company|and|associates?|associate)\b/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+function firmDisplay(name) {
+  const tidy = tidyFirm(name);
+  const alias = FIRM_ALIAS[tidy.toLowerCase()];
+  return alias || tidy;
+}
+/* Two firms named in one field ("EY, KPMG") cannot be read as one posting. */
+const KNOWN_FIRMS = /\b(ey|pwc|kpmg|bdo|deloitte|grant thornton|gt|rsm|fti)\b/gi;
+function boardUnclear(m) {
+  const firm = m.firm || "";
+  const flat = firm.replace(/[^A-Za-z]/g, "");
+  if (flat.length < 2) return "firm name is unreadable";
+  if (/^(ca|cas|charteredaccountant|charteredaccountants)$/i.test(flat)) return "firm name is not a firm";
+  if (/^(any|na|none|nil|unknown)$/i.test(firm.trim())) return "no firm named";
+  const named = (firm.match(KNOWN_FIRMS) || []).length;
+  if (named > 1 || /,/.test(firm)) return "names more than one firm";
+  if (!m.position) return "no role named";
+  if (/^(delhi|ncr|gurgaon|gurugram|noida|india|any)$/i.test(m.position)) return "position is a place, not a role";
+  if (!m.pin) return "no location given";
+  if (firm.toLowerCase() === m.position.toLowerCase()) return "firm and position are the same";
+  return "";
+}
+
 /* ---- ICAI and other official notice boards (not companies) ---- */
 for (const [id, cfg] of Object.entries(SOURCE_CONFIG)) {
   const reader = READERS[cfg.mode];
   try {
     if (!reader) throw new Error("unknown reader " + cfg.mode);
     const notices = await reader(cfg.url);
-    let kept = 0;
     let newest = "";
+    const usable = [];
     for (const n of notices) {
       const t = new Date(n.date);
       if (!isNaN(t) && (!newest || t > new Date(newest))) newest = n.date;
       const type = classify(n.title);
       if (!type) continue;
-      const jobId = id + ":" + (n.firm + "|" + n.title + "|" + n.date).replace(/[^a-z0-9]+/gi, "-").slice(-90);
-      jobs.push({
+      usable.push({ n, type, when: t.getTime() || 0 });
+    }
+    /* One spelling per firm: the one seen most often, then the one that is not
+       all capitals, then the fuller one. */
+    const spellings = new Map();
+    for (const u of usable) {
+      const k = firmKey(u.n.firm);
+      if (!spellings.has(k)) spellings.set(k, new Map());
+      const m = spellings.get(k);
+      const d = firmDisplay(u.n.firm);
+      m.set(d, (m.get(d) || 0) + 1);
+    }
+    const displayName = new Map();
+    for (const [k, m] of spellings) {
+      const best = [...m.entries()].sort((a, b) =>
+        b[1] - a[1] ||
+        (/[a-z]/.test(b[0]) ? 1 : 0) - (/[a-z]/.test(a[0]) ? 1 : 0) ||
+        b[0].length - a[0].length
+      )[0][0];
+      displayName.set(k, best);
+    }
+    /* The same notice posted twice, or the same role re-posted for the same
+       place months later, is one row with a count and the newest date. */
+    const merged = new Map();
+    for (const u of usable) {
+      const k = firmKey(u.n.firm);
+      const firm = displayName.get(k) || firmDisplay(u.n.firm);
+      const rawFirm = String(u.n.firm || "").trim();
+      const position = String(u.n.title || "").trim();
+      const pin = (String(u.n.location || "").match(/\b(\d{6})\b/) || [])[1] || "";
+      const rowKey = (k + "|" + position.toLowerCase() + "|" + pin).toLowerCase();
+      const prev = merged.get(rowKey);
+      if (prev) {
+        prev.notices += 1;
+        if (u.when > prev.when) { prev.posted = u.n.date; prev.when = u.when; }
+        if (u.when && (!prev.firstWhen || u.when < prev.firstWhen)) { prev.firstPosted = u.n.date; prev.firstWhen = u.when; }
+        continue;
+      }
+      merged.set(rowKey, {
+        firm, rawFirm, position, pin, area: u.n.location, type: u.type, url: u.n.url,
+        posted: u.n.date, when: u.when, firstPosted: u.n.date, firstWhen: u.when, notices: 1
+      });
+    }
+    let kept = 0;
+    let unclear = 0;
+    for (const m of merged.values()) {
+      const why = boardUnclear(m);
+      if (why) unclear += 1;
+      const jobId = id + ":" + (m.firm + "|" + m.position + "|" + m.pin).replace(/[^a-z0-9]+/gi, "-").slice(-90);
+      const row = {
         id: jobId,
         companyId: id,
-        company: n.firm,
+        company: m.firm,
         source: cfg.name,
-        title: n.title,
+        title: m.position,
         /* Pincode only. The board's own text mixes the firm's street address
            with a description of the role; the notice link carries the full text,
            so none of that is republished here. */
-        location: (String(n.location || "").match(/\b(\d{6})\b/) || [])[1] || "",
-        type,
-        ncr: isNcr(n.location),
-        url: n.url,
-        posted: n.date,
+        location: m.pin,
+        type: m.type,
+        ncr: isNcr(m.area),
+        url: m.url,
+        posted: m.posted,
+        firstPosted: m.firstPosted,
+        notices: m.notices,
         seen: seenById.get(jobId) || now
-      });
-      kept++;
+      };
+      if (why) row.unclear = why;
+      if (m.firm.toLowerCase() !== m.rawFirm.toLowerCase()) row.firmAsPosted = m.rawFirm;
+      jobs.push(row);
+      kept += 1;
     }
-    companiesOut[id] = { status: "ok", checked: now, lastOk: now, found: kept, scanned: notices.length, newest: newest, source: cfg.name };
-    summary.push(`${cfg.name}: ${kept} trainee notices of ${notices.length}, newest ${newest || "unknown"}`);
+    companiesOut[id] = { status: "ok", checked: now, lastOk: now, found: kept, unclear: unclear, scanned: notices.length, newest: newest, source: cfg.name };
+    summary.push(`${cfg.name}: ${kept} notices of ${notices.length}${unclear ? " (" + unclear + " unreadable)" : ""}, newest ${newest || "unknown"}`);
   } catch (err) {
     /* The board is an archive that has not posted since Nov 2024. If the fetch
        fails, keep the notices already saved, with their own dates, rather than
@@ -199,7 +312,7 @@ for (const [id, cfg] of Object.entries(SOURCE_CONFIG)) {
 const grouped = new Map();
 for (const j of jobs) {
   /* A dated ICAI notice and the same firm's later notice are two notices, not one. */
-  const k = j.companyId + "|" + j.title.toLowerCase() + "|" + j.location.toLowerCase() + "|" + (j.posted || "");
+  const k = j.companyId + "|" + j.title.toLowerCase() + "|" + j.location.toLowerCase() + "|" + (j.posted || "") + (j.notices ? "|" + j.company.toLowerCase() : "");
   const g = grouped.get(k);
   if (g) { g.count++; continue; }
   j.count = 1;

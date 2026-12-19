@@ -1,9 +1,10 @@
 /* Nerd service worker: the app shell is cached, the data files are always fresh. */
-var CACHE = "nerd-v10";
+var CACHE = "nerd-v19";
 var SHELL = [
   "./", "index.html", "styles.css", "data.js", "app.js", "manifest.json",
   "icons/icon.svg", "icons/icon-180.png", "icons/icon-192.png",
-  "icons/icon-512.png", "icons/icon-maskable-512.png"
+  "icons/icon-512.png", "icons/icon-maskable-512.png",
+  "data/companies-forms.json", "data/income-tax-forms.json"
 ];
 
 self.addEventListener("install", function (e) {

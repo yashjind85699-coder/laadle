@@ -138,6 +138,47 @@ export async function workday(url, search) {
 }
 
 
+/* BDO India. The careers page fills its list from this JSON endpoint; the
+   reference in the URL is the page's own job-list widget. A title like
+   "Assistant Manager - AA/Chennai/3881" carries the city as a code, so the
+   location comes from that code and never from a guess. */
+const BDO_CITY = {
+  DEL: "Delhi", GGN: "Gurugram", GUR: "Gurugram", NOI: "Noida", MUM: "Mumbai",
+  BLR: "Bengaluru", CHN: "Chennai", HYD: "Hyderabad", KOL: "Kolkata",
+  PUN: "Pune", AMD: "Ahmedabad", KOC: "Kochi", CHD: "Chandigarh"
+};
+export async function bdoapi(url) {
+  const data = await get(url, true);
+  const rows = Array.isArray(data) ? data : data && data.data;
+  if (!Array.isArray(rows)) throw new Error("not a BDO list");
+  return rows.map((j) => {
+    const code = (String(j.title || "").match(/\/([A-Za-z]{2,8})\//) || [])[1];
+    const city = code ? BDO_CITY[code.toUpperCase()] || "" : "";
+    return {
+      title: j.title || "",
+      location: city,
+      url: j.applyURL ? abs("https://www.bdo.in", j.applyURL) : ""
+    };
+  });
+}
+
+/* Oracle Cloud recruiting (KPMG India). The candidate-experience site has a
+   public read of its own requisitions; cfg.jobBase is where a requisition id
+   turns into the page a person can open. */
+export async function oracle(url, cfg) {
+  const data = await get(url, true);
+  const block = (data.items && data.items[0]) || {};
+  const rows = block.requisitionList || [];
+  if (!Array.isArray(rows)) throw new Error("not an Oracle requisition list");
+  const base = (cfg && cfg.jobBase) || "";
+  return rows.map((r) => ({
+    title: r.Title || "",
+    location: r.PrimaryLocation || "",
+    url: base && r.Id ? base + r.Id : "",
+    posted: r.PostedDate || ""
+  }));
+}
+
 /* ICAI NIRC article vacancy board (nirc.icai.org).
    The page is a plain PHP listing: one block per notice, each ending with
    "-- View More --". We strip the markup to text and read the fields from it,
@@ -180,4 +221,4 @@ export async function nirc(url) {
   }));
 }
 
-export const READERS = { lever, recruitee, workable, talentbrew, successfactors, workday, nirc };
+export const READERS = { lever, recruitee, workable, talentbrew, successfactors, workday, bdoapi, oracle, nirc };

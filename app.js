@@ -16,15 +16,21 @@
     checks: {},
     status: {},
     notes: {},
+    followup: {},
     careers: {},
     manual: [],
     feedUrl: "",
     seenJobs: 0,
     seenUpdates: 0,
     shortlist: [],         /* saved leads, each a small snapshot */
-    leadStatus: {}         /* where each lead stands, by job id */
+    leadStatus: {},        /* where each lead stands, by job id */
+    lastBackup: 0          /* when he last saved a backup, for the reminder */
   };
   var S = load();
+  /* One change back, kept apart from the main store so a backup never carries
+     it. Survives a reload, so the way back is still there after the toast. */
+  var UNDO_KEY = "laadle.undo.v1";
+  var UNDO = loadUndo();
   if (!Array.isArray(S.shortlist)) { S.shortlist = []; save(); }
 
   var J = { updated: null, companies: {}, jobs: [], loaded: false };
@@ -96,13 +102,82 @@
   function save() {
     try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) {}
   }
+  function loadUndo() {
+    try { return JSON.parse(localStorage.getItem(UNDO_KEY) || "null"); } catch (e) { return null; }
+  }
+  function saveUndo() {
+    try {
+      if (UNDO) localStorage.setItem(UNDO_KEY, JSON.stringify(UNDO));
+      else localStorage.removeItem(UNDO_KEY);
+    } catch (e) {}
+  }
+  /* Call before a change: keeps what the app looked like just before it. */
+  function pushUndo(label) {
+    UNDO = { label: label, at: Date.now(), snapshot: JSON.stringify(S) };
+    saveUndo();
+  }
+  function undoLast() {
+    if (!UNDO) { toast("Nothing to undo yet"); return; }
+    var label = UNDO.label, snap;
+    try { snap = JSON.parse(UNDO.snapshot); } catch (e) { toast("Could not undo that"); return; }
+    S = Object.assign({}, DEFAULTS, snap);
+    UNDO = null;
+    saveUndo();
+    save();
+    render();
+    toast("Undid: " + label);
+  }
+  function checkedCount() { return Object.keys(S.checks || {}).length; }
   var toastTimer;
-  function toast(msg) {
+  function toast(msg, action) {
     var t = $("#toast");
-    t.textContent = msg;
+    if (!t) return;
+    t.className = action ? "toast strong" : "toast";
+    t.innerHTML = '<span class="toast-msg">' + esc(msg) + "</span>" +
+      (action ? '<button class="toast-act" id="toastAct">' + esc(action.label) + "</button>" : "");
     t.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { t.hidden = true; }, 2400);
+    if (action) {
+      var b = $("#toastAct");
+      if (b) b.addEventListener("click", function () {
+        clearTimeout(toastTimer);
+        t.hidden = true;
+        action.fn();
+      });
+    }
+    /* Ten seconds when there is an Undo to act on: long enough to read it. */
+    toastTimer = setTimeout(function () { t.hidden = true; }, action ? 10000 : 2400);
+  }
+
+  /* Copy plain text out: the clipboard API first, a hidden textarea second,
+     and a selectable box when a browser refuses both. */
+  function copyText(text, okMsg) {
+    function legacy() {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-1000px";
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand("copy");
+        ta.remove();
+        return ok;
+      } catch (e) { return false; }
+    }
+    function manual() {
+      openDrawer("Copy this text", '<p class="muted small">Select the text and copy it.</p>' +
+        '<textarea class="ta" rows="10" id="copyBox">' + esc(text) + "</textarea>");
+      var box = $("#copyBox");
+      if (box) { box.focus(); box.select(); }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast(okMsg); }, function () {
+        if (legacy()) toast(okMsg); else manual();
+      });
+    } else if (legacy()) toast(okMsg);
+    else manual();
   }
 
   /* ---------- feed data ---------- */
@@ -152,7 +227,7 @@
   }
   function typeName(j) { return jobType(j) === "articleship" ? "Articleship" : "Industrial training"; }
   function isBoard(j) { return !!j.source; }
-  function seenMs(j) { return ms(j.seen); }
+  function seenMs(j) { return ms(j.seen) || ms(j.found) || 0; }
   function isFresh(j) { return j.src === "auto" && !isBoard(j) && seenMs(j) > S.seenJobs; }
   function postedMs(j) { return ms(j.posted) || ms(j.deadline) || 0; }
   var NCR_PIN = /^(11[0-9]|12[1-4]|13[12]|20[13]|250)\d{3}$/;
@@ -175,6 +250,80 @@
     function rank(j) { return (isNcr(j) ? 0 : 2) + (jobType(j) === "articleship" ? 0 : 1); }
     return rank(a) - rank(b) || byNewest(a, b);
   }
+  /* ---------- where a vacancy is, and how it reads ---------- */
+  var NCR_CITIES = ["Delhi", "Gurgaon", "Noida", "Faridabad", "Ghaziabad", "Sonipat"];
+  var CITY_TEXT = [
+    ["Gurgaon", /gurgaon|gurugram/i],
+    ["Noida", /noida/i],
+    ["Faridabad", /faridabad/i],
+    ["Ghaziabad", /ghaziabad/i],
+    ["Sonipat", /sonipat|sonepat/i],
+    ["Delhi", /delhi/i]
+  ];
+  /* Pincode decides when the text does not name a city: Delhi 110, Faridabad 121,
+     Gurgaon 122, Sonipat 131, Ghaziabad 2010xx, Noida 2013xx. */
+  var CITY_PIN = [[/^110/, "Delhi"], [/^121/, "Faridabad"], [/^122/, "Gurgaon"], [/^131/, "Sonipat"], [/^2010/, "Ghaziabad"], [/^2013/, "Noida"]];
+  function cityOf(j) {
+    var loc = String(j.location || "");
+    for (var i = 0; i < CITY_TEXT.length; i++) if (CITY_TEXT[i][1].test(loc)) return CITY_TEXT[i][0];
+    var pin = (loc.match(/\b(\d{6})\b/) || [])[1];
+    if (pin) for (var k = 0; k < CITY_PIN.length; k++) if (CITY_PIN[k][0].test(pin)) return CITY_PIN[k][1];
+    return "";
+  }
+  /* The big firms, spelled any way the board spells them. */
+  function isBig4(j) {
+    return /\b(ey|e\s*&\s*y|ernst(?:\s*&\s*|\s+and\s+)young|kpmg|komg|dello?i?tte|delloite|pwc|price\s*waterhouse\w*|grant\s*tho?r?nton|bdo)\b/i.test(String(j.company || ""));
+  }
+  var KNOWN_FIRMS = ["EY", "BDO", "KPMG", "PwC", "Deloitte", "Grant Thornton"];
+  function knownFirm(name) {
+    var n = String(name || "").trim().toLowerCase();
+    return KNOWN_FIRMS.some(function (x) { return x.toLowerCase() === n; });
+  }
+  /* An entry that cannot be read as a firm: three letters or fewer, a bare
+     first name, or a field that says nothing ("any"). Kept, not deleted, and
+     shown in its own small section. */
+  function needsChecking(j) {
+    if (!isBoard(j)) return false;
+    if (j.unclear) return true;
+    var f = String(j.company || "").trim();
+    if (/^(any|na|none|nil|unknown)$/i.test(f)) return true;
+    if (knownFirm(f)) return false;
+    if (f.length < 4) return true;
+    if (!/[\s&]/.test(f) && !/co\b|associates|llp|company|associate/i.test(f)) return true;
+    return false;
+  }
+  function checkingReason(j) {
+    if (j.unclear) return j.unclear;
+    var f = String(j.company || "").trim();
+    if (/^(any|na|none|nil|unknown)$/i.test(f)) return "no firm named";
+    if (f.length < 4) return "firm name is only " + f.length + " characters";
+    return "firm name is a single word";
+  }
+  function foundWords(t) {
+    if (!t) return "";
+    var d = Math.floor((Date.now() - t) / 864e5);
+    if (d <= 0) return "Found today";
+    if (d === 1) return "Found yesterday";
+    return "Found " + d + " days ago";
+  }
+  function daysToDeadline(dateStr) {
+    if (!dateStr) return null;
+    var due = new Date(dateStr + "T00:00:00");
+    if (isNaN(due)) return null;
+    var today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return Math.round((due.getTime() - today.getTime()) / 864e5);
+  }
+  function closesWords(dateStr) {
+    var d = daysToDeadline(dateStr);
+    if (d === null) return "";
+    if (d > 1) return "Closes in " + d + " days";
+    if (d === 1) return "Closes tomorrow";
+    if (d === 0) return "Closes today";
+    return "Closed " + (-d) + (d === -1 ? " day ago" : " days ago");
+  }
+  function cardList(list) { return '<div class="cards">' + list.map(jobCard).join("") + "</div>"; }
+
   function auditEvidence(j) {
     /* Only the notice's own words count. No guessing a firm's specialty. */
     return /\bstatutory\s+audit\b/i.test(String(j.title || "")) ? "Statutory audit" : "";
@@ -243,11 +392,15 @@
     var lc = lastCheck(c);
     var st = S.status[c.id];
     var meta = [TIER[c.tier], c.city, c.salary, st ? STATUS_LABEL[st] : "", lc ? "checked " + rel(lc) : "not checked yet"].filter(Boolean);
+    var src = J.companies && J.companies[c.id];
+    var auto = !!(src && (src.status === "ok" || src.status === "unreadable"));
     return '<div class="crow" data-act="company" data-id="' + c.id + '" role="button" tabindex="0">' +
-      '<div class="crow-main"><div class="crow-name">' + esc(c.name) + "</div>" +
+      '<div class="crow-main"><div class="crow-name">' + esc(c.name) +
+      '<span class="pill ' + (auto ? "auto" : "manual") + '">' + (auto ? "Checked automatically" : "Check by hand") + "</span></div>" +
       '<div class="crow-meta">' + esc(meta.join(" · ")) + "</div>" +
       (c.note ? '<div class="crow-meta">' + esc(c.note) + "</div>" : "") +
       (S.notes[c.id] ? '<div class="crow-meta">Your note: ' + esc(S.notes[c.id]) + "</div>" : "") +
+      (S.followup[c.id] ? '<div class="crow-meta">Follow up ' + esc(dNice(S.followup[c.id])) + "</div>" : "") +
       "</div>" +
       '<div class="crow-act">' +
       (url ? '<a class="btn xs" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" data-act="open-careers" data-id="' + c.id + '">Careers ↗</a>' : "") +
@@ -262,6 +415,12 @@
     if (fresh) badges = badge("New", "new") + badges;
     if (isBoard(j)) badges = badge("ICAI board", "warn") + badges;
     if (isBoard(j)) badges += badge("Not verified open", "stale");
+    if (needsChecking(j)) badges += badge("Needs checking", "stale");
+    if (j.notices > 1) badges += badge(j.notices + " notices", "plain");
+    if (j.deadline) {
+      var daysLeft = daysToDeadline(j.deadline);
+      if (daysLeft !== null && daysLeft >= 0 && daysLeft <= 3) badges += badge(closesWords(j.deadline), "warn");
+    }
     if (j.stale) badges += badge("Kept from last read", "stale");
     if (isNcr(j)) badges += badge("Delhi NCR", "plain");
     else if (j.location) badges += badge("Outside NCR", "plain");
@@ -269,13 +428,11 @@
     var lst = leadStatusOf(j.id);
     if (lst) badges += badge(statusLabel(lst.status), "best");
     var meta = [];
-    if (j.deadline) {
-      var d = Math.ceil((new Date(j.deadline + "T23:59:59").getTime() - Date.now()) / 864e5);
-      meta.push("Last date " + dNice(j.deadline) + (d >= 0 ? " · " + d + " days left" : ""));
-    }
-    /* Posted is the source's own date; read is when Nerd last saw it. */
-    if (isBoard(j) && seenMs(j)) meta.push("Nerd read " + dNice(new Date(seenMs(j)).toISOString().slice(0, 10)));
-    if (!isBoard(j) && seenMs(j)) meta.push("Found " + rel(seenMs(j)));
+    if (j.deadline) meta.push("Last date " + dNice(j.deadline) + " · " + closesWords(j.deadline));
+    /* When Nerd first saw it, from the source's own first-seen stamp. */
+    if (seenMs(j)) meta.push(foundWords(seenMs(j)));
+    if (j.notices > 1 && j.firstPosted && j.firstPosted !== j.posted) meta.push("first posted " + dNice(j.firstPosted));
+    if (needsChecking(j)) meta.push("Why: " + checkingReason(j));
     if (!isBoard(j) && J.updated) meta.push("page read " + rel(J.updated));
     return '<article class="card job">' +
       '<div class="job-top"><div class="job-co">' + esc(j.company) + "</div>" +
@@ -286,6 +443,8 @@
       (meta.length ? '<div class="job-meta">' + esc(meta.join(" · ")) + "</div>" : "") +
       '<div class="job-actions">' +
       (j.url ? '<a class="btn sm ink" href="' + esc(j.url) + '" target="_blank" rel="noopener noreferrer">' + (isBoard(j) ? "Open the board ↗" : "Apply ↗") + "</a>" : "") +
+      '<button class="btn sm ' + (lst && lst.status === "applied" ? "ghost applied" : "") + '" data-act="mark-applied" data-id="' + esc(j.id) + '"' +
+        (lst && lst.status === "applied" ? ' aria-pressed="true"' : "") + ">" + (lst && lst.status === "applied" ? "Applied ✓" : "Mark applied") + "</button>" +
       '<button class="btn sm ghost save" data-act="save-job" data-id="' + esc(j.id) + '" aria-pressed="' + (isSaved(j.id) ? "true" : "false") + '">' + (isSaved(j.id) ? "Saved" : "Save") + "</button>" +
       (j.src === "mine" ? '<button class="btn sm ghost" data-act="del-job" data-id="' + esc(j.id) + '">Remove</button>' : "") +
       "</div>" +
@@ -313,6 +472,22 @@
       var d = new Date(j.deadline + "T23:59:59").getTime() - Date.now();
       return d > -864e5 && d < 8 * 864e5;
     }).sort(function (a, b) { return a.deadline.localeCompare(b.deadline); });
+  }
+  function followupsDue() {
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    return CO.filter(function (c) { return !!S.followup[c.id]; })
+      .map(function (c) {
+        var date = S.followup[c.id];
+        var days = Math.round((new Date(date + "T00:00:00").getTime() - today.getTime()) / 864e5);
+        return { c: c, date: date, days: days };
+      })
+      .filter(function (x) { return x.days <= 0; })
+      .sort(function (a, b) { return a.date.localeCompare(b.date); });
+  }
+  function dueWords(days) {
+    if (days === 0) return "due today";
+    if (days === -1) return "1 day overdue";
+    return Math.abs(days) + " days overdue";
   }
   function nextStep() {
     /* Only a listing worth his time leads the day: an articleship anywhere, or
@@ -377,6 +552,13 @@
       '<h1>Hello' + (due.length ? ", " + due.length + " to check" : ", you are up to date") + "</h1></div>" +
       '<div class="progress" style="--p:' + pct(checked, CO.length) + '"><b>' + pct(checked, CO.length) + "%</b></div>" +
       "</div>";
+    var backupStale = !S.lastBackup || Date.now() - S.lastBackup > 30 * 864e5;
+    if (backupStale) {
+      html += '<div class="card nudge"><p><b>Copy your backup.</b> ' +
+        (S.lastBackup ? "Last one was " + rel(S.lastBackup) + "." : "You have not saved one yet.") +
+        " Your checks, notes, follow-ups and shortlist live only in this browser.</p>" +
+        '<div class="item-actions"><button class="btn sm" data-act="goto-backup">Go to the backup</button></div></div>';
+    }
     html += '<div class="card next">' +
       '<div class="next-body"><p class="kicker">' + esc(step.kicker) + "</p>" +
       '<h2>' + esc(step.title) + "</h2><p class=\"muted\">" + esc(step.sub) + "</p></div>" +
@@ -390,6 +572,36 @@
             : '<button class="btn ghost" data-act="' + step.secondary.act + '"' + (step.secondary.to ? ' data-to="' + step.secondary.to + '"' : "") + ' data-id="' + (step.secondary.id || "") + '">' + esc(step.secondary.label) + "</button>")
         : "") +
       "</div></div>";
+    var fu = followupsDue();
+    if (fu.length || news.length) {
+      html += '<div class="today-actions">';
+      if (fu.length) {
+        html += sectionHead("Follow-ups due", '<button class="link" data-act="goto" data-to="companies">All companies</button>');
+        html += '<div class="rows">' + fu.slice(0, 5).map(function (x) {
+          var careers = careersUrl(x.c);
+          return '<div class="crow" data-act="company" data-id="' + esc(x.c.id) + '" role="button" tabindex="0">' +
+            '<div class="crow-main"><div class="crow-name">' + esc(x.c.name) + "</div>" +
+            '<div class="crow-meta">' + esc(dueWords(x.days)) + " · " + esc(dNice(x.date)) + "</div></div>" +
+            '<div class="crow-act">' + (careers
+              ? '<a class="btn xs" href="' + esc(careers) + '" target="_blank" rel="noopener noreferrer" data-act="open-careers" data-id="' + esc(x.c.id) + '">Careers ↗</a>'
+              : "") + "</div></div>";
+        }).join("") + "</div>";
+        if (fu.length > 5) html += '<p class="muted small">and ' + (fu.length - 5) + " more in Companies.</p>";
+      }
+      if (news.length) {
+        html += sectionHead(news.length + (news.length === 1 ? " new vacancy" : " new vacancies"),
+          '<button class="link" data-act="goto" data-to="vacancies">See all</button>');
+        html += '<div class="rows">' + news.slice(0, 5).map(function (j) {
+          return '<div class="crow" data-act="goto" data-to="vacancies" role="button" tabindex="0">' +
+            '<div class="crow-main"><div class="crow-name">' + esc(j.company) + "</div>" +
+            '<div class="crow-meta">' + esc(j.title) + " · " + esc(typeName(j)) + "</div></div>" +
+            '<div class="crow-act">' + (j.url
+              ? '<a class="btn xs" href="' + esc(j.url) + '" target="_blank" rel="noopener noreferrer" data-act="open-job" data-id="' + esc(j.id) + '">Open ↗</a>'
+              : '<button class="btn xs ghost" data-act="goto" data-to="vacancies">See</button>') + "</div></div>";
+        }).join("") + "</div>";
+      }
+      html += "</div>";
+    }
     html += '<div class="stats">' +
       stat(due.length, "to check", due.length > 0) +
       stat(checked, "up to date", false) +
@@ -398,10 +610,6 @@
       "</div>";
     html += sectionHead("Where the data comes from", '<a class="link" href="#/sources">All sources</a>');
     html += sourceStrip();
-    if (news.length) {
-      html += sectionHead("New since your last visit", '<button class="link" data-act="goto" data-to="vacancies">See all</button>');
-      html += '<div class="cards">' + news.slice(0, 3).map(jobCard).join("") + "</div>";
-    }
     if (closing.length) {
       html += sectionHead("Closing this week");
       html += '<div class="cards">' + closing.slice(0, 2).map(jobCard).join("") + "</div>";
@@ -416,11 +624,12 @@
 
   /* ---------- Vacancies ---------- */
   var VTAB = "articleship";
-  var VFILTER = { ncr: false, noloc: false, audit: false, fresh: false };
+  var VFILTER = { ncr: false, noloc: false, audit: false, fresh: false, big4: false };
   var VSEARCH = { q: "", sort: "lead" };
   var VSORTS = [["lead", "NCR articleship first"], ["posted", "Newest post first"], ["read", "Recently read"], ["firm", "Firm A to Z"]];
   var ICAI_RECENT = true;
   var ICAI_SHOWN = 40;
+  var CLEARASK = false;
   function boardJobs() {
     return allJobs().filter(isBoard).sort(function (a, b) { return (ms(b.posted) || 0) - (ms(a.posted) || 0); });
   }
@@ -469,13 +678,14 @@
       if (VFILTER.noloc && j.location) return false;
       if (VFILTER.audit && !auditEvidence(j)) return false;
       if (VFILTER.fresh && leadStatusOf(j.id)) return false;
+      if (VFILTER.big4 && !isBig4(j)) return false;
       if (q && (String(j.company) + " " + String(j.title)).toLowerCase().indexOf(q) < 0) return false;
       return true;
     });
     if (VSEARCH.sort === "firm") rows = rows.slice().sort(function (a, b) { return String(a.company).localeCompare(String(b.company)); });
     else if (VSEARCH.sort === "read") rows = rows.slice().sort(function (a, b) { return seenMs(b) - seenMs(a); });
     else if (VSEARCH.sort === "posted") rows = rows.slice().sort(function (a, b) { return (postedMs(b) - postedMs(a)) || (seenMs(b) - seenMs(a)); });
-    var anyFilter = VFILTER.ncr || VFILTER.noloc || VFILTER.audit;
+    var anyFilter = VFILTER.ncr || VFILTER.noloc || VFILTER.audit || VFILTER.big4;
     var tabs = [
       { id: "articleship", label: "Articleship", n: sets.articleship.length },
       { id: "saved", label: "Shortlist", n: sets.saved.length },
@@ -517,7 +727,9 @@
     }
     var html = '<div class="page-head"><div><p class="kicker">Vacancies</p><h1>' + headTitle + "</h1>" +
       '<p class="muted">' + headSub + "</p></div>" +
-      '<button class="btn ghost sm" data-act="add-job">+ Add</button></div>';
+      '<div class="head-actions">' +
+      (VTAB === "saved" && sets.saved.length ? '<button class="btn ghost sm" data-act="copy-shortlist">Copy as text</button>' : "") +
+      '<button class="btn ghost sm" data-act="add-job">+ Add</button></div></div>';
     html += '<div class="seg" role="tablist">' + tabs.map(function (t) {
       return '<button role="tab" class="' + (t.id === "saved" ? "tab-saved" : "") + '" aria-selected="' + (VTAB === t.id) + '" data-act="vtab" data-id="' + t.id + '">' + esc(t.label) + " <b>" + t.n + "</b></button>";
     }).join("") + "</div>";
@@ -531,30 +743,41 @@
       ncr: tabRows.filter(isNcr).length,
       noloc: tabRows.filter(function (j) { return !j.location; }).length,
       audit: tabRows.filter(auditEvidence).length,
-      fresh: tabRows.filter(function (j) { return !leadStatusOf(j.id); }).length
+      fresh: tabRows.filter(function (j) { return !leadStatusOf(j.id); }).length,
+      big4: tabRows.filter(isBig4).length
     };
     html += '<div class="chips" role="group" aria-label="Narrow the list">' + [
       ["ncr", "Delhi NCR only"],
       ["noloc", "Location not stated"],
       ["audit", "Statutory audit in title"],
+      ["big4", "Big 4 and large firms"],
       ["fresh", "Not marked yet"]
     ].map(function (c) {
       return '<button class="chip" aria-pressed="' + VFILTER[c[0]] + '" data-act="vfilter" data-id="' + c[0] + '">' + c[1] + ' <b class="n">' + chipCount[c[0]] + "</b></button>";
     }).join("") + "</div>";
 
     if (VTAB === "board") {
+      var unclearRows = rows.filter(needsChecking);
+      var cleanRows = rows.filter(function (j) { return !needsChecking(j); });
+      var boardRows = cleanRows;
       html += '<div class="card note"><p><b>ICAI NIRC article vacancy board.</b> ' + esc(boardSummary()) + "</p>" +
-        '<p class="muted small">ICAI\'s own Northern India Regional Council board, posted by CA firms in Delhi, Gurgaon, Noida and the rest of the region. The board is open to anyone, so a few entries are junk; check the firm before you apply.</p>' +
+        '<p class="muted small">ICAI\'s own Northern India Regional Council board, posted by CA firms in Delhi, Gurgaon, Noida and the rest of the region. The board is open to anyone, so a firm often types its own name differently each time; Nerd shows one spelling per firm, folds repeat notices into one row, and keeps any entry it cannot read as a clean row out of this list.</p>' +
         '<div class="seg sm"><button aria-selected="' + ICAI_RECENT + '" data-act="icai-range" data-id="recent">Last 12 months <b>' + recentBoardJobs().length + "</b></button>" +
         '<button aria-selected="' + (!ICAI_RECENT) + '" data-act="icai-range" data-id="all">All notices <b>' + boardAll.length + "</b></button></div>" +
         '<div class="item-actions"><a class="btn sm ghost" href="' + esc(boardUrl()) + '" target="_blank" rel="noopener noreferrer">Open the board ↗</a></div></div>';
-      if (!rows.length) {
+      if (!boardRows.length) {
         html += emptyState("▤", "No ICAI notices saved", "The board has not been read yet, or the last read failed and no earlier list is saved. Open the board with the button above.", "");
       } else {
-        html += '<div class="cards">' + rows.slice(0, ICAI_SHOWN).map(jobCard).join("") + "</div>";
-        if (rows.length > ICAI_SHOWN) {
-          html += '<div class="more"><button class="btn ghost" data-act="icai-more">Show ' + Math.min(40, rows.length - ICAI_SHOWN) + " more of " + rows.length + "</button></div>";
+        html += '<div class="cards">' + boardRows.slice(0, ICAI_SHOWN).map(jobCard).join("") + "</div>";
+        if (boardRows.length > ICAI_SHOWN) {
+          html += '<div class="more"><button class="btn ghost" data-act="icai-more">Show ' + Math.min(40, boardRows.length - ICAI_SHOWN) + " more of " + boardRows.length + "</button></div>";
         }
+      }
+      if (unclearRows.length) {
+        html += '<details class="fold">' +
+          '<summary>Needs checking <b>' + unclearRows.length + "</b></summary>" +
+          '<p class="muted small fold-note">These notices are kept, not deleted. The firm name on the board is too short or too vague to be sure which firm posted it, so open the board and read the notice yourself before you apply.</p>' +
+          cardList(unclearRows) + "</details>";
       }
       return html;
     }
@@ -569,14 +792,33 @@
 
     if (VTAB === "articleship" && !rows.length) {
       html += emptyState("✦", "No articleship opening from the company checks",
-        "Only EY and Deloitte among the 6 CA firms can be read automatically, so open PwC, KPMG, Grant Thornton and BDO yourself. ICAI's board has " + recentBoardJobs().length + " notices from the last 12 months, which is where most articleships are posted.",
+        (function () {
+          var auto = CO.filter(function (c) { return c.auto; }).map(function (c) { return c.name; });
+          var manual = CO.filter(function (c) { return !c.auto && c.tier === 5; }).map(function (c) { return c.name; });
+          return (auto.length ? auto.join(", ") + (auto.length === 1 ? " can" : " can") + " be read automatically" : "No careers page can be read automatically yet") +
+            (manual.length ? "; open " + manual.join(", ") + " yourself." : ".") +
+            " ICAI's board has " + recentBoardJobs().length + " notices from the last 12 months, which is where most articleships are posted.";
+        })(),
         '<button class="btn" data-act="vtab" data-id="board">See the ICAI board</button>');
     } else if (!rows.length) {
       html += emptyState("✦", "Nothing here from the last check",
         "That does not mean there is nothing. 32 of the 39 careers pages cannot be read automatically, so open them yourself.",
         '<button class="btn" data-act="goto" data-to="companies">Open companies</button>');
+    } else if (VTAB === "saved" || VTAB === "mine") {
+      html += cardList(rows);
     } else {
-      html += '<div class="cards">' + rows.map(jobCard).join("") + "</div>";
+      /* Delhi and the five NCR cities first, then everything else folded away. */
+      var rest = [];
+      NCR_CITIES.forEach(function (city) {
+        var group = rows.filter(function (j) { return cityOf(j) === city; });
+        if (!group.length) return;
+        html += sectionHead(city, '<span class="muted small">' + group.length + "</span>");
+        html += cardList(group);
+      });
+      rest = rows.filter(function (j) { return NCR_CITIES.indexOf(cityOf(j)) < 0; });
+      if (rest.length) {
+        html += '<details class="fold"' + (VSEARCH.q ? " open" : "") + '><summary>Other cities <b>' + rest.length + "</b></summary>" + cardList(rest) + "</details>";
+      }
     }
     return html;
   }
@@ -747,6 +989,499 @@
     return html;
   }
 
+  /* ---------- calculators ----------
+     Every calculator states the rule it follows, the year that rule applies to,
+     the source, and where the law leaves room for judgement. Rates that change
+     by year carry the year they were written for. */
+  var MCA_ACT = "https://www.mca.gov.in/content/mca/global/en/acts-rules/companies-act/companies-act-2013.html";
+  var ITD = "https://www.incometaxindia.gov.in/Pages/acts/income-tax-act.aspx";
+  var PIB_GST = "https://www.pib.gov.in/PressReleseDetailm.aspx?PRID=2321603";
+  var CBIC_FAQ = "https://cbic-gst.gov.in/gst-rates-faq.html";
+
+  function num(id, fallback) {
+    var el = $("#" + id);
+    if (!el) return fallback || 0;
+    var v = Number(String(el.value).replace(/[,\s]/g, ""));
+    return isFinite(v) ? v : (fallback || 0);
+  }
+  function money(n) {
+    if (!isFinite(n)) return "—";
+    return "₹" + Number(n).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+  }
+  function monthsBetween(a, b) {
+    if (!a || !b) return 0;
+    var d1 = new Date(a + "T00:00:00"), d2 = new Date(b + "T00:00:00");
+    if (isNaN(d1) || isNaN(d2) || d2 <= d1) return 0;
+    var months = (d2.getFullYear() - d1.getFullYear()) * 12 + (d2.getMonth() - d1.getMonth());
+    if (d2.getDate() > d1.getDate()) months += 1;
+    return Math.max(months, 1);
+  }
+
+  var CALCS = [
+    {
+      id: "dep",
+      name: "Depreciation, SLM and WDV",
+      blurb: "Straight line and written down value, with the 5% residual value Schedule II allows.",
+      rule: "Schedule II to the Companies Act, 2013, Part C: the useful life for each asset class, and a residual value of not more than 5% of cost.",
+      fy: "Applies to accounts for FY 2026-27",
+      src: "Schedule II, Companies Act 2013 (India Code text, checked 18 December 2026)",
+      url: MCA_ACT,
+      caveat: "The lives in the picker are the Part C entries. A company that adopts a different life, or a residual value other than 5%, must disclose the difference and justify it with technical advice.",
+      fields: [
+        { id: "dCost", label: "Cost of the asset", type: "number", value: 100000 },
+        { id: "dRes", label: "Residual value (%)", type: "number", value: 5 },
+        { id: "dLife", label: "Useful life (years)", type: "number", value: 10 },
+        { id: "dClass", label: "Or pick a Schedule II class", type: "select", value: "", options: [["", "Choose an asset class"], ["60", "Building, RCC frame (60 years)"], ["30", "Building, non-RCC or factory (30)"], ["15", "Plant and machinery (15)"], ["10", "Furniture and fittings (10)"], ["5", "Office equipment (5)"], ["3", "Computer, end user device (3)"], ["6", "Computer, server or network (6)"], ["8", "Motor vehicle, not on hire (8)"], ["10", "Two-wheeler or electrical installation (10)"]] }
+      ],
+      run: function () {
+        var cost = num("dCost"), resPct = num("dRes"), life = Math.max(num("dLife"), 1);
+        var salvage = cost * resPct / 100;
+        var slm = (cost - salvage) / life;
+        var wdvRate = cost > 0 && salvage > 0 ? 100 * (1 - Math.pow(salvage / cost, 1 / life)) : 0;
+        var wdvFirst = cost * wdvRate / 100;
+        return { rows: [
+          ["Straight line, per year", money(slm)],
+          ["Straight line rate", (slm / cost * 100 || 0).toFixed(2) + "% of cost"],
+          ["WDV rate, per year", wdvRate.toFixed(2) + "% of the opening balance"],
+          ["WDV, first year", money(wdvFirst)],
+          ["Residual value kept", money(salvage)]
+        ] };
+      }
+    },
+    {
+      id: "mat",
+      name: "Materiality for an audit",
+      blurb: "A benchmark range from revenue, total assets or profit, to start the judgement.",
+      rule: "SA 320, Materiality in Planning and Performing an Audit. It sets no percentage; it asks the auditor to choose a benchmark and a percentage and apply judgement.",
+      fy: "Applies to audits for FY 2026-27",
+      src: "ICAI, Standards on Auditing (SA 320)",
+      url: "",
+      caveat: "These ranges are common practice, not law. The auditor sets materiality and documents the reasoning.",
+      fields: [
+        { id: "mRev", label: "Revenue", type: "number", value: 10000000 },
+        { id: "mAssets", label: "Total assets", type: "number", value: 20000000 },
+        { id: "mPbt", label: "Profit before tax", type: "number", value: 2000000 }
+      ],
+      run: function () {
+        var rev = num("mRev"), assets = num("mAssets"), pbt = num("mPbt");
+        function range(base, lo, hi) { return money(base * lo / 100) + " to " + money(base * hi / 100); }
+        return { rows: [
+          ["From revenue (0.5% to 1%)", range(rev, 0.5, 1)],
+          ["From total assets (1% to 2%)", range(assets, 1, 2)],
+          ["From profit before tax (5% to 10%)", range(pbt, 5, 10)]
+        ], note: "Performance materiality is usually set below the overall figure, often at 50% to 75% of it." };
+      }
+    },
+    {
+      id: "audit",
+      name: "Tax audit (44AB, now section 63)",
+      blurb: "Whether a business, a profession or a presumptive assessee needs an audit, with the cash test and the presumptive cases.",
+      rule: "Section 63 of the Income-tax Act, 2025 (the successor to section 44AB): audit above ₹1 crore of business turnover, or ₹10 crore where cash receipts and payments are each within 5%; above ₹50 lakh for a profession; and for a presumptive assessee who declares less than the deemed profit, or who opted out of the scheme in any of the five years and has income above the basic exemption limit.",
+      fy: "Tax year 2026-27",
+      src: "Section 63, Income-tax Act 2025, and the Department's Form 26 FAQs (both checked 19 December 2026)",
+      url: ITD,
+      caveat: "This checks the four conditions in the Department's own list. It does not look at other laws, at a company that must be audited anyway, or at the five-year lock-in beyond the single question below. From tax year 2026-27 the report is Form 26; audits for FY 2025-26 stay under section 44AB with Forms 3CA/3CB and 3CD.",
+      fields: [
+        { id: "aCase", label: "Which case is this?", type: "select", value: "business", options: [["business", "Business, normal books"], ["profession", "Profession, normal books"], ["presumptive-biz", "Presumptive business, section 58 (the old 44AD)"], ["presumptive-prof", "Presumptive profession, section 61 (the old 44ADA)"]] },
+        { id: "aTurn", label: "Turnover or gross receipts", type: "number", value: 12000000 },
+        { id: "aCashR", label: "Cash receipts (% of total)", type: "number", value: 2 },
+        { id: "aCashP", label: "Cash payments (% of total)", type: "number", value: 2 },
+        { id: "aProfit", label: "Profit declared (% of turnover or receipts) — presumptive cases only", type: "number", value: 8 },
+        { id: "aLock", label: "Opted out of the presumptive scheme in any of the last five years?", type: "select", value: "no", options: [["no", "No"], ["yes", "Yes"]] }
+      ],
+      run: function () {
+        var kind = ($("#aCase") || {}).value || "business";
+        var turn = num("aTurn"), cr = num("aCashR"), cp = num("aCashP");
+        var profit = num("aProfit");
+        var lock = ($("#aLock") || {}).value === "yes";
+        var rows = [], note = "", verdict;
+
+        if (kind === "presumptive-biz" || kind === "presumptive-prof") {
+          var deemed = kind === "presumptive-biz" ? 8 : 50;
+          var deemedText = kind === "presumptive-biz"
+            ? "8% of turnover (6% on receipts through the prescribed digital modes)"
+            : "50% of gross receipts";
+          var cap = kind === "presumptive-biz" ? (cr <= 5 && cp <= 5 ? 30000000 : 20000000) : (cr <= 5 && cp <= 5 ? 7500000 : 5000000);
+          rows.push(["Deemed profit", deemedText]);
+          rows.push(["Scheme limit", money(cap) + (cap === 30000000 || cap === 7500000 ? " (cash within 5%)" : "")]);
+          rows.push(["Profit declared", profit + "%"]);
+          if (profit >= deemed) {
+            verdict = "Not required on these facts";
+            note = "Profits declared at or above the deemed rate take the case out of section 63 under section 63(2).";
+          } else {
+            verdict = "Required";
+            note = "Profits declared below the deemed rate are audited under section 63(1), Table Sl. No. 2, which the Department's Form 26 FAQs list as its own condition." +
+              (lock ? " Having opted out of the scheme in an earlier year is a second trigger the FAQs list, where income is above the basic exemption limit." : "");
+          }
+          rows.push(["Tax audit", verdict]);
+          rows.push(["Why", note]);
+          if (turn > cap) {
+            /* Outside the scheme limit the presumptive case does not stand, so
+               the ordinary business or profession threshold decides. */
+            var normalLimit = kind === "presumptive-prof" ? 5000000 : (cr <= 5 && cp <= 5 ? 100000000 : 10000000);
+            rows.push(["Above the scheme limit", money(turn) + " is over " + money(cap) + ", so the presumptive scheme does not apply."]);
+            rows.push(["On the ordinary test", turn > normalLimit ? "Required: turnover is above " + money(normalLimit) : "Not required: turnover is within " + money(normalLimit)]);
+          }
+          return { rows: rows, note: "The basic exemption limit and the scheme limits move with the Finance Act; check the figures for your year." };
+        }
+
+        var limit, why;
+        if (kind === "profession") { limit = 5000000; why = "A profession has one limit, ₹50 lakh of gross receipts, with no cash test."; }
+        else if (cr <= 5 && cp <= 5) { limit = 100000000; why = "Both cash receipts and cash payments are within 5%, so the ₹10 crore limit applies."; }
+        else { limit = 10000000; why = "Cash is above 5% on one side, so the limit falls back to ₹1 crore."; }
+        var need = turn > limit;
+        rows.push(["Threshold that applies", money(limit)]);
+        rows.push(["Your turnover or receipts", money(turn)]);
+        rows.push(["Tax audit", need ? "Required" : "Not required on this test"]);
+        rows.push(["Why", why]);
+        return { rows: rows, note: need ? "The report is due by 30 September of the assessment year where the return is due 31 October." : "A presumptive assessee declaring below the deemed profit, or one who opted out, can still be pulled into audit; run the presumptive case above." };
+      }
+    },
+    {
+      id: "gst",
+      name: "GST split and inclusive amounts",
+      blurb: "CGST and SGST or IGST, and the value behind a price that already includes GST.",
+      rule: "CGST Act rate structure as notified: the main rates are 5% and 18%, with a special 40% rate for select goods and services. 3%, 12% and 28% still apply to some entries.",
+      fy: "Rates as notified, checked December 2026",
+      src: "CBIC and GST Council (PIB release, 9 October 2026; CBIC GST rates FAQ)",
+      url: PIB_GST,
+      caveat: "The rate depends on the HSN or SAC entry, not on the calculator. Confirm the entry for the goods or service before you bill.",
+      fields: [
+        { id: "gAmt", label: "Amount", type: "number", value: 10000 },
+        { id: "gRate", label: "GST rate", type: "select", value: "18", options: [["0", "0% (nil)"], ["3", "3%"], ["5", "5%"], ["12", "12%"], ["18", "18%"], ["28", "28%"], ["40", "40% (special rate)"]] },
+        { id: "gMode", label: "The amount is", type: "select", value: "exclusive", options: [["exclusive", "before GST"], ["inclusive", "including GST"]] },
+        { id: "gType", label: "Supply", type: "select", value: "intra", options: [["intra", "Within a state (CGST + SGST)"], ["inter", "Across states (IGST)"]] }
+      ],
+      run: function () {
+        var amt = num("gAmt"), rate = num("gRate"), mode = ($("#gMode") || {}).value || "exclusive", type = ($("#gType") || {}).value || "intra";
+        var taxable, gst, total;
+        if (mode === "inclusive") { taxable = amt / (1 + rate / 100); gst = amt - taxable; total = amt; }
+        else { taxable = amt; gst = amt * rate / 100; total = amt + gst; }
+        var rows = [["Taxable value", money(taxable)]];
+        if (type === "intra") { rows.push(["CGST at " + rate / 2 + "%", money(gst / 2)]); rows.push(["SGST at " + rate / 2 + "%", money(gst / 2)]); }
+        else rows.push(["IGST at " + rate + "%", money(gst)]);
+        rows.push(["Total GST", money(gst)]);
+        rows.push(["Invoice value", money(total)]);
+        return { rows: rows };
+      }
+    },
+    {
+      id: "tds",
+      name: "TDS, and interest for late deposit",
+      blurb: "Tax to deduct on the common sections, and interest at 1% or 1.5% a month.",
+      rule: "Section 393 of the Income-tax Act, 2025 for the rates and thresholds (it replaces sections 194C, 194H, 194I, 194J, 194A and 194Q of the 1961 Act), and interest at 1% a month for failing to deduct and 1.5% a month for failing to pay after deducting. A part month counts as a whole month.",
+      fy: "FY 2026-27",
+      src: "Section 393, Income-tax Act 2025, and the Income Tax Department's interest page (both checked 18 December 2026)",
+      url: ITD,
+      caveat: "Interest on a late deduction runs from the date tax was deductible to the date it was deducted; on a late payment, from the deduction to the deposit, and it is charged on the tax, not on the payment. Two things the Act leaves to other instruments: interest TDS is at the rate in force (10% in the Finance Act), not a figure in section 393 itself, and the Department's interest guidance still cites section 201 for the 1% and 1.5% rates.",
+      fields: [
+        { id: "tKind", label: "Nature of payment", type: "select", value: "contract-ind", options: [["contract-ind", "Contract work, contractor is individual or HUF: 1%"], ["contract-oth", "Contract work, other contractor: 2%"], ["prof", "Professional fees: 10%"], ["tech", "Technical services: 2%"], ["rent-pm", "Rent of plant or machinery: 2%"], ["rent-lb", "Rent of land, building or furniture: 10%"], ["comm", "Commission or brokerage: 2%"], ["int", "Interest other than on securities: 10% (rate in force)"], ["goods", "Purchase of goods: 0.1%"]] },
+        { id: "tAmt", label: "Amount paid or credited", type: "number", value: 100000 },
+        { id: "tDue", label: "Date it was deductible", type: "date", value: "" },
+        { id: "tDed", label: "Date actually deducted", type: "date", value: "" },
+        { id: "tPaid", label: "Date deposited to the government", type: "date", value: "" }
+      ],
+      run: function () {
+        var kind = ($("#tKind") || {}).value || "contract-ind";
+        var RATES = {
+          "contract-ind": { rate: 1, limit: 30000, limitText: "₹30,000 for a single payment, ₹1,00,000 in a year" },
+          "contract-oth": { rate: 2, limit: 30000, limitText: "₹30,000 for a single payment, ₹1,00,000 in a year" },
+          "prof": { rate: 10, limit: 50000, limitText: "₹50,000 in a year" },
+          "tech": { rate: 2, limit: 50000, limitText: "₹50,000 in a year" },
+          "rent-pm": { rate: 2, limit: 50000, limitText: "₹50,000 a month" },
+          "rent-lb": { rate: 10, limit: 50000, limitText: "₹50,000 a month" },
+          "comm": { rate: 2, limit: 20000, limitText: "₹20,000 in a year" },
+          "int": { rate: 10, limit: 50000, limitText: "₹50,000 with a bank, ₹10,000 with anyone else, ₹1,00,000 for a senior citizen" },
+          "goods": { rate: 0.1, limit: 5000000, limitText: "₹50 lakh in a year" }
+        };
+        var conf = RATES[kind] || RATES["contract-ind"];
+        var rate = conf.rate;
+        var amt = num("tAmt");
+        var tds = amt * rate / 100;
+        var due = ($("#tDue") || {}).value, ded = ($("#tDed") || {}).value, paid = ($("#tPaid") || {}).value;
+        var lateDed = monthsBetween(due, ded);
+        var latePay = monthsBetween(ded || due, paid);
+        var intDed = tds * 0.01 * lateDed;
+        var intPay = tds * 0.015 * latePay;
+        return { rows: [
+          ["Rate applied", rate + "%"],
+          ["Threshold", conf.limitText],
+          ["TDS", amt > conf.limit ? money(tds) : money(0) + " (below the threshold)"],
+          ["Late deduction interest, 1% a month", lateDed ? money(intDed) + " (" + lateDed + (lateDed === 1 ? " month" : " months") + ")" : money(0)],
+          ["Late payment interest, 1.5% a month", latePay ? money(intPay) + " (" + latePay + (latePay === 1 ? " month" : " months") + ")" : money(0)],
+          ["Total interest", money(intDed + intPay)]
+        ], note: "Interest is computed on the tax, not on the payment. Fill the three dates to see it." };
+      }
+    },
+    {
+      id: "round",
+      name: "Rounding off",
+      blurb: "Income and tax to the nearest ₹10, and the Schedule III levels for financials.",
+      rule: "Section 516 of the Income-tax Act, 2025 (which replaces sections 288A and 288B of the 1961 Act) rounds total income, and any amount payable or refundable, to the nearest ₹10. Schedule III to the Companies Act lets the financial statements be rounded to the nearest hundred, thousand, lakh, million or crore, depending on turnover.",
+      fy: "FY 2026-27",
+      src: "Section 516, Income-tax Act 2025, and Schedule III to the Companies Act 2013 (both checked 18 December 2026)",
+      url: MCA_ACT,
+      caveat: "Schedule III: under ₹100 crore turnover, round to the nearest hundred, thousand, lakh or million; at ₹100 crore or more, to the nearest lakh, million or crore. Once a unit is chosen it must be used for every figure in the statements.",
+      fields: [
+        { id: "rAmt", label: "Amount", type: "number", value: 1234567 },
+        { id: "rUnit", label: "Round to the nearest", type: "select", value: "10", options: [["10", "₹10 (section 516)"], ["100", "₹100 (Schedule III, turnover under ₹100 crore)"], ["1000", "₹1,000 (Schedule III, turnover under ₹100 crore)"], ["100000", "₹1 lakh (Schedule III, any turnover)"], ["10000000", "₹1 crore (Schedule III, turnover ₹100 crore or more)"]] }
+      ],
+      run: function () {
+        var amt = num("rAmt"), unit = num("rUnit", 10) || 10;
+        var rounded = Math.round(amt / unit) * unit;
+        return { rows: [
+          ["Rounded figure", money(rounded)],
+          ["Difference", money(rounded - amt)]
+        ] };
+      }
+    },
+    {
+      id: "ratios",
+      name: "Ratios for the report",
+      blurb: "Current ratio, debt to equity and net worth from the balance sheet figures.",
+      rule: "Presentation ratios computed from the Schedule III balance sheet; net worth as defined in section 2(57) of the Companies Act, 2013: paid-up capital plus reserves, less accumulated losses and intangible assets.",
+      fy: "FY 2026-27",
+      src: "MCA, Companies Act 2013 (Schedule III and section 2(57))",
+      url: MCA_ACT,
+      caveat: "These ratios have no statutory pass mark; they are presentation aids and the notes should say how each was computed.",
+      fields: [
+        { id: "cCA", label: "Current assets", type: "number", value: 5000000 },
+        { id: "cCL", label: "Current liabilities", type: "number", value: 2500000 },
+        { id: "cDebt", label: "Total debt (borrowings)", type: "number", value: 3000000 },
+        { id: "cCap", label: "Paid-up share capital", type: "number", value: 1000000 },
+        { id: "cRes", label: "Reserves and surplus", type: "number", value: 4000000 },
+        { id: "cLoss", label: "Accumulated losses", type: "number", value: 0 },
+        { id: "cIntang", label: "Intangible assets", type: "number", value: 0 }
+      ],
+      run: function () {
+        var ca = num("cCA"), cl = num("cCL"), debt = num("cDebt");
+        var nw = num("cCap") + num("cRes") - num("cLoss") - num("cIntang");
+        return { rows: [
+          ["Current ratio", cl > 0 ? (ca / cl).toFixed(2) + " : 1" : "—"],
+          ["Debt to equity", nw > 0 ? (debt / nw).toFixed(2) + " : 1" : "—"],
+          ["Net worth", money(nw)]
+        ], note: "Debt to equity uses net worth as the equity figure, which is the usual presentation." };
+      }
+    }
+  ];
+
+  function calcForm(c) {
+    return c.fields.map(function (f) {
+      if (f.type === "select") {
+        return '<label class="field"><span>' + esc(f.label) + "</span><select id=\"" + f.id + '" data-calc="' + c.id + '">' +
+          f.options.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(f.value) ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("") +
+          "</select></label>";
+      }
+      return '<label class="field"><span>' + esc(f.label) + "</span><input id=\"" + f.id + '" type="' + f.type + '"' +
+        (f.type === "number" ? ' inputmode="decimal"' : "") +
+        ' value="' + esc(String(f.value || "")) + '" data-calc="' + c.id + '"></label>';
+    }).join("");
+  }
+  function calcOut(c) {
+    var r = c.run();
+    var html = '<div class="calc-out">' + r.rows.map(function (row) {
+      return '<div class="calc-row"><span>' + esc(row[0]) + "</span><b>" + esc(row[1]) + "</b></div>";
+    }).join("") + "</div>";
+    if (r.note) html += '<p class="muted small">' + esc(r.note) + "</p>";
+    return html;
+  }
+  function openCalc(id) {
+    var c = CALCS.filter(function (x) { return x.id === id; })[0];
+    if (!c) return;
+    openDrawer(c.name, '<p class="muted small">' + esc(c.blurb) + "</p>" +
+      '<div id="calcForm">' + calcForm(c) + "</div>" +
+      '<div id="calcOut"></div>' +
+      '<div class="card note calc-src"><p><b>' + esc(c.rule) + "</b></p>" +
+      '<p class="muted small">' + esc(c.fy) + " · Source: " + esc(c.src) + "</p>" +
+      (c.url ? '<p class="small"><a class="link" href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer">Open the source ↗</a></p>' : "") +
+      '<p class="muted small">' + esc(c.caveat) + "</p></div>");
+    /* The drawer has to be in the page before the inputs can be read. */
+    var firstOut = $("#calcOut");
+    if (firstOut) firstOut.innerHTML = calcOut(c);
+    var form = $("#calcForm");
+    if (form) form.addEventListener("input", function () { var o = $("#calcOut"); if (o) o.innerHTML = calcOut(c); });
+    if (form) form.addEventListener("change", function () {
+      if (c.id === "dep") {
+        var sel = $("#dClass");
+        if (sel && sel.value) { var life = $("#dLife"); if (life) life.value = sel.value; }
+      }
+      var o = $("#calcOut"); if (o) o.innerHTML = calcOut(c);
+    });
+  }
+  function viewTools() {
+    var html = '<div class="page-head"><div><p class="kicker">Tools</p><h1>Calculators</h1>' +
+      '<p class="muted">Seven calculators a CA uses in a report. Each one names the rule it follows, the year it applies to, and the source; where the law leaves room for judgement it says so instead of picking a number.</p></div></div>';
+    html += '<div class="cards">' + CALCS.map(function (c) {
+      return '<article class="card tool" data-act="calc" data-id="' + esc(c.id) + '" role="button" tabindex="0">' +
+        '<h3 class="job-title">' + esc(c.name) + "</h3>" +
+        '<p class="muted small">' + esc(c.blurb) + "</p>" +
+        '<p class="muted small"><b>' + esc(c.fy) + "</b> · " + esc(c.src) + "</p></article>";
+    }).join("") + "</div>";
+    html += '<div class="cards"><article class="card tool" data-act="forms" role="button" tabindex="0">' +
+      '<h3 class="job-title">Forms</h3>' +
+      '<p class="muted small">Every Companies Act 2013 form, chapter by chapter, and the Income-tax Act 2025 forms with the 1961 number beside them. Searchable.</p>' +
+      '<p class="muted small"><b>241 Companies Act forms, 199 income-tax forms</b> · MCA and the Income-tax Department, checked 19 December 2026</p></article></div>';
+    html += '<div class="card note"><p><b>On the rates.</b> The GST structure, the tax audit limits in section 63, the TDS rates and thresholds in section 393, the rounding rule in section 516, the Schedule II useful lives and the Schedule III rounding levels were all checked against official sources on 18 December 2026: the Income Tax Department, CBIC and the India Code text of the Companies Act. Materiality follows SA 320, which sets no percentage. Nothing here is filed for you; every figure is worked out on this device.</p></div>';
+    return html;
+  }
+
+  /* ---------- Forms (Companies Act 2013 and Income-tax Act 2025) ---------- */
+  var FORMS = { loaded: false, busy: false, error: "", companies: null, income: null };
+  var FORMSQ = "";
+  function loadForms() {
+    if (FORMS.loaded || FORMS.busy) return;
+    /* The preview build bakes both files in, so it never fetches. */
+    if (globalThis.__PREVIEW_FORMS__) {
+      FORMS.companies = globalThis.__PREVIEW_FORMS__.companies;
+      FORMS.income = globalThis.__PREVIEW_FORMS__.income;
+      FORMS.loaded = true;
+      return;
+    }
+    FORMS.busy = true;
+    var grab = function (path) {
+      return fetch(path, { cache: "no-cache" }).then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status + " for " + path);
+        return r.json();
+      });
+    };
+    Promise.all([grab("data/companies-forms.json"), grab("data/income-tax-forms.json")])
+      .then(function (out) {
+        FORMS.companies = out[0];
+        FORMS.income = out[1];
+        FORMS.loaded = true;
+        FORMS.busy = false;
+        render();
+      })
+      .catch(function (e) {
+        FORMS.error = String((e && e.message) || e);
+        FORMS.busy = false;
+        render();
+      });
+  }
+  function formsMatch(text) {
+    if (!FORMSQ) return true;
+    return String(text || "").toLowerCase().indexOf(FORMSQ) >= 0;
+  }
+  function formHit(f) {
+    if (!FORMSQ) return true;
+    return formsMatch(f.form_number) || formsMatch(f.form_number_1961) || formsMatch(f.form_number_2025) ||
+      formsMatch(f.name) || formsMatch(f.purpose) || formsMatch(f.section) || formsMatch(f.section_2025);
+  }
+  function formBits(parts) {
+    var bits = parts.filter(Boolean);
+    return bits.length ? '<div class="form-meta">' + esc(bits.join(" · ")) + "</div>" : "";
+  }
+  function formRow(no, alt, name, meta, purpose, flag) {
+    return '<div class="form-row">' +
+      '<div class="form-no">' + esc(no) + (alt ? '<span class="form-alt">' + esc(alt) + "</span>" : "") + "</div>" +
+      '<div class="form-body">' +
+      (name ? '<div class="form-name">' + esc(name) + "</div>" : "") +
+      (purpose ? '<div class="form-purpose">' + esc(purpose) + "</div>" : "") +
+      meta + flag +
+      "</div></div>";
+  }
+  function viewForms() {
+    loadForms();
+    var html = '<div class="page-head"><div><p class="kicker">Tools</p><h1>Forms</h1>' +
+      '<p class="muted">Every Companies Act 2013 form, chapter by chapter, and the Income-tax Act 2025 forms with the 1961 number beside them. ' +
+      "Names, rules and sections are as the MCA and the Income-tax Department publish them. Nothing here carries a due date; check the form itself for that.</p></div></div>";
+    if (!FORMS.loaded) {
+      if (FORMS.error) {
+        html += '<div class="card note"><p><b>The forms list did not load.</b> ' + esc(FORMS.error) +
+          "</p><p class=\"muted small\">It is read from this site, so it needs one online visit before it works offline.</p>" +
+          '<div class="item-actions"><button class="btn sm" data-act="forms-retry">Try again</button></div></div>';
+      } else {
+        html += '<div class="card note"><p>Reading the forms list…</p></div>';
+      }
+      return html;
+    }
+    html += '<div class="vsearch forms-search"><input id="fq" type="search" placeholder="Search a form number, a name or what it does" aria-label="Search forms" value="' + esc(FORMSQ) + '"></div>';
+    var C = FORMS.companies, I = FORMS.income;
+    var cForms = (C.forms || []).filter(formHit);
+    var llp = (C.llp_forms || []).filter(formHit);
+    var iRet = (I.returns || []).filter(formHit);
+    var iForms = (I.forms || []).filter(formHit);
+    var iOld = (I.forms_not_in_2025_mapping || []).filter(formHit);
+    if (FORMSQ) {
+      var total = cForms.length + llp.length + iRet.length + iForms.length + iOld.length;
+      html += '<p class="muted small">' + total + (total === 1 ? " form matches" : " forms match") + ' "' + esc(FORMSQ) + '".</p>';
+    }
+    /* ---- Companies Act 2013 ---- */
+    html += '<div class="section-head"><h2>Companies Act 2013</h2><span class="muted small">' +
+      (C.meta && C.meta.counts ? C.meta.counts.forms + " forms · " + C.meta.counts.chapters_with_forms + " of " + C.meta.counts.chapters_in_act + " chapters" : "") + "</span></div>";
+    var chapters = (C.chapters || []);
+    var shown = 0;
+    chapters.forEach(function (ch) {
+      var rows = (ch.forms || []).filter(formHit);
+      if (FORMSQ && !rows.length) return;
+      if (!rows.length && !ch.note) return;
+      shown++;
+      html += '<details class="fold chapter"' + (FORMSQ && rows.length ? " open" : "") + '>' +
+        '<summary>Chapter ' + esc(ch.chapter_number) + " · " + esc(ch.chapter_title) + "<b>" + (ch.form_count || 0) + "</b></summary>";
+      if (ch.note) html += '<p class="muted small fold-note">' + esc(ch.note) + "</p>";
+      if (rows.length) {
+        html += '<div class="form-list">' + rows.map(function (f) {
+          var flag = "";
+          if (f.status && f.status !== "current") flag = '<div class="form-flag">' + esc(f.status) + "</div>";
+          if (f.note) flag += '<div class="form-note">' + esc(f.note) + "</div>";
+          return formRow(f.form_number, "", f.name,
+            formBits([f.rule, f.rule_number ? "rule " + f.rule_number : "", f.section ? "section " + f.section : "", f.filed_by ? "Filed by " + f.filed_by : ""]),
+            f.purpose, flag);
+        }).join("") + "</div>";
+      }
+      html += "</details>";
+    });
+    if (!shown) html += '<p class="muted small">No Companies Act form matches that.</p>';
+    /* LLP forms, kept apart as the data does */
+    if (llp.length) {
+      html += '<details class="fold chapter"' + (FORMSQ ? " open" : "") + '><summary>LLP forms<b>' + llp.length + "</b></summary>" +
+        '<p class="muted small fold-note">Filed under the Limited Liability Partnership Act, 2008, not the Companies Act 2013. Kept here because they sit on the same MCA e-filing page.</p>' +
+        '<div class="form-list">' + llp.map(function (f) {
+          return formRow(f.form_number, "", f.name, formBits([f.act, f.rule, f.filed_by ? "Filed by " + f.filed_by : ""]), f.purpose,
+            f.note ? '<div class="form-note">' + esc(f.note) + "</div>" : "");
+        }).join("") + "</div></details>";
+    }
+    /* ---- Income-tax Act 2025 ---- */
+    html += '<div class="section-head"><h2>Income-tax Act 2025</h2><span class="muted small">' +
+      (I.meta && I.meta.counts ? I.meta.counts.forms + " forms · " + I.meta.counts.returns + " returns" : "") + "</span></div>";
+    html += '<p class="muted small">The 2025 form number comes first; the number it replaces under the 1961 Act sits beside it, so a familiar ITR-1 or 24Q can still be found.</p>';
+    if (iRet.length) {
+      html += '<details class="fold chapter"' + (FORMSQ ? " open" : "") + '><summary>Returns<b>' + iRet.length + "</b></summary><div class=\"form-list\">" +
+        iRet.map(function (r) {
+          return formRow(r.form_number_2025, r.form_number_1961 ? "was " + r.form_number_1961 : "", r.name,
+            formBits([r.section_2025 ? "section " + r.section_2025 : "", r.rule_2025 ? "rule " + r.rule_2025 : "", r.filed_by]), r.purpose, "");
+        }).join("") + "</div></details>";
+    }
+    if (iForms.length) {
+      var namedCount = iForms.filter(function (f) { return !!f.name; }).length;
+      html += '<details class="fold chapter"' + (FORMSQ ? " open" : "") + '><summary>Forms<b>' + iForms.length + "</b></summary>" +
+        '<p class="muted small fold-note">' + namedCount + " of these " + iForms.length + " carry a confirmed name in the source. Where it is missing, the purpose the form itself states stands in; nothing is filled in from guesswork.</p>" +
+        '<div class="form-list">' +
+        iForms.map(function (f) {
+          var no = f.form_number_2025;
+          var unconfirmed = !no || no === "---" || !f.form_number_1961;
+          var flag = "";
+          if (unconfirmed) flag = '<div class="form-flag">Not confirmed in the 2025 mapping</div>';
+          var purpose = f.purpose && f.purpose !== "---" ? f.purpose : "";
+          return formRow(no && no !== "---" ? "Form " + no : "Number not confirmed",
+            f.form_number_1961 && f.form_number_1961 !== "---" ? "was " + f.form_number_1961 : "",
+            f.name, formBits([f.section_2025 ? "section " + f.section_2025 : "", f.filed_by]), purpose, flag);
+        }).join("") + "</div></details>";
+    }
+    if (iOld.length) {
+      html += '<details class="fold chapter"' + (FORMSQ ? " open" : "") + '><summary>Only under the 1961 Act<b>' + iOld.length + "</b></summary>" +
+        '<p class="muted small fold-note">These forms have no 2025 equivalent in the mapping. They are listed so a form you know does not simply disappear.</p>' +
+        '<div class="form-list">' + iOld.map(function (f) {
+          return formRow("Form " + f.form_number_1961, "", f.name, formBits([f.section_2025 ? "section " + f.section_2025 : "", f.filed_by]), f.purpose,
+            f.status ? '<div class="form-flag">' + esc(f.status) + "</div>" : "");
+        }).join("") + "</div></details>";
+    }
+    html += '<div class="card note"><p><b>Where this comes from.</b> The Companies Act forms are from MCA\'s own form lists and the rules text, chapter by chapter. ' +
+      "The income-tax forms are from the Income-tax Act 2025 and the Income-tax Rules 2026, with the 1961 number kept for recognition. " +
+      "An entry Nerd could not confirm is marked rather than dropped. Nothing here is a due date or a filing service.</p></div>";
+    return html;
+  }
+
   /* ---------- Settings ---------- */
   function viewSettings() {
     var bytes = 0;
@@ -760,12 +1495,31 @@
       "</select></label>" +
       '<label class="field"><span>Extra vacancy feed (optional)</span><input id="setFeed" type="url" inputmode="url" placeholder="https://raw.githubusercontent.com/…/jobs.json" value="' + esc(S.feedUrl) + '"></label>' +
       '<p class="muted small" id="feedNote">' + (S.feedUrl ? "Feed saved." : "Not set. The app reads jobs.json from this site.") + "</p></div>" +
-      '<div class="card"><h3>Your data</h3>' +
-      '<p class="muted small">Checks, statuses, notes and your own vacancies are saved in this browser only. ' + (bytes ? Math.round(bytes / 1024) + " KB stored." : "") + "</p>" +
-      '<div class="item-actions"><button class="btn sm ghost" data-act="backup">Show backup</button>' +
+      '<div class="card"><h3>Undo and resets</h3>' +
+      '<p class="muted small">' + (UNDO
+        ? "Last change: " + esc(UNDO.label) + " · " + rel(UNDO.at) + ". You can put it back."
+        : "No change to undo yet. Every change you make here can be undone.") + "</p>" +
+      '<div class="item-actions">' +
+      '<button class="btn sm" data-act="clear-checks"' + (checkedCount() ? "" : " disabled") + ">" +
+      (checkedCount() ? "Clear all " + checkedCount() + (checkedCount() === 1 ? " check mark" : " check marks") : "No check marks to clear") + "</button>" +
+      '<button class="btn sm ghost" data-act="undo-last"' + (UNDO ? "" : " disabled") + ">Undo last change</button></div>" +
+      (CLEARASK && checkedCount()
+        ? '<div class="confirm"><p><b>Clear the check marks on all ' + checkedCount() + (checkedCount() === 1 ? " company?" : " companies?") + "</b> Your statuses, notes, follow-up dates and shortlist stay. This is the way back if you marked everything by mistake, and you can still undo it.</p>" +
+          '<div class="item-actions"><button class="btn sm" data-act="clear-checks-yes">Yes, clear them</button>' +
+          '<button class="btn sm ghost" data-act="clear-checks-no">Cancel</button></div></div>'
+        : "") +
+      '<p class="muted small">The check mark is only a tally of what you have looked at. Clearing it changes nothing else.</p></div>' +
+      '<div class="card" id="dataCard"><h3>Your data</h3>' +
+      '<p class="muted small">Checks, statuses, notes, follow-up dates and your own vacancies are saved in this browser only.' + (bytes ? " " + Math.round(bytes / 1024) + " KB stored." : "") + "</p>" +
+      '<div class="item-actions"><button class="btn sm" data-act="backup-download">Download backup (.json)</button>' +
+      '<button class="btn sm ghost" data-act="backup-import">Import backup (.json)</button></div>' +
+      '<input id="backupFile" type="file" accept=".json,application/json" hidden>' +
+      '<p class="muted small">The file holds your checks, statuses, notes, follow-up dates, shortlist and your own vacancies. Keep it somewhere safe before changing phones.</p>' +
+      '<details class="adv"><summary>Paste a backup instead</summary>' +
+      '<div class="item-actions"><button class="btn sm ghost" data-act="backup">Show backup text</button>' +
       '<button class="btn sm ghost" data-act="restore">Restore from text</button></div>' +
       '<textarea id="backupBox" class="ta" rows="6" hidden placeholder="Paste a backup here, then tap Save"></textarea>' +
-      '<button class="btn sm" id="saveRestore" hidden>Save this backup</button></div>' +
+      '<button class="btn sm" id="saveRestore" hidden>Save this backup</button></details></div>' +
       (Array.isArray(DATA.sites) && DATA.sites.length
         ? '<div class="card"><h3>Other websites</h3><ul class="list">' + DATA.sites.map(function (w) {
             return '<li><a href="' + esc(w.url) + '" target="_blank" rel="noopener noreferrer">' + esc(w.name) + " ↗</a> " + esc(w.desc || "") + "</li>";
@@ -773,7 +1527,7 @@
         : "") +
       '<div class="card"><h3>What Nerd can and cannot do</h3><ul class="list">' +
       "<li>" + companyReaderCount() + " of the " + CO.length + " careers pages have a reader that has been tested against the live site. The rest open in your browser and you mark them yourself.</li>" +
-      "<li>ICAI's board is read on the same schedule. It is open to anyone, so a few entries are junk.</li>" +
+      "<li>ICAI's board is read on the same schedule. It is open to anyone, so entries that cannot be read as a clean row are marked and kept out of the main list.</li>" +
       "<li>GST and MCA cannot be read by a scheduled job. When a read fails, the last list is kept with its dates and labelled.</li>" +
       "<li>Nothing is sent to any company from here. You apply yourself.</li>" +
       "<li>Data version " + esc(DATA.updated || "") + ". App data lives in this browser, so use a backup before changing phones.</li>" +
@@ -808,6 +1562,7 @@
       STATUS_LIST.map(function (s) { return '<button aria-selected="' + (st === s) + '" data-act="status" data-id="' + id + '" data-status="' + s + '">' + STATUS_LABEL[s] + "</button>"; }).join("") + "</div>" +
       '<label class="field"><span>Careers link</span><input id="cUrl" type="url" inputmode="url" value="' + esc(url) + '" placeholder="https://"></label>' +
       '<label class="field"><span>Note</span><textarea id="cNote" class="ta" rows="3" placeholder="Recruiter, referral, what they said">' + esc(S.notes[id] || "") + "</textarea></label>" +
+      '<label class="field"><span>Follow up on (optional)</span><input id="cfollow" type="date" value="' + esc(S.followup[id] || "") + '"></label>' +
       '<button class="btn wide" data-act="save-company" data-id="' + id + '">Save</button>';
     openDrawer(c.name, html);
   }
@@ -831,6 +1586,8 @@
     companies: { title: "Companies", view: viewCompanies },
     updates: { title: "Notices", view: viewUpdates },
     sources: { title: "Sources", view: viewSources },
+    tools: { title: "Tools", view: viewTools },
+    forms: { title: "Forms", view: viewForms },
     settings: { title: "Settings", view: viewSettings }
   };
   function routeName() {
@@ -845,14 +1602,23 @@
   function freshness() {
     var el = $("#fresh");
     if (!el) return;
-    if (!J.loaded && !U.loaded) { el.textContent = "Loading"; el.className = "fresh"; return; }
+    var online = navigator.onLine !== false;
+    if (!J.loaded && !U.loaded) { el.textContent = "Loading"; el.className = "fresh"; el.removeAttribute("title"); return; }
     /* The time the checker last read the sources. A page load only re-reads the
        two data files, so it must not be shown as fresh data. */
     var at = ms(J.updated);
     var failed = (U.sources.gst || {}).status === "unreadable";
-    el.className = "fresh" + (failed ? " warn" : "");
-    el.textContent = at ? "Sources read " + rel(at) : "No data yet";
-    el.title = at ? "The scheduled checker last read the sources " + rel(at) + ". Opening or refreshing this page does not re-read them." : "No data file read yet";
+    el.className = "fresh" + (!online ? " offline" : failed ? " warn" : "");
+    if (!online) {
+      el.textContent = "Offline · saved data" + (at ? " from " + rel(at) : "");
+      el.title = "You are offline. Nerd is showing the last data it saved on this device; nothing is being read from the sources.";
+    } else {
+      el.textContent = at ? "Sources read " + rel(at) : "No data yet";
+      el.title = at
+        ? "Online. The scheduled checker last read the sources " + rel(at) + ". Opening or refreshing this page does not re-read them."
+        : "Online. No data file has been read yet.";
+    }
+    el.setAttribute("aria-label", el.textContent + ". " + el.title);
   }
   function navCounts() {
     var newCount = newJobs().length;
@@ -941,10 +1707,21 @@
 
   /* ---------- actions ---------- */
   function markChecked(id) {
+    var before = S.checks[id];
+    var name = (BY_ID[id] || {}).name || "Company";
+    pushUndo("marked " + name + " checked");
     S.checks[id] = Date.now();
     save();
     render();
-    toast((BY_ID[id] || {}).name + " marked checked");
+    toast(name + " checked", {
+      label: "Undo",
+      fn: function () {
+        if (before) S.checks[id] = before; else delete S.checks[id];
+        save();
+        render();
+        toast("Undone");
+      }
+    });
   }
   function onClick(e) {
     var t = e.target.closest("[data-act]");
@@ -959,10 +1736,40 @@
       case "goto": go(to); return;
       case "vtab": VTAB = id; ICAI_SHOWN = 40; render(); return;
       case "vfilter": VFILTER[id] = !VFILTER[id]; render(); return;
-      case "vclear": VFILTER = { ncr: false, noloc: false, audit: false, fresh: false }; VSEARCH = { q: "", sort: "lead" }; render(); return;
+      case "vclear": VFILTER = { ncr: false, noloc: false, audit: false, fresh: false, big4: false }; VSEARCH = { q: "", sort: "lead" }; render(); return;
+      case "mark-applied": {
+        var mj = allJobs().filter(function (x) { return x.id === id; })[0];
+        pushUndo("marked " + ((mj && mj.company) || "a lead") + " applied");
+        setLeadStatus(id, "applied");
+        render();
+        toast("Marked applied");
+        return;
+      }
+      case "goto-backup": {
+        go("settings");
+        setTimeout(function () {
+          var el = document.getElementById("dataCard");
+          if (el) el.scrollIntoView({ block: "center" });
+        }, 80);
+        return;
+      }
       case "save-job": toggleSave(id); render(); toast(isSaved(id) ? "Saved to your shortlist" : "Removed from your shortlist"); return;
       case "icai-range": ICAI_RECENT = id === "recent"; ICAI_SHOWN = 40; render(); return;
       case "icai-more": ICAI_SHOWN += 40; render(); return;
+      case "undo-last": undoLast(); return;
+      case "clear-checks": CLEARASK = true; render(); return;
+      case "clear-checks-no": CLEARASK = false; render(); return;
+      case "clear-checks-yes": {
+        CLEARASK = false;
+        var nChecks = checkedCount();
+        if (!nChecks) { toast("No check marks to clear"); render(); return; }
+        pushUndo("cleared " + nChecks + (nChecks === 1 ? " check mark" : " check marks"));
+        S.checks = {};
+        save();
+        render();
+        toast("Cleared " + nChecks + (nChecks === 1 ? " check mark" : " check marks"), { label: "Undo", fn: undoLast });
+        return;
+      }
       case "ufilter": UFILTER = id; render(); return;
       case "live-itd": checkITD(); return;
       case "ctier": CFILTER.tier = Number(id); render(); return;
@@ -972,21 +1779,46 @@
       case "open-careers": S.checks[id] = Date.now(); save(); return;
       case "check": markChecked(id); if (!$("#drawer").hidden) companySheet(id); return;
       case "status":
+        pushUndo("set " + ((BY_ID[id] || {}).name || "the company") + " to " + statusLabel(t.getAttribute("data-status")));
         S.status[id] = t.getAttribute("data-status");
         save(); render(); companySheet(id); return;
       case "save-company": {
+        pushUndo("saved the notes on " + ((BY_ID[id] || {}).name || "the company"));
         var u = ($("#cUrl") || {}).value || "";
         var n = ($("#cNote") || {}).value || "";
+        var fu = ($("#cfollow") || {}).value || "";
         if (u.trim()) S.careers[id] = u.trim(); else delete S.careers[id];
         if (n.trim()) S.notes[id] = n.trim(); else delete S.notes[id];
+        if (fu) S.followup[id] = fu; else delete S.followup[id];
         save(); closeDrawer(); render(); toast("Saved"); return;
       }
+      case "open-job": {
+        var jj = allJobs().filter(function (x) { return x.id === id; })[0];
+        if (jj) { S.seenJobs = Math.max(S.seenJobs, seenMs(jj) || 0); save(); }
+        return;
+      }
+      case "copy-shortlist": {
+        var saved = vacancySets().saved;
+        if (!saved.length) { toast("Nothing on the shortlist yet"); return; }
+        var text = "Nerd shortlist · " + saved.length + (saved.length === 1 ? " lead" : " leads") + "\n\n" +
+          saved.map(function (j) {
+            var city = j.location ? (/^\d{6}$/.test(j.location) ? "Pincode " + j.location : j.location) : "";
+            return [j.company, j.title, city, j.url || ""].filter(Boolean).join(" · ");
+          }).join("\n");
+        copyText(text, "Shortlist copied as text");
+        return;
+      }
+      case "calc": openCalc(id); return;
+      case "forms": go("forms"); return;
+      case "forms-retry": FORMS.error = ""; FORMS.loaded = false; FORMS.busy = false; render(); return;
       case "add-job": addJobSheet(); return;
       case "save-job": {
         var co = $("#vCo").value === "__other" ? ($("#vOther").value || "").trim() : $("#vCo").value;
+        var coLabel = co;
         var title = ($("#vTitle").value || "").trim();
         if (!co || !title) { toast("Add a company and a role"); return; }
         var match = CO.filter(function (c) { return c.name === co; })[0];
+        pushUndo("added a vacancy at " + coLabel);
         S.manual.push({
           id: "m" + Date.now(), company: co, title: title, type: $("#vType").value,
           deadline: $("#vDeadline").value || "", url: ($("#vUrl").value || "").trim(),
@@ -995,12 +1827,36 @@
         save(); closeDrawer(); render(); toast("Vacancy saved"); return;
       }
       case "del-job":
+        pushUndo("removed a vacancy you added");
         S.manual = (S.manual || []).filter(function (j) { return j.id !== id; });
         save(); render(); toast("Removed"); return;
       case "close-drawer": closeDrawer(); return;
+      case "backup-download": {
+        try {
+          var payload = JSON.stringify(S, null, 2);
+          var blob = new Blob([payload], { type: "application/json" });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = "nerd-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+          S.lastBackup = Date.now(); save();
+          toast("Backup downloaded");
+        } catch (e) { toast("Could not make the file. Use the text backup instead."); }
+        return;
+      }
+      case "backup-import": {
+        var f = $("#backupFile");
+        if (f) f.click(); else toast("This browser cannot pick a file here. Use the text backup.");
+        return;
+      }
       case "backup": {
         var box = $("#backupBox");
         box.hidden = false; box.value = JSON.stringify(S); box.select();
+        S.lastBackup = Date.now(); save();
         toast("Backup text ready. Copy it somewhere safe."); return;
       }
       case "restore": {
@@ -1010,11 +1866,15 @@
       }
     }
   }
+  function applyBackup(p) {
+    if (!p || typeof p !== "object") throw new Error("not an object");
+    pushUndo("restored a backup");
+    Object.keys(DEFAULTS).forEach(function (k) { if (p[k] !== undefined) S[k] = p[k]; });
+    save(); render();
+  }
   function saveRestore() {
     try {
-      var p = JSON.parse($("#backupBox").value);
-      Object.keys(DEFAULTS).forEach(function (k) { if (p[k] !== undefined) S[k] = p[k]; });
-      save(); render();
+      applyBackup(JSON.parse($("#backupBox").value));
       $("#backupBox").hidden = true; $("#saveRestore").hidden = true;
       toast("Backup restored");
     } catch (e) { toast("That text is not a Nerd backup"); }
@@ -1026,6 +1886,22 @@
     if (fd) fd.addEventListener("change", function () { S.feedUrl = this.value.trim(); save(); loadFeeds(); render(); });
     var sr = $("#saveRestore");
     if (sr) sr.addEventListener("click", saveRestore);
+    var bf = $("#backupFile");
+    if (bf) bf.addEventListener("change", function () {
+      var file = this.files && this.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          applyBackup(JSON.parse(String(reader.result)));
+          S.lastBackup = Date.now(); save();
+          toast("Backup imported");
+        } catch (e) { toast("That file is not a Nerd backup"); }
+      };
+      reader.onerror = function () { toast("Could not read that file"); };
+      reader.readAsText(file);
+      this.value = "";
+    });
   }
 
   /* ---------- boot ---------- */
@@ -1058,6 +1934,12 @@
         var n = $("#vq");
         if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
       }
+      if (e.target && e.target.id === "fq") {
+        FORMSQ = e.target.value.trim().toLowerCase();
+        render();
+        var fq = $("#fq");
+        if (fq) { fq.focus(); fq.setSelectionRange(fq.value.length, fq.value.length); }
+      }
     });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeDrawer(); });
     /* Keyboard: Enter or Space on a row or card behaves like a click. */
@@ -1078,6 +1960,8 @@
       window.scrollTo(0, 0);
     });
     $("#refreshBtn").addEventListener("click", function () { loadFeeds(); toast("Checking the data files…"); });
+    window.addEventListener("online", function () { freshness(); });
+    window.addEventListener("offline", function () { freshness(); });
     window.addEventListener("beforeinstallprompt", function (e) {
       e.preventDefault(); deferredInstall = e;
       ["#installBtn", "#installBtn2"].forEach(function (s) { var b = $(s); if (b) b.hidden = false; });

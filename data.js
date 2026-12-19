@@ -31,7 +31,7 @@ globalThis.LAADLE_DATA = {
     {id:"avery-dennison", name:"Avery Dennison", city:"Gurgaon", salary:"₹35,000", salaryNum:35000, tier:2, types:["it"],
      careers:"https://averydennison.com/en/home/careers/overview.html", verify:"ok", auto:false},
     {id:"corning", name:"Corning", city:"Gurgaon", salary:"₹35,000", salaryNum:35000, tier:2, types:["it"],
-     careers:"https://www.corning.com/careers/in/en.html", verify:"ok", auto:false},
+     careers:"https://corningjobs.corning.com/search/?q=&locationsearch=India", verify:"ok", auto:true},
     {id:"dbs", name:"DBS Bank", city:"Gurgaon", salary:"₹35,000", salaryNum:35000, tier:2, types:["it"],
      careers:"https://www.dbs.com/careers/default.page", verify:"ok", auto:false},
     {id:"mizuho", name:"Mizuho Bank", city:"Gurgaon", salary:"₹35,000", salaryNum:35000, tier:2, types:["it"],
@@ -91,11 +91,11 @@ globalThis.LAADLE_DATA = {
     {id:"ey", name:"EY", city:"Delhi NCR", salary:"", salaryNum:0, tier:5, types:["articleship","it"],
      careers:"https://careers.ey.com/ey/search/?q=&locationsearch=India", verify:"ok", auto:true},
     {id:"kpmg", name:"KPMG", city:"Delhi NCR", salary:"", salaryNum:0, tier:5, types:["articleship","it"],
-     careers:"https://kpmg.com/in/en/careers.html", verify:"ok", auto:false},
+     careers:"https://kpmg.com/in/en/careers.html", verify:"ok", auto:true},
     {id:"grant-thornton", name:"Grant Thornton", city:"Delhi NCR", salary:"", salaryNum:0, tier:5, types:["articleship","it"],
      careers:"https://www.grantthornton.in/en/careers/career-opportunities/", verify:"ok", auto:false},
     {id:"bdo", name:"BDO", city:"Delhi NCR", salary:"", salaryNum:0, tier:5, types:["articleship","it"],
-     careers:"https://www.bdo.in/en-gb/careers", verify:"ok", auto:false}
+     careers:"https://www.bdo.in/en-gb/careers/new-job-openings", verify:"ok", auto:true}
   ],
   sources: [
     {id:"icai", name:"ICAI NIRC article vacancy board",

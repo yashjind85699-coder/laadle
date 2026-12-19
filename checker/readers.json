@@ -35,6 +35,21 @@
       "https://southasiacareers.deloitte.com/search/?q=trainee&locationsearch=India"
     ]
   },
+  "bdo": {
+    "mode": "bdoapi",
+    "urls": ["https://www.bdo.in/api/en-gb/Careers/1d40a086-5594-41a4-befe-e8da9c1f37be/Get?currentPage=1&pageSize=100"]
+  },
+  "kpmg": {
+    "mode": "oracle",
+    "urls": ["https://ejgk.fa.em2.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.secondaryLocations&finder=findReqs;siteNumber=CX_3,facetsList=LOCATIONS%3BWORK_LOCATIONS%3BWORKPLACE_TYPES%3BTITLES%3BCATEGORIES%3BORGANIZATIONS%3BPOSTING_DATES%3BFLEX_FIELDS,limit=200,sortBy=POSTING_DATES_DESC"],
+    "jobBase": "https://ejgk.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_3/job/"
+  },
+  "corning": {
+    "mode": "successfactors",
+    "urls": [
+      "https://corningjobs.corning.com/search/?q=&locationsearch=India"
+    ]
+  },
   "fti": {
     "mode": "workday",
     "urls": ["https://fticonsulting.wd108.myworkdayjobs.com/wday/cxs/fticonsulting/FTIConsultingCareers/jobs"],

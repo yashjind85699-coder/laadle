@@ -1,0 +1,1877 @@
+{
+ "meta": {
+  "title": "Income-tax Act, 2025 - forms",
+  "generated": "2026-12-19",
+  "built_for": "Nerd app (Yash)",
+  "act": "Income-tax Act, 2025 (30 of 2025)",
+  "rules": "Income-tax Rules, 2026 (G.S.R. 198(E), 20 March 2026), in force from 1 April 2026",
+  "tax_year": "2026-27",
+  "counts": {
+   "forms": 194,
+   "returns": 8,
+   "forms_with_2025_number": 190
+  },
+  "how_to_read": "The 2025 form number comes first. The 1961 form number is the earlier equivalent, kept so a familiar number like ITR-1 or 24Q can still be recognised. Section numbers are of the Income-tax Act, 2025.",
+  "caveats": [
+   "Form numbers, descriptions and the 1961 equivalents come from CBDT's official mapping table for the Income-tax Rules, 2026.",
+   "Return forms (SAHAJ/ITR-1 to ITR-7 and ITR-V) are prescribed by rule 164 and are listed separately, because the mapping table does not cover them.",
+   "Section numbers are given only where the official description names a section. Where it does not, the field is null rather than guessed.",
+   "Form 56F, Form 12A and Form 12AB are not in the official 2025 mapping; they are shown with a note instead of a 2025 number.",
+   "No due dates are included."
+  ],
+  "sources": [
+   {
+    "id": "cbdtd-mapping",
+    "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/Guide%20to%20IT%20Act%202025%20forms.pdf",
+    "what": "CBDT Form Mapping Guide - Income-tax Act, 1961 to Income-tax Act, 2025."
+   },
+   {
+    "id": "itd-forms-faq",
+    "url": "https://www.incometaxindia.gov.in/faqs-and-guidance-notes-on-forms-as-per-income-tax-rules-2026",
+    "what": "CBDT table of forms under the Income-tax Rules, 2026 with the 1961 equivalents and descriptions (190 forms)."
+   },
+   {
+    "id": "rule-164",
+    "url": "https://www.incometaxindia.gov.in/w/rule-164-1",
+    "what": "Rule 164 of the Income-tax Rules, 2026: return forms, eligibility and manner of filing."
+   },
+   {
+    "id": "rules-2026",
+    "url": "https://www.incometaxindia.gov.in/documents/d/guest/en-notified-it-rules-2026-20-03-2026-pdf",
+    "what": "Income-tax Rules, 2026 notification (G.S.R. 198(E), 20 March 2026)."
+   },
+   {
+    "id": "itd-downloads-2025",
+    "url": "https://www.incometax.gov.in/iec/foportal/downloads/income-tax-forms",
+    "what": "Income Tax Department downloads page, Income Tax Act 2025 tab (Forms 145 and 146 offline utility)."
+   }
+  ]
+ },
+ "returns": [
+  {
+   "form_number_2025": "SAHAJ (ITR-1)",
+   "form_number_1961": "ITR-1",
+   "name": "Return of income - SAHAJ",
+   "section_2025": "263",
+   "rule_2025": "164(2)",
+   "filed_by": "Individual resident (other than not ordinarily resident) with total income up to Rs 50 lakh from salary or family pension, up to two house properties, other sources and long-term capital gains up to Rs 1.25 lakh",
+   "purpose": "Return of income for a resident individual with simple income; agricultural income up to Rs 5,000 only."
+  },
+  {
+   "form_number_2025": "ITR-2",
+   "form_number_1961": "ITR-2",
+   "name": "Return of income - ITR-2",
+   "section_2025": "263",
+   "rule_2025": "164(4)",
+   "filed_by": "Individual not eligible for SAHAJ or SUGAM, and Hindu undivided families, with no business or profession income",
+   "purpose": "Return of income for individuals and HUFs whose income does not include business or profession."
+  },
+  {
+   "form_number_2025": "ITR-3",
+   "form_number_1961": "ITR-3",
+   "name": "Return of income - ITR-3",
+   "section_2025": "263",
+   "rule_2025": "164(7)",
+   "filed_by": "Individual or Hindu undivided family with income from business or profession (other than presumptive cases covered by SUGAM)",
+   "purpose": "Return of income for individuals and HUFs with business or profession income."
+  },
+  {
+   "form_number_2025": "SUGAM (ITR-4)",
+   "form_number_1961": "ITR-4",
+   "name": "Return of income - SUGAM",
+   "section_2025": "263",
+   "rule_2025": "164(5)",
+   "filed_by": "Resident individual, Hindu undivided family or resident firm (not an LLP) computing business income under the presumptive provisions of section 58",
+   "purpose": "Return of income for small taxpayers using presumptive taxation."
+  },
+  {
+   "form_number_2025": "ITR-5",
+   "form_number_1961": "ITR-5",
+   "name": "Return of income - ITR-5",
+   "section_2025": "263",
+   "rule_2025": "164(8)",
+   "filed_by": "Person other than an individual, Hindu undivided family or company (firms, LLPs, associations of persons, bodies of individuals)",
+   "purpose": "Return of income for firms, LLPs and other non-corporate taxpayers."
+  },
+  {
+   "form_number_2025": "ITR-6",
+   "form_number_1961": "ITR-6",
+   "name": "Return of income - ITR-6",
+   "section_2025": "263",
+   "rule_2025": "164(9)",
+   "filed_by": "Company other than a company filing ITR-7",
+   "purpose": "Return of income for companies."
+  },
+  {
+   "form_number_2025": "ITR-7",
+   "form_number_1961": "ITR-7",
+   "name": "Return of income - ITR-7",
+   "section_2025": "263",
+   "rule_2025": "164(10)",
+   "filed_by": "Trusts, institutions and others required to file under section 349, Schedule VIII or section 263(1)(a)(iv) or (v), including companies registered under section 8",
+   "purpose": "Return of income for charitable trusts, institutions, political parties and similar entities."
+  },
+  {
+   "form_number_2025": "ITR-V",
+   "form_number_1961": "ITR-V",
+   "name": "Verification of the return of income",
+   "section_2025": "263",
+   "rule_2025": "164(12)",
+   "filed_by": "Taxpayer who files the return electronically without a digital signature, or an individual of 80 years or more filing on paper",
+   "purpose": "Verification form sent after an electronically filed return, which completes the filing."
+  }
+ ],
+ "forms": [
+  {
+   "form_number_2025": "---",
+   "form_number_1961": "---",
+   "name": null,
+   "purpose": "---",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "1",
+   "form_number_1961": "3BB",
+   "name": null,
+   "purpose": "Monthly Statement to be furnished by a stock exchange in respect of transactions in which client codes have been modified after registering in the system for the month of …….",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "2",
+   "form_number_1961": "5B",
+   "name": null,
+   "purpose": "Application for notification of a zero coupon bond under section 2(112)",
+   "section_2025": "2(112)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "3",
+   "form_number_1961": "5BA",
+   "name": null,
+   "purpose": "Certificate of an accountant under rule 7 for entity issuing zero coupon bond",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "4",
+   "form_number_1961": "3CT",
+   "name": null,
+   "purpose": "Income attributable to assets located in India under section 9(10)(a)",
+   "section_2025": "9(10)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "5",
+   "form_number_1961": "3AF",
+   "name": null,
+   "purpose": "Statement regarding preliminary expenses incurred by the assessee to be furnished under Section 44(3)",
+   "section_2025": "44(3)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "6",
+   "form_number_1961": "3AE",
+   "name": null,
+   "purpose": "Audit Report for claiming deduction for certain preliminary expenses under section 44 or expenditure for prospecting certain minerals under section 51",
+   "section_2025": "44",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "7",
+   "form_number_1961": "3CG",
+   "name": null,
+   "purpose": "Application for approval of scientific research programme under section 45(3)(c)",
+   "section_2025": "45(3)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "8",
+   "form_number_1961": "3CH",
+   "name": null,
+   "purpose": "Order of approval of Scientific Research Programme under section 45(3)(c)",
+   "section_2025": "45(3)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "9",
+   "form_number_1961": "3CI",
+   "name": null,
+   "purpose": "Receipt of payment for carrying out scientific research under section 45(3)(c)",
+   "section_2025": "45(3)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "10",
+   "form_number_1961": "3CJ",
+   "name": "Statement of accumulation or setting apart of income",
+   "purpose": "Report to be submitted by the prescribed authority to the Chief Commissioner of Income-tax having jurisdiction over the sponsor after approval of scientific research programme under section 45(3)(c)",
+   "section_2025": "45(3)",
+   "filed_by": "Registered non-profit organisation accumulating income",
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "11",
+   "form_number_1961": "3CK",
+   "name": null,
+   "purpose": "Application for entering into an agreement with the Department of Scientific and Industrial research for cooperation in In-house research development facility",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "12",
+   "form_number_1961": "3CL",
+   "name": null,
+   "purpose": "Report to be submitted by the prescribed authority to the Chief Commissioner of Income-tax having jurisdiction over the company",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "13",
+   "form_number_1961": "3CLA",
+   "name": null,
+   "purpose": "Report from an accountant to be furnished under Section 45(2) relating to in-house scientific research and development facilityy",
+   "section_2025": "45(2)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "14",
+   "form_number_1961": "3CM",
+   "name": null,
+   "purpose": "Order of approval of in-house research and development facility under section 45(2)",
+   "section_2025": "45(2)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "15",
+   "form_number_1961": null,
+   "name": null,
+   "purpose": "Statement to be filed by research association, university, college or other institution or company (“donee”) under section 45(4)(a)",
+   "section_2025": "45(4)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "16",
+   "form_number_1961": null,
+   "name": "Certificate of deduction of tax at source on salary",
+   "purpose": "Certificate of donation under section 45(4)(a) made to the research association, university, college or other institution or company",
+   "section_2025": "45(4)",
+   "filed_by": "Employer or other deductor (issued to the employee)",
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "17",
+   "form_number_1961": "3CF",
+   "name": null,
+   "purpose": "Application for approval of a company under section 45(3)(b) and of a research association, university, college or other institution under section 45(4)(b)",
+   "section_2025": "45(3)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "18",
+   "form_number_1961": "3CN",
+   "name": null,
+   "purpose": "Application for notification of affordable housing project as specified business under section 46",
+   "section_2025": "46",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "19",
+   "form_number_1961": "3CS",
+   "name": null,
+   "purpose": "Application for notification of a semiconductor wafer fabrication manufacturing unit as specified business under section 46",
+   "section_2025": "46",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "20",
+   "form_number_1961": "3C-O",
+   "name": null,
+   "purpose": "Application for approval of agricultural extension project under section 47(1)(a)",
+   "section_2025": "47(1)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "21",
+   "form_number_1961": "3CP",
+   "name": null,
+   "purpose": "Form for notification of agricultural extension project under section 47(1)(a)",
+   "section_2025": "47(1)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "22",
+   "form_number_1961": "3CQ",
+   "name": null,
+   "purpose": "Application for approval of skill development project under section 47(1)(b)",
+   "section_2025": "47(1)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "23",
+   "form_number_1961": "3CR",
+   "name": null,
+   "purpose": "Form for notification of skill development project under section 47(1)(b)",
+   "section_2025": "47(1)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "24",
+   "form_number_1961": "3CE",
+   "name": null,
+   "purpose": "Audit Report under section 59 for computation of royalty and fee for technical services in the case of nonresident (not being a company) or a foreign company",
+   "section_2025": "59",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "25",
+   "form_number_1961": "3C",
+   "name": null,
+   "purpose": "Form of daily case register",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "26",
+   "form_number_1961": "3CA, 3CB, 3CD",
+   "name": "Tax audit report and statement of particulars",
+   "purpose": "Audit report and Statement of particulars required to be furnished under section 63",
+   "section_2025": "63",
+   "filed_by": "Assessee liable to tax audit, with a chartered accountant's report",
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "27",
+   "form_number_1961": "5C",
+   "name": null,
+   "purpose": "Details of amount attributed to capital asset remaining with the specified entity",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "28",
+   "form_number_1961": "3CEA",
+   "name": null,
+   "purpose": "Report of an accountant to be furnished by an assessee under section 77(4) of the Act relating to the computation of capital gains in the case of slump sale",
+   "section_2025": "77(4)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "29",
+   "form_number_1961": "62",
+   "name": null,
+   "purpose": "Certificate from the principal officer of the amalgamated company and duly verified by an accountant regarding achievement of the prescribed level of production and continuance of such level of production in subsequent years",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "30",
+   "form_number_1961": "10-IA",
+   "name": null,
+   "purpose": "Certificate of the medical authority for certifying 'person with disability‘, ‗severe disability‘,'autism‘, ‗cerebral palsy‘ and 'multiple disability‘ for purposes of section 127 and section 154 of the Act.",
+   "section_2025": "127",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "31",
+   "form_number_1961": "10BA",
+   "name": null,
+   "purpose": "Declaration to be filed by the assessee for claiming deduction under section 134 of the Act for rents paid",
+   "section_2025": "134",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "32",
+   "form_number_1961": null,
+   "name": null,
+   "purpose": "Audit report under section 46, 138, 139, 140(8), 141, 142, 143 and 144 of the Act",
+   "section_2025": "46",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "33",
+   "form_number_1961": "56FF",
+   "name": "Particulars for an SEZ unit claiming deduction",
+   "purpose": "Particulars to be furnished in respect of units established under Special Economic Zone for claiming deduction under section 144 of the Act",
+   "section_2025": "144",
+   "filed_by": "Unit in a Special Economic Zone claiming the deduction",
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "34",
+   "form_number_1961": "10DA",
+   "name": null,
+   "purpose": "Report for deduction in respect of additional employee cost under section 146 of the Act",
+   "section_2025": "146",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "35",
+   "form_number_1961": "10CCF",
+   "name": "Appeal to the Joint Commissioner (Appeals) or Commissioner (Appeals)",
+   "purpose": "Report for deduction in respect of income of Offshore Banking Units and Units of International Financial Services Centre under section 147(4)(a) of the Act",
+   "section_2025": "147(4)",
+   "filed_by": "Assessee appealing against an order",
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "36",
+   "form_number_1961": "10CCD",
+   "name": null,
+   "purpose": "Certificate under section 151(5) of the Act for authors of certain books in receipt of royalty income",
+   "section_2025": "151(5)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "37",
+   "form_number_1961": "10CCE",
+   "name": null,
+   "purpose": "Certificate under section 152(5) of the Act for Patentees in receipt of royalty income",
+   "section_2025": "152(5)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "38",
+   "form_number_1961": "10H",
+   "name": null,
+   "purpose": "Certificate of foreign inward remittance",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "39",
+   "form_number_1961": "10E",
+   "name": "Claim for relief on retirement benefits",
+   "purpose": "Form for claiming relief under section 157(1) of the Act in case of receipt of additional salary, or gratuity or Retrenchment Compensation or commutation of pension",
+   "section_2025": "157(1)",
+   "filed_by": "Employee or pensioner claiming relief on retirement benefits",
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "40",
+   "form_number_1961": "10-EE",
+   "name": null,
+   "purpose": "Exercise of option for relief from taxation in income from retirement benefit account maintained in a notified country under section 158 of the Act",
+   "section_2025": "158",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "41",
+   "form_number_1961": "10F",
+   "name": null,
+   "purpose": "Information to be provided under section 159(8)",
+   "section_2025": "159(8)",
+   "filed_by": "Person claiming relief for foreign retirement benefits",
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "42",
+   "form_number_1961": "10FA",
+   "name": null,
+   "purpose": "Application for Certificate of residence for the purposes of an agreement under section 159(1) and 159(2)",
+   "section_2025": "159(1)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "43",
+   "form_number_1961": "10FB",
+   "name": null,
+   "purpose": "Certificate of residence for the purposes of section 159",
+   "section_2025": "159",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "44",
+   "form_number_1961": "67",
+   "name": "Statement of foreign income and foreign tax credit",
+   "purpose": "Statement of income from a country or region outside India and Foreign Tax Credit",
+   "section_2025": null,
+   "filed_by": "Resident assessee claiming foreign tax credit",
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "45",
+   "form_number_1961": null,
+   "name": null,
+   "purpose": "Intimation of settlement of dispute regarding foreign tax for which credit has not been claimed",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "46",
+   "form_number_1961": null,
+   "name": null,
+   "purpose": "Exercise of option for determination of arm‘s length price (ALP) under section 166(9)",
+   "section_2025": "166(9)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "47",
+   "form_number_1961": null,
+   "name": null,
+   "purpose": "Certificate of an accountant under section 166",
+   "section_2025": "166",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "48",
+   "form_number_1961": "3CEB",
+   "name": null,
+   "purpose": "Report from an accountant to be furnished under section 172 relating to international transaction(s) and/or specified domestic transaction(s)",
+   "section_2025": "172",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "49",
+   "form_number_1961": "3CEFA, 3CEFB & 3CEFC",
+   "name": null,
+   "purpose": "Application for opting for Safe Harbour",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "50",
+   "form_number_1961": "3CEC",
+   "name": null,
+   "purpose": "Application for a pre-filing consultation",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "51",
+   "form_number_1961": "3CED & 3CEDA",
+   "name": null,
+   "purpose": "Application for an Advance Pricing Agreement (APA)",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "52",
+   "form_number_1961": "3CEF",
+   "name": null,
+   "purpose": "Annual Compliance Report on Advance Pricing Agreement",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "53",
+   "form_number_1961": "3CEEA",
+   "name": null,
+   "purpose": "Form for filing particulars of past years for calculating relief in tax payable under section 206(1)",
+   "section_2025": "206(1)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "54",
+   "form_number_1961": null,
+   "name": null,
+   "purpose": "Application for Renewal of an Advance Pricing Agreement (APA)",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "55",
+   "form_number_1961": "34F",
+   "name": null,
+   "purpose": "Form of application for an assessee, resident in India, seeking to invoke mutual agreement procedure provided for in agreements with other countries or specified territories",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "56",
+   "form_number_1961": "3CEAA",
+   "name": null,
+   "purpose": "Information and document to be furnished by the person who is a constituent entity under section 171(4)",
+   "section_2025": "171(4)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "57",
+   "form_number_1961": "3CEAB",
+   "name": null,
+   "purpose": "Intimation by a designated constituent entity, resident in India, of an international group, for the purposes of section 171(4)",
+   "section_2025": "171(4)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "58",
+   "form_number_1961": "3CEAC",
+   "name": null,
+   "purpose": "Intimation by a constituent entity, resident in India, of an international group, the parent entity of which is not resident in India, for the purposes of section 511(1)",
+   "section_2025": "511(1)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "59",
+   "form_number_1961": "3CEAD",
+   "name": null,
+   "purpose": "Report by a parent entity or an alternate reporting entity or any other constituent entity, resident in India, for the purposes of section 511(2) or section 511(4)",
+   "section_2025": "511(2)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "60",
+   "form_number_1961": "3CEAE",
+   "name": null,
+   "purpose": "Intimation on behalf of the international group for the purposes of section 511(5)",
+   "section_2025": "511(5)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "61",
+   "form_number_1961": "10FC",
+   "name": null,
+   "purpose": "Authorisation for claiming deduction in respect of any payment made to any financial institution located in a notified jurisdictional area",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "62",
+   "form_number_1961": "3CEG",
+   "name": null,
+   "purpose": "Form for making the reference to the Commissioner of Income-tax by the Assessing Officer under section 274(1)",
+   "section_2025": "274(1)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "63",
+   "form_number_1961": "3CEH",
+   "name": null,
+   "purpose": "Form for returning the reference made under section 274",
+   "section_2025": "274",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "64",
+   "form_number_1961": "3CEI",
+   "name": null,
+   "purpose": "Form for making reference to the Approving Panel and for recording the satisfaction by the Commissioner before making a reference to the Approving Panel under section 274(4)",
+   "section_2025": "274(4)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "65",
+   "form_number_1961": "3CFA",
+   "name": null,
+   "purpose": "Form for opting for taxation of income by way of royalty in respect of patent",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "66",
+   "form_number_1961": "29B",
+   "name": "Report for computation of book profit",
+   "purpose": "Report for Computation of Book Profit for the purposes of section 206(1) of the Act",
+   "section_2025": "206(1)",
+   "filed_by": "Company (with the accountant's report) computing book profit",
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "67",
+   "form_number_1961": "29C",
+   "name": "Report for computation of adjusted total income and alternate minimum tax",
+   "purpose": "Report for computation of adjusted total income and alternate minimum tax for the purposes of section 206(2) of the Act",
+   "section_2025": "206(2)",
+   "filed_by": "Assessee (with the accountant's report) computing adjusted total income",
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "68",
+   "form_number_1961": "10-IG",
+   "name": null,
+   "purpose": "Statement of exempt income under Schedule VI [Table: Sl. Nos. 1 to 4]",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "69",
+   "form_number_1961": "10-IH",
+   "name": null,
+   "purpose": "Statement of income of a specified fund eligible for concessional taxation under section 210(2) of the Act",
+   "section_2025": "210(2)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "70",
+   "form_number_1961": "10-IK",
+   "name": null,
+   "purpose": "Annual Statement of exempt income and income taxable at concessional rate for an investment division of an offshore banking unit",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "71",
+   "form_number_1961": "10-IL",
+   "name": null,
+   "purpose": "Verification by an accountant for computation of exempt income of specified fund, attributable to the investment division of an offshore banking unit, for purposes of Schedule VI to the Act",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "72",
+   "form_number_1961": "64E",
+   "name": null,
+   "purpose": "Statement of income paid or credited by a securitisation trust to be furnished under section 221",
+   "section_2025": "221",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "73",
+   "form_number_1961": "64F",
+   "name": null,
+   "purpose": "Statement of income distributed by a securitisation trust to be provided to the investor under section 221",
+   "section_2025": "221",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "74",
+   "form_number_1961": "64",
+   "name": null,
+   "purpose": "Statement of income paid or credited by Venture Capital Company or Venture Capital Fund to be furnished under section 222",
+   "section_2025": "222",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "75",
+   "form_number_1961": null,
+   "name": null,
+   "purpose": "Statement of income paid or credited by Venture Capital Company or Venture Capital Fund to be provided to the person who is liable to tax under section 222",
+   "section_2025": "222",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "76",
+   "form_number_1961": "64A",
+   "name": null,
+   "purpose": "Statement of income paid or credited by business trust to be furnished under section 223",
+   "section_2025": "223",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "77",
+   "form_number_1961": "64B",
+   "name": null,
+   "purpose": "Statement of income distributed by a business trust to be provided to the unit holder under section 223",
+   "section_2025": "223",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "78",
+   "form_number_1961": "64C",
+   "name": null,
+   "purpose": "Statement of income distributed by an investment fund to be provided to the unit holder under section 224",
+   "section_2025": "224",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "79",
+   "form_number_1961": "64D",
+   "name": null,
+   "purpose": "Statement of income paid or credited by investment fund to be furnished under section 224",
+   "section_2025": "224",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "80",
+   "form_number_1961": "65",
+   "name": null,
+   "purpose": "Application for *exercising/renewing option for the tonnage tax scheme under * section 231(1) or 231(10)",
+   "section_2025": "231(1)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "81",
+   "form_number_1961": "66",
+   "name": null,
+   "purpose": "Audit Report under section 232(21) for tonnage tax scheme",
+   "section_2025": "232(21)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "82",
+   "form_number_1961": "45",
+   "name": null,
+   "purpose": "Warrant of authorisation under section 247 of the Income-tax Act, 2025 (30 of 2025) and rule 148 of the Income-tax Rules, 2026",
+   "section_2025": "247",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "83",
+   "form_number_1961": "45A",
+   "name": null,
+   "purpose": "Warrant of authorisation under section 247(2) of the Income-tax Act, 2025 (30 of 2025)",
+   "section_2025": "247(2)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "84",
+   "form_number_1961": "45B",
+   "name": null,
+   "purpose": "Warrant of authorisation under section 247(3) of the I n c ome - t a x Act, 2025 (30 of 2025)",
+   "section_2025": "247(3)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "85",
+   "form_number_1961": "6C",
+   "name": null,
+   "purpose": "Application under section 247(5) or 247(9) of the Income-tax Act, 2025 (30 of 2025)",
+   "section_2025": "247(5)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "86",
+   "form_number_1961": "45C",
+   "name": null,
+   "purpose": "Warrant of authorisation under section 248(1) of the Income-tax Act, 2025 (30 of 2025)",
+   "section_2025": "248(1)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "87",
+   "form_number_1961": "45D",
+   "name": null,
+   "purpose": "Information to be furnished to the Income-tax authority under section 254 of the Income-tax Act, 2025 ( 30 of 2025)",
+   "section_2025": "254",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "88",
+   "form_number_1961": "46",
+   "name": null,
+   "purpose": "Application for information under section 258(2)(a) of the Act",
+   "section_2025": "258(2)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "89",
+   "form_number_1961": "47",
+   "name": null,
+   "purpose": "Form for furnishing information under section 258(2) of the Act",
+   "section_2025": "258(2)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "90",
+   "form_number_1961": "48",
+   "name": null,
+   "purpose": "Refusal to supply information under section 258(2)(a) of the Act.",
+   "section_2025": "258(2)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "91",
+   "form_number_1961": "49",
+   "name": null,
+   "purpose": "Refusal to supply information under section 258(2)(a) of the Act.",
+   "section_2025": "258(2)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "92",
+   "form_number_1961": "49BA",
+   "name": null,
+   "purpose": "Quarterly statement to be furnished by specified fund or stock broker in respect of a non-resident referred to in rule 157 for the quarter of ________________ of ___________ (Financial Year)",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "93",
+   "form_number_1961": "49A",
+   "name": null,
+   "purpose": "Application for Allotment of Permanent Account Number",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "94",
+   "form_number_1961": "49A",
+   "name": null,
+   "purpose": "Application for Allotment of Permanent Account Number [For an Indian Company / an Entity incorporated in India/ an Unincorporated Entity formed in India]",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "95",
+   "form_number_1961": "49AA",
+   "name": null,
+   "purpose": "Application for Allotment of Permanent Account Number [For an Individual not being a Citizen of India]",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "96",
+   "form_number_1961": "49AA",
+   "name": null,
+   "purpose": "Application for Allotment of Permanent Account Number [For an Entity incorporated outside India/ an Unincorporated Entity formed outside India]",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "97",
+   "form_number_1961": "60",
+   "name": null,
+   "purpose": "Form for declaration to be filed by any person (other than a company or firm) or a foreign company covered by sub-rule (2) to rule 159 , who does not have a permanent account number and who enters into any transaction specified in rule 159",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "98",
+   "form_number_1961": "61",
+   "name": null,
+   "purpose": "Statement containing particulars of declaration received in Form No. 97",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "99",
+   "form_number_1961": "35",
+   "name": "Appeal to the Joint Commissioner (Appeals) or Commissioner (Appeals)",
+   "purpose": "Appeal to the Joint commissioner of Income-tax (Appeals) or the Commissioner of Income-tax (Appeals)",
+   "section_2025": null,
+   "filed_by": "Assessee appealing against an order",
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "100",
+   "form_number_1961": "6B",
+   "name": null,
+   "purpose": "Audit report under section 268(5)",
+   "section_2025": "268(5)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "101",
+   "form_number_1961": "6D",
+   "name": null,
+   "purpose": "Inventory Valuation report under section 268(5)",
+   "section_2025": "268(5)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "102",
+   "form_number_1961": "71",
+   "name": null,
+   "purpose": "Application under section 288(1) [Table: Sl. No. 11] for credit of tax deduction at source",
+   "section_2025": "288(1)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "103",
+   "form_number_1961": "7",
+   "name": null,
+   "purpose": "Notice of demand under section 289 of the Act",
+   "section_2025": "289",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "104",
+   "form_number_1961": "10A",
+   "name": "Application for provisional registration or provisional approval",
+   "purpose": "Application for provisional registration or provisional approval",
+   "section_2025": null,
+   "filed_by": "Non-profit organisation applying for provisional registration",
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "105",
+   "form_number_1961": "10AB",
+   "name": "Application for registration of a non-profit organisation",
+   "purpose": "Application for registration of non-profit organisation under section 332 or approval under section 354",
+   "section_2025": "332",
+   "filed_by": "Non-profit organisation applying for regular registration",
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "106",
+   "form_number_1961": "10AC",
+   "name": null,
+   "purpose": "Order for provisional registration under section 332 or provisional approval under section 354 Rejection of application",
+   "section_2025": "332",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "107",
+   "form_number_1961": "10AD",
+   "name": null,
+   "purpose": "Order for grant of registration under section 332 or approval under section 354 or rejection of application or cancellation of registration or approval granted",
+   "section_2025": "332",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "108",
+   "form_number_1961": "9A",
+   "name": null,
+   "purpose": "Exercise of option under section 341(7) in respect of amount applied for charitable or religious purposes",
+   "section_2025": "341(7)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "109",
+   "form_number_1961": "10",
+   "name": "Statement of accumulation or setting apart of income",
+   "purpose": "Statement of accumulation or setting apart of income under section 342(1)",
+   "section_2025": "342(1)",
+   "filed_by": "Registered non-profit organisation accumulating income",
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "110",
+   "form_number_1961": null,
+   "name": null,
+   "purpose": "Application for change of purpose of accumulation or setting apart of income under section 342(5)",
+   "section_2025": "342(5)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "111",
+   "form_number_1961": null,
+   "name": null,
+   "purpose": "Order under section 342(6) on the request for change of purpose of accumulation or setting apart of income",
+   "section_2025": "342(6)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "112",
+   "form_number_1961": "10B & 10BB",
+   "name": "Audit report for a registered non-profit organisation",
+   "purpose": "Audit report under section 348 in the case of a registered non-profit organisation (NPO)",
+   "section_2025": "348",
+   "filed_by": "Registered non-profit organisation, with the accountant's audit report",
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "113",
+   "form_number_1961": "10BD",
+   "name": null,
+   "purpose": "Statement or Correction Statement to be filed by Donee under section 354(1)",
+   "section_2025": "354(1)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "114",
+   "form_number_1961": "10BE",
+   "name": null,
+   "purpose": "Certificate of donation under section 354(1)(g)",
+   "section_2025": "354(1)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "115",
+   "form_number_1961": "36",
+   "name": null,
+   "purpose": "Form of appeal to the Appellate Tribunal",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "116",
+   "form_number_1961": "36A",
+   "name": null,
+   "purpose": "Form of memorandum of cross-objections to the Appellate Tribunal",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "117",
+   "form_number_1961": "8",
+   "name": null,
+   "purpose": "Declaration under section 375(1) of the Act to be made by an assessee claiming that identical question of law is pending before the High Court or the Supreme Court",
+   "section_2025": "375(1)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "118",
+   "form_number_1961": "8A",
+   "name": null,
+   "purpose": "In the High Court of _______ or Income-tax Appellate Tribunal _______",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "119",
+   "form_number_1961": "34BC",
+   "name": null,
+   "purpose": "Application to the Dispute Resolution Committee under section 379 of the Act",
+   "section_2025": "379",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "120",
+   "form_number_1961": "34C,34D,34DA,34E and 34EA",
+   "name": null,
+   "purpose": "Form of application for obtaining an advance ruling section 383(1) of the Act",
+   "section_2025": "383(1)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "121",
+   "form_number_1961": "15G, 15H.",
+   "name": "Declaration for receipt of income without deduction of tax",
+   "purpose": "Declaration under section 393(6) for receipt of certain incomes without deduction of tax",
+   "section_2025": "393(6)",
+   "filed_by": "Recipient of income (member, depositor, policyholder) declaring that tax need not be deducted",
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "122",
+   "form_number_1961": "12B and 12BAA",
+   "name": null,
+   "purpose": "Form for furnishing details of income under section 392(4)(a) for the purposes of making deduction where income is chargeable under the head \"Salaries\"",
+   "section_2025": "392(4)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "123",
+   "form_number_1961": "12BA",
+   "name": null,
+   "purpose": "Statement showing particulars of perquisites, other fringe benefits or amenities and profits in lieu of salary with value thereof",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "124",
+   "form_number_1961": "12BB",
+   "name": null,
+   "purpose": "Statement showing particulars of claims by an employee for deduction of tax under section 392(5)(b)",
+   "section_2025": "392(5)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "125",
+   "form_number_1961": "12BBA",
+   "name": null,
+   "purpose": "Declaration to be furnished by Specified Senior Citizen for deduction of tax under Section 393(1) [Table: Sl. No. 8(iii)]",
+   "section_2025": "393(1)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "126",
+   "form_number_1961": "15C, 15D",
+   "name": null,
+   "purpose": "Application by a person specified in rule 209 for a certificate under section 395(1), for receipt of certain sums without deduction of tax",
+   "section_2025": "395(1)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "127",
+   "form_number_1961": "27C.",
+   "name": null,
+   "purpose": "Declaration under section 394(2) to be made by a buyer for obtaining goods without collection of tax",
+   "section_2025": "394(2)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "128",
+   "form_number_1961": "13",
+   "name": null,
+   "purpose": "Application for issuance of certificate for lower or nil deduction of income-tax under section 395(1) and lower collection of income-tax under section 395(3)",
+   "section_2025": "395(1)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "129",
+   "form_number_1961": "15E.",
+   "name": null,
+   "purpose": "Application by a person for a certificate under section 395(2) and 400(3) for determination of appropriate proportion of sum (other than salary) payable to non-resident, chargeable to tax in case of the recipient.",
+   "section_2025": "395(2)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "130",
+   "form_number_1961": "16.",
+   "name": "Certificate of deduction of tax at source on salary",
+   "purpose": "Certificate under section 395 for tax deducted at source on salary paid to an employee under section 392 or pension or interest income of specified senior citizen under section 393(1)",
+   "section_2025": "395",
+   "filed_by": "Employer or other deductor (issued to the employee)",
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "131",
+   "form_number_1961": "16A.",
+   "name": "Certificate of deduction of tax at source other than on salary",
+   "purpose": "Certificate under section 395(4) for tax deducted at source other than on salary paid to an employee under section 392 or pension or interest income of specified senior citizen under section 393(1)",
+   "section_2025": "395(4)",
+   "filed_by": "Deductor (bank, tenant, company paying interest or dividend) (issued to the deductee)",
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "132",
+   "form_number_1961": "16B, 16C, 16D, 16E",
+   "name": "Certificates of deduction of tax at source (other cases)",
+   "purpose": "Certificate under section 395(4) for tax deducted at source",
+   "section_2025": "395(4)",
+   "filed_by": "Deductor (issued to the deductee)",
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "133",
+   "form_number_1961": "27D.",
+   "name": null,
+   "purpose": "Certificate under section 395(4) for tax collected at source",
+   "section_2025": "395(4)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "134",
+   "form_number_1961": "49B(1)",
+   "name": null,
+   "purpose": "Form for application for allotment of Tax Deduction and Collection Account Number [TAN] under section 397",
+   "section_2025": "397",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "135",
+   "form_number_1961": "49B(2)",
+   "name": null,
+   "purpose": "Form for application for allotment of Tax Deduction and Collection Account Number [TAN] under section 397",
+   "section_2025": "397",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "136",
+   "form_number_1961": null,
+   "name": null,
+   "purpose": "Application for allotment of Accounts Office Identification Number (AIN)",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "137",
+   "form_number_1961": "24G",
+   "name": null,
+   "purpose": "TDS/TCS Book Adjustment Statement",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "138",
+   "form_number_1961": "24Q.",
+   "name": "Quarterly statement of tax deducted at source on salary",
+   "purpose": "Quarterly statement of deduction of tax under section 397(3)(b) of the Act in respect of salary paid to employee under section 392, or income of specified senior citizen under section 393(1) [Table: Sl. No. 8(iii)], for the quarter ended ……….. (June/September/December/March) ……. (Tax Year)]",
+   "section_2025": "397(3)",
+   "filed_by": "Employer or other deductor of tax on salary",
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "139",
+   "form_number_1961": "26B.",
+   "name": null,
+   "purpose": "Form to be filed by the deductor, if he claims refund of sum paid under Chapter XIX of the Act",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "140",
+   "form_number_1961": "26Q.",
+   "name": "Quarterly statement of tax deducted at source on payments other than salary",
+   "purpose": "Quarterly statement of deduction of tax under section 397(3)(b) in respect of payments made other than salary for the quarter ended…………………………(June/September/December/March) ………………. (Tax Year)]",
+   "section_2025": "397(3)",
+   "filed_by": "Deductor of tax on payments other than salary",
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "141",
+   "form_number_1961": "26QB, 26QC, 26QD, 26QE",
+   "name": null,
+   "purpose": "Challan-cum-statement of deduction of tax under section 393(1) [Table Sl. No. 2(i), 3(i), 6(ii) and 8(vi)]",
+   "section_2025": "393(1)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "142",
+   "form_number_1961": "26QF",
+   "name": null,
+   "purpose": "Quarterly statement of tax deposited in relation to transfer of virtual digital asset under section 393(1) [ Table: S. No. 8(vi)] to be furnished by an Exchange for the quarter ending ……. June/September/December/March of Tax Year",
+   "section_2025": "393(1)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "143",
+   "form_number_1961": "27EQ.",
+   "name": "Quarterly statement of collection of tax at source",
+   "purpose": "Quarterly statement of collection of tax at source under section 397(3)(b) for the quarter ended………………………….. (June/September/December/March) ……………………….. (Tax Year)",
+   "section_2025": "397(3)",
+   "filed_by": "Collector of tax at source (seller, lessor, licensee and similar)",
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "144",
+   "form_number_1961": "27Q.",
+   "name": "Quarterly statement of tax deducted at source on payments to non-residents",
+   "purpose": "Quarterly statement of deduction of tax under section 397(3)(b) in respect of payments other than salary made to non-residents for quarter ended…………………………(June/September/December/March) ……………. (Tax Year)]",
+   "section_2025": "397(3)",
+   "filed_by": "Deductor making payments to non-residents",
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "145",
+   "form_number_1961": "15CA.",
+   "name": null,
+   "purpose": "Information to be furnished for payments to a non-resident not being a company, or to a foreign company",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "146",
+   "form_number_1961": "15CB.",
+   "name": null,
+   "purpose": "Certificate of an accountant for payments to a non-resident, not being a company or to a foreign company",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "147",
+   "form_number_1961": "15CC.",
+   "name": null,
+   "purpose": "Quarterly statement to be furnished by an authorised dealer in respect of remittances made for the quarter of ………….. of (Tax Year)",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "148",
+   "form_number_1961": "15CD.",
+   "name": null,
+   "purpose": "Quarterly statement to be furnished by a unit of an International Financial Services Centre, as referred to in section 147(1)(b), in respect of remittances, made for the quarter of ………….. of (Tax Year)",
+   "section_2025": "147(1)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "149",
+   "form_number_1961": "26A.",
+   "name": null,
+   "purpose": "Form for furnishing accountant certificate under section 398(2) for person responsible for deduction of tax not to be deemed to be an assessee in default",
+   "section_2025": "398(2)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "150",
+   "form_number_1961": "27BA",
+   "name": null,
+   "purpose": "Form for furnishing accountant certificate under section 398(2) for person responsible for collection of tax as per section 394(1)[Table: Sl. No. 1 to 5 and 9] not to be deemed to be an assessee in default",
+   "section_2025": "398(2)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "151",
+   "form_number_1961": "28",
+   "name": null,
+   "purpose": "Notice of demand under section 289 of the Act for payment of advance tax under section 407(2) or 407(5) of the Act",
+   "section_2025": "289",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "152",
+   "form_number_1961": "28A",
+   "name": null,
+   "purpose": "Intimation to the Assessing Officer under section 407(8) regarding the notice of demand under section 289 of the Act for payment of advance tax under section 407(2)/407(5) of the Act",
+   "section_2025": "407(8)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "153",
+   "form_number_1961": "57",
+   "name": null,
+   "purpose": "Certificate under section 413 or 414.",
+   "section_2025": "413",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "154",
+   "form_number_1961": "30A",
+   "name": null,
+   "purpose": "Form of undertaking to be furnished under section 420(1)",
+   "section_2025": "420(1)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "155",
+   "form_number_1961": "30B",
+   "name": null,
+   "purpose": "No Objection Certificate for a person not domiciled in India under section 420(1)",
+   "section_2025": "420(1)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "156",
+   "form_number_1961": "30C",
+   "name": null,
+   "purpose": "Form for furnishing the details under section 420(3)",
+   "section_2025": "420(3)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "157",
+   "form_number_1961": null,
+   "name": null,
+   "purpose": "Form for furnishing the certificate under section 420(4)",
+   "section_2025": "420(4)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "158",
+   "form_number_1961": "31",
+   "name": null,
+   "purpose": "Application for Certificate under section 420(5)",
+   "section_2025": "420(5)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "159",
+   "form_number_1961": "33",
+   "name": null,
+   "purpose": "Clearance Certificate under section 420(5)",
+   "section_2025": "420(5)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "160",
+   "form_number_1961": "29D",
+   "name": null,
+   "purpose": "Application by a person under section 434 for refund of tax deducted",
+   "section_2025": "434",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "161",
+   "form_number_1961": "68",
+   "name": null,
+   "purpose": "Form of application under section 440(2)",
+   "section_2025": "440(2)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "162",
+   "form_number_1961": "49C",
+   "name": null,
+   "purpose": "Annual Statement under section 505",
+   "section_2025": "505",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "163",
+   "form_number_1961": "49D",
+   "name": null,
+   "purpose": "Information and Documents to be furnished by an Indian concern under section 506",
+   "section_2025": "506",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "164",
+   "form_number_1961": "52A.",
+   "name": null,
+   "purpose": "Statement to be furnished under section 507 by a person carrying on production of a cinematograph film or engaged in specified activity or both",
+   "section_2025": "507",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "165",
+   "form_number_1961": "61A",
+   "name": null,
+   "purpose": "Statement of Specified Financial Transactions under section 508(1)",
+   "section_2025": "508(1)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "166",
+   "form_number_1961": "61B",
+   "name": null,
+   "purpose": "Statement of Reportable Account under section 508(1)",
+   "section_2025": "508(1)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "167",
+   "form_number_1961": null,
+   "name": null,
+   "purpose": "Statement to furnish information on transaction of crypt-asset under section 509",
+   "section_2025": "509",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "168",
+   "form_number_1961": "26AS.",
+   "name": "Annual Information Statement",
+   "purpose": "Annual Information Statement",
+   "section_2025": null,
+   "filed_by": "Income Tax Department (issued to the taxpayer)",
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "169",
+   "form_number_1961": null,
+   "name": null,
+   "purpose": "Application for registration as a valuer under section 514",
+   "section_2025": "514",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "170",
+   "form_number_1961": null,
+   "name": null,
+   "purpose": "Report of valuation of Asset under section 514",
+   "section_2025": "514",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "171",
+   "form_number_1961": null,
+   "name": null,
+   "purpose": "Form of application for registration as authorised income-tax practitioner under section 515",
+   "section_2025": "515",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "172",
+   "form_number_1961": "3CEJA",
+   "name": null,
+   "purpose": "Report from an accountant to be furnished for the purpose of section 9(12) [Schedule I: Paragraph 1(4)] regarding fulfilment of certain conditions by an eligible investment fund",
+   "section_2025": "9(12)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "173",
+   "form_number_1961": "3CEK",
+   "name": null,
+   "purpose": "Statement to be furnished by an eligible investment fund to the Assessing Officer under section 9(12) [Schedule I: Paragraph 1(4)]",
+   "section_2025": "9(12)",
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "174",
+   "form_number_1961": "10BBA",
+   "name": null,
+   "purpose": "Application for notification under Schedule V [Table: Sl. No.7.Note 5(a)(iii)(D)] (Pension Fund)",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "175",
+   "form_number_1961": "10BBB",
+   "name": null,
+   "purpose": "Intimation by Pension Fund of investment under Schedule V [Table: Sl. No. 7] (within one month from the end of the quarter ending on 30th June, 30th September, 31st December and 31st March of the financial year)",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "176",
+   "form_number_1961": "10BBC",
+   "name": null,
+   "purpose": "Certificate of accountant in respect of compliance to the provisions of Schedule V [Table: Sl. No. 7] by the notified Pension Fund",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "177",
+   "form_number_1961": "10BBD",
+   "name": null,
+   "purpose": "Statement of eligible investment received",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "178",
+   "form_number_1961": "10-II",
+   "name": null,
+   "purpose": "Statement of exempt income under Schedule VI [Table: Sl. No. 10]",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "179",
+   "form_number_1961": "10-IJ",
+   "name": null,
+   "purpose": "Certificate to be issued by the accountant under Schedule VI [Table: Sl. No. 10]",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "180",
+   "form_number_1961": "9",
+   "name": null,
+   "purpose": "Application for grant of approval to a fund referred to in Schedule VII [Table: Sl. No. 2]",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "181",
+   "form_number_1961": "10BC",
+   "name": null,
+   "purpose": "Audit report under rule 289(12) in the case of the electoral trust",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "182",
+   "form_number_1961": "3AC",
+   "name": null,
+   "purpose": "Audit Report under paragraph 2 of Schedule IX for deduction for tea development account, coffee development account and rubber development account",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "183",
+   "form_number_1961": "3AD",
+   "name": null,
+   "purpose": "Audit Report under paragraph 2 of Schedule X for deduction for site restoration fund",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "184",
+   "form_number_1961": "40A/40B",
+   "name": null,
+   "purpose": "Form of nomination/modifying nominations for provident/gratuity fund",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "185",
+   "form_number_1961": "41",
+   "name": null,
+   "purpose": "Form for maintaining accounts of subscribers to a recognised provident fund",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "186",
+   "form_number_1961": "40C",
+   "name": null,
+   "purpose": "Application for recognition of provident fund under Part-A of the Schedule XI to the Act",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "187",
+   "form_number_1961": "42, 43, 44",
+   "name": null,
+   "purpose": "Appeal against refusal to recognize or withdrawal of recognition from a provident fund/refusal to approve or withdrawal of approval from a superannuation fund or from a gratuity fund",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "188",
+   "form_number_1961": null,
+   "name": null,
+   "purpose": "Application for approval of superannuation fund or gratuity fund",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "189",
+   "form_number_1961": "59",
+   "name": null,
+   "purpose": "Application for approval of issue of public companies under Paragraph 1(z)(i) of Schedule XV to the Act",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  },
+  {
+   "form_number_2025": "190",
+   "form_number_1961": "59A",
+   "name": null,
+   "purpose": "Application for approval of mutual funds investing in the eligible issue of public companies under Paragraph 1(z)(ii) of Schedule XV to the Act",
+   "section_2025": null,
+   "filed_by": null,
+   "status": "published for tax year 2026-27"
+  }
+ ],
+ "forms_not_in_2025_mapping": [
+  {
+   "form_number_2025": "56F",
+   "form_number_1961": "56F",
+   "name": "Report from an accountant for a unit in the International Financial Services Centre",
+   "purpose": "Report from an accountant for an IFSC unit claiming the deduction for its business.",
+   "section_2025": null,
+   "filed_by": "IFSC unit with a chartered accountant's report",
+   "status": "only under the Income-tax Act, 1961",
+   "note": "Form 56F is not in CBDT's published mapping of forms under the Income-tax Act, 2025. It remains a form of the 1961 Act; no 2025 equivalent is confirmed."
+  },
+  {
+   "form_number_2025": "(see Forms 104 and 105)",
+   "form_number_1961": "12A",
+   "name": "Application for registration of a charitable or religious trust",
+   "purpose": "Application for registration of a trust or institution so its income is exempt.",
+   "section_2025": "332",
+   "filed_by": "Trust or institution",
+   "status": "replaced under the 2025 Act",
+   "note": "Form 12A (application for registration of a charitable trust) was a 1961 Act form. Under the 2025 Act the registration applications are Forms 104 and 105, which replace Forms 10A and 10AB."
+  },
+  {
+   "form_number_2025": "(see Forms 104 and 105)",
+   "form_number_1961": "12AB",
+   "name": "Application for registration or intimation by a trust or institution",
+   "purpose": "Application or intimation for registration or for approval of a research association, university, college or institution.",
+   "section_2025": "332, 354",
+   "filed_by": "Trust, institution or eligible entity",
+   "status": "replaced under the 2025 Act",
+   "note": "Form 12AB (application for registration or intimation) was a 1961 Act form. Under the 2025 Act the registration applications are Forms 104 and 105, which replace Forms 10A and 10AB."
+  }
+ ]
+}
