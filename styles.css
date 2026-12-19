@@ -460,21 +460,26 @@ p { margin: 0; }
 .empty p { font-size: 12.5px; color: var(--muted); max-width: 52ch; margin: 0 auto 10px; }
 
 /* ---------- company logo tiles ---------- */
-.co-tile-wrap { position: relative; display: inline-block; width: 30px; height: 30px; flex: 0 0 30px; }
+/* Every logo tile is the same height, and every row gives the tile the same
+   slot, so company names line up down the list. The box inside the slot follows
+   the mark: square for a square logo, wider for KPMG's wordmark, so its letters
+   stay readable instead of shrinking into a smudge. */
+.co-tile-wrap { position: relative; display: inline-block; width: 51px; height: 36px; flex: 0 0 51px; }
 .co-tile {
-  display: block; width: 30px; height: 30px; box-sizing: border-box;
+  display: block; width: 36px; height: 36px; box-sizing: border-box;
   background: #fff; border: 1px solid var(--line); object-fit: contain;
   padding: 3px; border-radius: 6px;
 }
-.co-tile-wrap.wide { width: 54px; height: 38px; flex: 0 0 54px; }
-.co-tile.wide { width: 54px; height: 38px; padding: 2px; border-radius: 6px; }
+.co-tile-wrap.wide { width: 51px; height: 36px; flex: 0 0 51px; }
+/* the square box sits at the left of the shared slot, never stretched to fill it */
+.co-tile.wide { width: 51px; height: 36px; padding: 2px; border-radius: 6px; }
 .co-mono {
   display: inline-flex; align-items: center; justify-content: center;
   background: var(--ink); color: var(--surface); border-radius: 6px;
   font-size: 10px; font-weight: 700; letter-spacing: 0.02em;
 }
-.co-mono.tile { position: absolute; inset: 0; width: 30px; height: 30px; }
-.co-tile-wrap.wide .co-mono.tile { width: 54px; height: 38px; border-radius: 6px; font-size: 11px; }
+.co-mono.tile { position: absolute; left: 0; top: 0; width: 36px; height: 36px; }
+.co-tile-wrap.wide .co-mono.tile { width: 51px; height: 36px; border-radius: 6px; font-size: 11px; }
 .co-logo { position: relative; display: inline-block; width: 30px; height: 30px; flex: 0 0 30px; }
 .co-logo .co-mono { position: absolute; inset: 0; }
 .co-logo img {

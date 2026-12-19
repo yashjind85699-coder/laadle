@@ -14,7 +14,8 @@
      to the initials monogram. */
   var LOGO = {"citi": 1, "barclays": 1, "microsoft": 1, "hsbc": 1, "blinkit": 1, "airtel": 1, "avery-dennison": 1, "dbs": 1, "mizuho": 1, "aditya-birla-finance": 1, "consilio": 1, "payu": 1, "signify": 1, "reckitt": 1, "cardekho": 1, "cars24": 1, "fti": 1, "ht": 1, "ipv": 1, "indigo": 1, "lenskart": 1, "pepsico": 1, "schneider": 1, "tata-1mg": 1, "dabur": 1, "paytm": 1, "reliance-met": 1, "urban-company": 1, "world-bank": 1, "deloitte": 1, "pwc": 1, "ey": 1, "grant-thornton": 1, "bdo": 1, "kpmg": 1};
   // Wordmarks keep their own aspect ratio: a square tile would shrink them to mush.
-  var WIDE = { "kpmg": [68, 48] };
+  /* Same height as every other tile, wider box: KPMG is a wordmark. */
+  var WIDE = { "kpmg": [51, 36] };
   CO.forEach(function (c) { BY_ID[c.id] = c; });
 
   var STORE = "laadle.v1";          /* unchanged, so an existing install keeps its data */
@@ -2342,6 +2343,10 @@
       label: "Undo",
       fn: function () {
         if (before) S.checks[id] = before; else delete S.checks[id];
+        /* The check is back the way it was, so there is nothing left to undo:
+           otherwise Settings keeps offering to undo a change that never stuck. */
+        UNDO = null;
+        saveUndo();
         save();
         render();
         toast("Undone");
