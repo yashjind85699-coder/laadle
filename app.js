@@ -33,6 +33,7 @@
     shortlist: [],         /* saved leads, each a small snapshot */
     leadStatus: {},        /* where each lead stands, by job id */
     lastBackup: 0,         /* when he last saved a backup, for the reminder */
+    backupSig: "",         /* fingerprint of his data at that backup, to spot unsaved work */
     stars: {},             /* companies he pinned to the top */
     bookmarks: {},         /* notices he kept */
     theme: "",             /* "", "light" or "dark"; empty follows the device */
@@ -107,6 +108,20 @@
   /* Today on this device's clock, as YYYY-MM-DD (not UTC, so 1 a.m. in India is still today). */
   function todayISO() { var d = new Date(); return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
   function clip(s, n) { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; }
+  var BACKUP_KEYS = ["status", "checks", "notes", "followup", "stars", "careers", "applied", "replies", "interviews", "elig", "attempts"];
+  function userSig() {
+    var o = {};
+    BACKUP_KEYS.forEach(function (k) { o[k] = S[k]; });
+    var s = JSON.stringify(o), h = 0;
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+    return s.length + ":" + h;
+  }
+  function hasUserData() {
+    return BACKUP_KEYS.some(function (k) {
+      var v = S[k];
+      return k === "attempts" ? (v && (v.g1 !== "" || v.g2 !== "")) : (v && Object.keys(v).length);
+    });
+  }
   function logOf(map, id) { return map && Array.isArray(map[id]) ? map[id] : []; }
   function latestEntry(list) {
     var best = null;
@@ -774,11 +789,13 @@
       "</dl></div>" +
       "</header>";
     var backupStale = !S.lastBackup || Date.now() - S.lastBackup > 30 * 864e5;
-    if (backupStale) {
-      html += '<div class="card nudge"><p><b>Copy your backup.</b> ' +
+    var unsaved = hasUserData() && S.backupSig !== userSig();
+    if (backupStale || (unsaved && Date.now() - (S.lastBackup || 0) > 864e5)) {
+      html += '<div class="card nudge"><p><b>' + (unsaved ? "Some of your work is not in a backup." : "Copy your backup.") + "</b> " +
         (S.lastBackup ? "Last one was " + rel(S.lastBackup) + "." : "You have not saved one yet.") +
-        " Your checks, notes, follow-ups and shortlist live only in this browser.</p>" +
-        '<div class="item-actions"><button class="btn sm" data-act="goto-backup">Go to the backup</button></div></div>';
+        " Your checks, notes, replies, interview notes and follow-ups live only in this browser, so a cleared browser or a new phone would lose them.</p>" +
+        '<div class="item-actions"><button class="btn sm" data-act="backup-download">Download backup</button>' +
+        '<button class="btn sm ghost" data-act="goto-backup">More options</button></div></div>';
     }
     html += '<div class="card next">' +
       '<div class="next-body"><p class="kicker">' + esc(step.kicker) + "</p>" +
@@ -814,8 +831,9 @@
             '<div class="crow-main"><div class="crow-name">' + esc(x.c.name) + "</div>" +
             '<div class="crow-meta">' + esc(dueWords(x.days)) + " · " + esc(dNice(x.date)) + esc(fuContext(x.c)) + "</div></div>" +
             '<div class="crow-act">' + (careers
-              ? '<a class="btn xs" href="' + esc(careers) + '" target="_blank" rel="noopener noreferrer" data-act="open-careers" data-id="' + esc(x.c.id) + '">Careers ↗</a>'
-              : "") + "</div></div>";
+              ? '<a class="btn xs" href="' + esc(careers) + '" target="_blank" rel="noopener noreferrer" data-act="open-careers" data-id="' + esc(x.c.id) + '">Open careers ↗</a>'
+              : "") +
+              '<button class="btn xs ghost" type="button" data-act="check" data-id="' + esc(x.c.id) + '">' + (lastCheck(x.c) ? "Recheck" : "Mark checked") + "</button></div></div>";
         }).join("") + "</div>";
         if (fu.length > 5) html += '<p class="muted small">and ' + (fu.length - 5) + " more in Companies.</p>";
       } else {
@@ -1132,21 +1150,24 @@
   function logoTile(c) {
     var w = WIDE[c.id] || [36, 36];
     var mono = '<span class="co-mono tile" aria-hidden="true"' + (LOGO[c.id] ? " hidden" : "") + ">" + esc(initials(c.name)) + "</span>";
+    /* A logo file for every company is tried. Without one the initials stay; drop
+       assets/logos/<id>.webp into the repo and it shows, with no code change. */
     var img = LOGO[c.id]
       ? '<img class="co-tile' + (WIDE[c.id] ? " wide" : "") + '" src="assets/logos/' + esc(c.id) + '.webp" alt="" width="' + w[0] + '" height="' + w[1] + '" ' +
         'decoding="async" onerror="this.style.display=\'none\';this.nextElementSibling.hidden=false">'
-      : "";
+      : '<img class="co-tile' + (WIDE[c.id] ? " wide" : "") + '" src="assets/logos/' + esc(c.id) + '.webp" alt="" width="' + w[0] + '" height="' + w[1] + '" style="display:none" ' +
+        'decoding="async" onload="this.style.display=\'\';this.nextElementSibling.hidden=true" onerror="this.remove()">';
     return '<span class="co-tile-wrap' + (WIDE[c.id] ? " wide" : "") + '">' + img + mono + "</span>";
   }
   function coLogo(c, size) {
     var wide = WIDE[c.id];
     var cls = "co-logo" + (size === "lg" ? " lg" : "") + (wide ? " wide" : "");
     var mono = '<span class="co-mono' + (size === "lg" ? " lg" : "") + '" aria-hidden="true">' + esc(initials(c.name)) + "</span>";
-    if (!LOGO[c.id]) return mono;
+    var known = !!LOGO[c.id];
     var w = wide ? (size === "lg" ? 104 : 64) : (size === "lg" ? 56 : 26);
     var h = wide ? (size === "lg" ? 73 : 45) : w;
     return '<span class="' + cls + '">' + mono +
-      '<img src="assets/logos/' + esc(c.id) + '.webp" alt="" width="' + w + '" height="' + h + '" decoding="async" onerror="this.remove()">' +
+      '<img src="assets/logos/' + esc(c.id) + '.webp" alt="" width="' + w + '" height="' + h + '" decoding="async"' + (known ? "" : ' style="display:none" onload="this.style.display=\'\'"') + ' onerror="this.remove()">' +
       "</span>";
   }
   function railCompanies(rows, sel) {
@@ -1772,6 +1793,17 @@
       var o = $("#calcOut"); if (o) o.innerHTML = calcOut(c);
     });
   }
+  function viewMore() {
+    var items = [
+      ["tools", "Tools", "Calculators, forms and schedules a CA uses."],
+      ["sources", "Sources", "What Nerd reads, how it updates, and when it last read each source."],
+      ["settings", "Settings", "Backup, your CA Inter attempts, theme and install."]
+    ];
+    return '<div class="page-head"><div><p class="kicker">More</p><h1>More</h1></div></div>' +
+      '<div class="rows more-list">' + items.map(function (i) {
+        return '<a class="crow more-row" href="#/' + i[0] + '"><div class="crow-name">' + i[1] + '</div><div class="crow-meta">' + i[2] + "</div></a>";
+      }).join("") + "</div>";
+  }
   function viewTools() {
     var html = '<div class="page-head"><div><p class="kicker">Tools</p><h1>Calculators and forms</h1>' +
       '<p class="muted">Seven calculators a CA uses in a report, and the forms and schedules they point back to. Each calculator names the rule it follows, the year it applies to, and the source; where the law leaves room for judgement it says so instead of picking a number.</p></div></div>';
@@ -2201,6 +2233,7 @@
     notices: { title: "Notices", view: viewUpdates },
     sources: { title: "Sources", view: viewSources },
     tools: { title: "Tools", view: viewTools },
+    more: { title: "More", view: viewMore },
     forms: { title: "Forms", view: viewForms },
     settings: { title: "Settings", view: viewSettings }
   };
@@ -2264,7 +2297,8 @@
     void v.offsetWidth;
     v.classList.add("enter");
     $$("[data-route]").forEach(function (a) {
-      var on = a.getAttribute("data-route") === name;
+      var r = a.getAttribute("data-route");
+      var on = r === name || (r === "more" && (name === "tools" || name === "sources" || name === "settings" || name === "forms"));
       if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
     freshness();
@@ -2622,8 +2656,9 @@
           a.click();
           a.remove();
           setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
-          S.lastBackup = Date.now(); save();
+          S.lastBackup = Date.now(); S.backupSig = userSig(); save();
           toast("Backup downloaded");
+          render();
         } catch (e) { toast("Could not make the file. Use the text backup instead."); }
         return;
       }
@@ -2647,7 +2682,7 @@
       case "backup": {
         var box = $("#backupBox");
         box.hidden = false; box.value = JSON.stringify(S); box.select();
-        S.lastBackup = Date.now(); save();
+        S.lastBackup = Date.now(); S.backupSig = userSig(); save();
         toast("Backup text ready. Copy it somewhere safe."); return;
       }
       case "restore": {
@@ -2694,7 +2729,7 @@
       reader.onload = function () {
         try {
           applyBackup(JSON.parse(String(reader.result)));
-          S.lastBackup = Date.now(); save();
+          S.lastBackup = Date.now(); S.backupSig = userSig(); save();
           toast("Backup imported");
         } catch (e) { toast("That file is not a Nerd backup"); }
       };
@@ -2813,14 +2848,14 @@
   }
 
   /* ---------- Small boxes with a More link ----------
-     Every box shows its heading and one key line at rest. The rest of its
+     Every box except the company rows shows its heading and one key line at rest. The rest of its
      content sits behind a small More link on the right of the heading, which
      expands the box in place. Which boxes are open is kept per box key, so the
      state survives a tab switch and a reload. */
   var BOXES = (S.boxes && typeof S.boxes === "object") ? S.boxes : (S.boxes = {});
   function applyBoxes() {
     var route = routeName();
-    var boxes = document.querySelectorAll(".view .card:not(.job-open), .view .crow, .view .co-panel, .view .src-card, .view .fold");
+    var boxes = document.querySelectorAll(".view .card:not(.job-open):not(.nudge), .view .co-panel, .view .src-card, .view .fold");
     Array.prototype.forEach.call(boxes, function (box, i) {
       if (box.getAttribute("data-boxed")) return;
       var kids = Array.prototype.filter.call(box.children, function (k) {
@@ -2837,7 +2872,8 @@
       btn.type = "button";
       btn.className = "more-link";
       btn.setAttribute("data-box-key", key);
-      var open = !!BOXES[key];
+      /* Settings and Sources open by default: their inputs are the point of the page. */
+      var open = BOXES[key] === undefined ? (route === "settings" || route === "sources") : !!BOXES[key];
       btn.textContent = open ? "Less" : "More";
       btn.setAttribute("aria-expanded", open ? "true" : "false");
       btn.setAttribute("aria-label", (open ? "Show less" : "Show more") + " in this box");
@@ -2850,7 +2886,7 @@
       btn.addEventListener("click", function (e) {
         e.preventDefault();
         e.stopPropagation();
-        var nowOpen = !BOXES[key];
+        var nowOpen = box.classList.contains("is-collapsed");
         BOXES[key] = nowOpen;
         save();
         box.classList.toggle("is-collapsed", !nowOpen);

@@ -901,19 +901,12 @@ h3 { font-size: 14.5px; }
    into it, and the content column keeps a gutter so nothing ever lands on his
    face. Decorative only: no words over it, no caption, nothing that reads as
    a client or a testimonial. */
-.bg-portrait { position: fixed; right: 0; bottom: 0; z-index: -1; pointer-events: none; }
-.bg-portrait img {
-  display: block; width: clamp(300px, 30vw, 440px); height: auto;
-  -webkit-mask-image: linear-gradient(100deg, transparent 0%, rgba(0, 0, 0, 0.45) 18%, #000 44%);
-  mask-image: linear-gradient(100deg, transparent 0%, rgba(0, 0, 0, 0.45) 18%, #000 44%);
-}
 @media (min-width: 1200px) {
   .view { padding-right: 356px; }
   .topbar { background: rgba(255, 255, 255, 0.93); }
   .today-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .today-rail { border-left: 0; padding-left: 0; }
 }
-@media (max-width: 1199px) { .bg-portrait { display: none; } }
 
 /* ---------- Bright and clear ----------
    Solid surfaces, full-strength text, and the photo only where words are not.
@@ -1030,7 +1023,6 @@ body { overflow-x: hidden; }
 @media (min-width: 1200px) {
   .view { padding-right: 410px; }
   .topbar { padding-right: 430px; }
-  .bg-portrait img { width: clamp(320px, 30vw, 520px); }
   .rows, .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .tools-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .co-wide { grid-template-columns: minmax(0, 1fr); gap: 10px; }
@@ -1071,7 +1063,7 @@ body { overflow-x: hidden; }
    No separate block: the photo is the page. It covers the whole document
    behind the content and scrolls with it, softened by a light veil so the
    frosted panels and the dark text on them stay crisp. */
-:root { --bg-photo: url("assets/portrait.jpg"); }
+:root { --bg-photo: none; }
 @media (min-width: 1200px) {
   .view { padding-right: 32px; }
   .topbar { padding-right: 32px; }
@@ -1086,7 +1078,7 @@ body::before {
 
 /* ---- Opening screen: his photo, full bleed, bright and clear ---- */
 @supports (background-image: image-set(url("a.webp") type("image/webp"))) {
-  :root { --bg-photo: image-set(url("assets/portrait.webp") type("image/webp"), url("assets/portrait.jpg") type("image/jpeg")); }
+  :root { --bg-photo: none; }
 }
 .landing {
   position: fixed;
@@ -1240,7 +1232,6 @@ body::before {
 .more-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 .is-collapsed .more-body { display: none; }
 /* Text that would sit on the photo inside a box gets its own local lift. */
-.card, .crow, .src-card, .co-panel, .fold { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55); }
 
 
 /* ---------- Fewer, flatter, lighter boxes ----------
@@ -1315,7 +1306,6 @@ body::before {
 .rows > .crow { padding: 6px 13px; }
 .hero { padding: 10px 14px; }
 .hero h1 { font-size: 22px; }
-.card, .crow, .src-card, .co-panel, .fold { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.72); }
 
 /* Sidebar tabs grouped under two small labels, so the eye reads two short
    lists instead of seven equal rows. */
@@ -1461,12 +1451,6 @@ body::before {
    photo behind it is dark (his blazer, the window). The sidebar and the top
    strip stay opaque: they are chrome, not boxes, and the nav has to be legible
    at a glance. */
-.content {
-  --muted: #3a4653;
-  --ink-2: #1d2a3a;
-  --ink-3: #3f4b58;
-  --line: rgba(15, 23, 42, 0.16);
-}
 .content .card,
 .content .crow,
 .content .src-card,
@@ -1558,53 +1542,8 @@ body::before {
   font-weight: 700;
   box-shadow: inset 0 -2px 0 var(--accent);
 }
-/* The white halo: two tight shadows so the letterforms keep their edge over a
-   dark jacket, and one soft one so a dark photo does not swallow thin strokes. */
-.content :is(h1, h2, h3, h4, p, span, b, em, i, strong, small, dt, dd, li, td, th, a, button, label, summary, time) {
-  text-shadow:
-    0 0 1px rgba(255, 255, 255, 1),
-    0 0 2px rgba(255, 255, 255, 1),
-    0 0 5px rgba(255, 255, 255, 0.95),
-    0 0 12px rgba(255, 255, 255, 0.8);
-}
-.content .btn:not(.ghost),
-.content .navcount,
-.content .badge {
-  text-shadow: none;
-}
 
-/* The second-line text is where the photo hurt most, so it is a shade darker
-   and a touch heavier than the old muted grey. */
-.content .muted,
-.content .small,
-.content .job-meta,
-.content .job-when,
-.content .co-rail-count,
-.content .co-rail-title,
-.content .ntc-co-date,
-.content .ntc-grp,
-.content .src-row-st,
-.content .hero-stats dd {
-  color: #14202e !important;
-  font-weight: 600;
-}
-.content .muted.small, .content .job-meta { font-weight: 500; }
-.content .section-head, .content .section-head b, .content .section-head h2 { color: #0a1624 !important; }
 
-/* Small-caps field labels are the thinnest text on the page, so they get the
-   darkest ink and a heavier weight where the photo behind them is dark. */
-.content .micro,
-.content .field > span,
-.content .kicker,
-.content .src-head b,
-.content .hero-kicker {
-  color: #16222f !important;
-  font-weight: 700 !important;
-  text-shadow:
-    0 0 2px rgba(255, 255, 255, 1),
-    0 0 4px rgba(255, 255, 255, 0.98),
-    0 0 9px rgba(255, 255, 255, 0.9) !important;
-}
 
 /* ---------- Audit fixes: no-JavaScript line and touch targets ----------
    The no-JavaScript line only exists for a browser with scripting off; with
@@ -1632,24 +1571,6 @@ body::before {
   .star.inline { min-width: 44px; justify-content: center; }
 }
 
-/* The smallest type - the 10px small-caps labels and the one-line meta under a
-   row name - gets a slightly thicker white halo than the rest, and nothing
-   else: darker ink and a heavier weight do the work, no plate and no fill. */
-.content .micro,
-.content .field > span,
-.content .kicker,
-.content .hero-kicker,
-.content .strip-item span,
-.content .job-meta,
-.content .job-when,
-.content .co-rail-count,
-.content .ntc-co-date {
-  text-shadow:
-    0 0 1px #fff,
-    0 0 2px rgba(255, 255, 255, 0.98),
-    0 0 4px rgba(255, 255, 255, 0.9);
-  font-weight: 700;
-}
 
 
 /* ---------- v65: no photo, solid surfaces ----------
@@ -1691,12 +1612,10 @@ body::before { background: var(--bg); }
 }
 .logadd .btn { justify-self: start; }
 
-/* ---------- v65: readable in both themes ----------
-   The earlier rules were written for text sitting on a photograph: forced dark
-   ink, a white halo behind every letter, and transparent panels. With the photo
-   gone they made dark text on a dark page in dark mode. Colours now come from
-   the theme, panels are solid, and there is no halo. */
-.content, .content * { text-shadow: none !important; }
+/* ---------- v65: solid panels in both themes ----------
+   The earlier layers drew every panel transparent over a photograph. The photo
+   is gone, so each panel is a solid theme surface and its text uses the theme
+   colours. */
 .content .card, .content .cards > .card, .content .crow, .content .src-card, .content .co-panel,
 .content .fold, .content details.card, .content .hero, .content .src-line, .content .table-wrap,
 .content .nudge, .content .confirm, .content .empty, .content .rows {
@@ -1704,29 +1623,14 @@ body::before { background: var(--bg); }
   border-color: var(--line) !important;
 }
 .content .crow:hover, .content .cards.jobs > .card:hover { background: var(--surface-2) !important; }
-.content .muted, .content .small, .content .job-meta, .content .job-when, .content .co-rail-count,
-.content .co-rail-title, .content .ntc-co-date, .content .ntc-grp, .content .src-row-st, .content .hero-stats dd {
-  color: var(--muted) !important; font-weight: 500;
-}
-.content .section-head, .content .section-head b, .content .section-head h2 { color: var(--ink) !important; }
-.content .micro, .content .field > span, .content .kicker, .content .src-head b, .content .hero-kicker,
-.content .strip-item span, .content .job-meta {
-  color: var(--ink-2) !important; font-weight: 600 !important;
-}
-.content .muted.small, .content .job-meta { font-weight: 500 !important; }
+.topbar { background: var(--surface) !important; border-bottom: 1px solid var(--line); }
+/* The initials tile is navy with white letters in both themes. It used the page ink colour,
+   which is near-white in dark mode, so the letters vanished on a blank pale square. */
+.co-mono { background: #0f1d2e; color: #fff; }
+:root[data-theme="dark"] .co-mono { border: 1px solid rgba(255, 255, 255, 0.18); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .co-mono { border: 1px solid rgba(255, 255, 255, 0.18); } }
 @media (max-width: 959px) {
-  .topbar { background: var(--surface) !important; border-bottom: 1px solid var(--line); }
   .topbar-title { color: var(--ink) !important; }
   .topbar .iconbtn { background: var(--surface-2) !important; border-color: var(--line) !important; color: var(--ink-2) !important; }
   .fresh { color: var(--muted) !important; }
 }
-
-/* The content column used to force photo-friendly dark ink variables. Put the
-   real theme colours back, per theme. */
-.content { --muted: #46535f; --ink-2: #1f2c3d; --ink-3: #3f4b58; --line: #e3e7eb; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .content { --muted: #a3afb6; --ink-2: #d2dae0; --ink-3: #a3afb6; --line: #2b323a; }
-}
-:root[data-theme="dark"] .content { --muted: #a3afb6; --ink-2: #d2dae0; --ink-3: #a3afb6; --line: #2b323a; }
-.content .micro, .content .field > span, .content .kicker, .content .src-head b, .content .hero-kicker,
-.content .strip-item span, .content .job-meta, .content .job-when, .content .co-rail-count, .content .ntc-co-date { text-shadow: none !important; }
