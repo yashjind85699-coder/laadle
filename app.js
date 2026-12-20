@@ -14,8 +14,7 @@
      to the initials monogram. */
   var LOGO = {"citi": 1, "barclays": 1, "microsoft": 1, "hsbc": 1, "blinkit": 1, "airtel": 1, "avery-dennison": 1, "dbs": 1, "mizuho": 1, "aditya-birla-finance": 1, "consilio": 1, "payu": 1, "signify": 1, "reckitt": 1, "cardekho": 1, "cars24": 1, "fti": 1, "ht": 1, "ipv": 1, "indigo": 1, "lenskart": 1, "pepsico": 1, "schneider": 1, "tata-1mg": 1, "dabur": 1, "paytm": 1, "reliance-met": 1, "urban-company": 1, "world-bank": 1, "deloitte": 1, "pwc": 1, "ey": 1, "grant-thornton": 1, "bdo": 1, "kpmg": 1};
   // Wordmarks keep their own aspect ratio: a square tile would shrink them to mush.
-  /* Same height as every other tile, wider box: KPMG is a wordmark. */
-  var WIDE = { "kpmg": [51, 36] };
+  var WIDE = { "kpmg": [68, 48] };
   CO.forEach(function (c) { BY_ID[c.id] = c; });
 
   var STORE = "laadle.v1";          /* unchanged, so an existing install keeps its data */
@@ -37,22 +36,19 @@
     stars: {},             /* companies he pinned to the top */
     bookmarks: {},         /* notices he kept */
     theme: "",             /* "", "light" or "dark"; empty follows the device */
-    applied: {},           /* company id -> { date: "2026-12-12", to: "hr@firm.com" } */
-    replies: {},           /* company id -> [{ date, note }] */
-    interviews: {},        /* company id -> [{ date, note }] */
-    caps: {},              /* company id -> { max: attempts allowed, req: other requirement } */
-    attempts: { g1: 0, g2: 0 }   /* his own CA Inter attempts, per group */
+    applied: {},           /* company id -> { date, email } */
+    replies: {},           /* company id -> [{ date, text }] */
+    interviews: {},        /* company id -> [{ date, text }] */
+    elig: {},              /* company id -> { max, req } */
+    attempts: { g1: "", g2: "" }  /* his own CA Inter attempts, per group */
   };
   var S = load();
+  normState();
   /* One change back, kept apart from the main store so a backup never carries
      it. Survives a reload, so the way back is still there after the toast. */
   var UNDO_KEY = "laadle.undo.v1";
   var UNDO = loadUndo();
   if (!Array.isArray(S.shortlist)) { S.shortlist = []; save(); }
-  ["applied", "replies", "interviews", "caps"].forEach(function (k) {
-    if (!S[k] || typeof S[k] !== "object" || Array.isArray(S[k])) S[k] = {};
-  });
-  if (!S.attempts || typeof S.attempts !== "object") S.attempts = { g1: 0, g2: 0 };
 
   var J = { updated: null, companies: {}, jobs: [], loaded: false };
   var U = { updated: null, sources: {}, items: [], loaded: false };
@@ -107,6 +103,24 @@
     return d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
   }
   function pct(n, d) { return d ? Math.round((n / d) * 100) : 0; }
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  /* Today on this device's clock, as YYYY-MM-DD (not UTC, so 1 a.m. in India is still today). */
+  function todayISO() { var d = new Date(); return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+  function clip(s, n) { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; }
+  function logOf(map, id) { return map && Array.isArray(map[id]) ? map[id] : []; }
+  function latestEntry(list) {
+    var best = null;
+    list.forEach(function (e) { if (!best || String(e.date || "") >= String(best.date || "")) best = e; });
+    return best;
+  }
+  /* Older saves have none of the newer keys; make sure each is a fresh object. */
+  function normState() {
+    ["applied", "replies", "interviews", "elig"].forEach(function (k) {
+      S[k] = (S[k] && typeof S[k] === "object" && !Array.isArray(S[k])) ? Object.assign({}, S[k]) : {};
+    });
+    var at = (S.attempts && typeof S.attempts === "object") ? S.attempts : {};
+    S.attempts = { g1: at.g1 == null ? "" : String(at.g1), g2: at.g2 == null ? "" : String(at.g2) };
+  }
 
   /* ---------- storage ---------- */
   function load() {
@@ -142,6 +156,7 @@
     var label = UNDO.label, snap;
     try { snap = JSON.parse(UNDO.snapshot); } catch (e) { toast("Could not undo that"); return; }
     S = Object.assign({}, DEFAULTS, snap);
+    normState();
     UNDO = null;
     saveUndo();
     save();
@@ -164,9 +179,10 @@
     var s = String(v === undefined || v === null ? "" : v);
     return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   }
+  function csvLog(list) { var e = latestEntry(list); return e ? e.date + ": " + e.text : ""; }
   /* One row per company, the columns he asked for, straight from the device store. */
   function exportCsv() {
-    var head = ["Company", "City", "Stipend", "Tier", "Status", "Applied on", "Applied to", "Replies", "Last reply", "Interviews", "Eligibility", "Follow-up date", "Last checked", "Careers URL", "Notes"];
+    var head = ["Company", "City", "Stipend", "Tier", "Status", "Follow-up date", "Last checked", "Careers URL", "Notes", "Applied on", "Sent to", "Latest reply", "Interview note", "Max CA Inter attempts", "Other requirement"];
     var lines = [head.join(",")];
     CO.forEach(function (c) {
       var lc = lastCheck(c);
@@ -176,16 +192,16 @@
         c.salary || "",
         TIER[c.tier] || "",
         S.status[c.id] ? STATUS_LABEL[S.status[c.id]] : "",
-        (appliedOf(c.id) || {}).date || "",
-        (appliedOf(c.id) || {}).to || "",
-        repliesOf(c.id).length,
-        (latestReply(c.id) || {}).note || "",
-        interviewsOf(c.id).length,
-        eligibility(c.id).state === "over" ? "Not eligible" : (capOf(c.id) ? "Within cap" : ""),
         S.followup[c.id] || "",
         lc ? new Date(lc).toISOString().slice(0, 10) : "",
         careersUrl(c) || "",
-        S.notes[c.id] || ""
+        S.notes[c.id] || "",
+        (S.applied[c.id] || {}).date || "",
+        (S.applied[c.id] || {}).email || "",
+        csvLog(logOf(S.replies, c.id)),
+        csvLog(logOf(S.interviews, c.id)),
+        (S.elig[c.id] || {}).max || "",
+        (S.elig[c.id] || {}).req || ""
       ].map(csvCell).join(","));
     });
     var blob = new Blob(["\ufeff" + lines.join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" });
@@ -393,19 +409,6 @@
     if (d === 0) return "Closes today";
     return "Closed " + (-d) + (d === -1 ? " day ago" : " days ago");
   }
-  /* Phones have no rail, so the list that picks the open item sits on the page
-     itself. The wide screen hides it and uses the rail. */
-  function pickList(rows, sel, act, label, mode) {
-    if (!rows.length) return "";
-    return '<details class="fold pick-fold"><summary>' + esc(label) + " <b>" + rows.length + "</b></summary>" + '<div class="pick-list">' +
-      rows.map(function (r) {
-        var name = mode === "notice" ? (SRC_NAME[r.source] || r.sourceName || r.source) : r.company;
-        var meta = mode === "notice" ? r.title : r.title;
-        return '<button class="pick" data-act="' + act + '" data-id="' + esc(r.id) + '"' + (sel === r.id ? ' aria-current="true"' : "") + ">" +
-          '<span class="pick-name">' + esc(clip(name, 40)) + "</span>" +
-          '<span class="pick-meta">' + esc(clip(meta, 88)) + "</span></button>";
-      }).join("") + "</div></details>";
-  }
   function cardList(list) { return '<div class="cards jobs">' + list.map(jobCard).join("") + "</div>"; }
 
   function auditEvidence(j) {
@@ -443,39 +446,6 @@
     return hit ? hit[1] : "";
   }
 
-  /* ---------- application record ----------
-     What went out, when, and what came back. Kept per company in this browser,
-     like every other note, and shown on the card and in the detail panel. */
-  function byDate(a, b) { return String(a.date).localeCompare(String(b.date)); }
-  function appliedOf(id) { return (S.applied || {})[id] || null; }
-  function repliesOf(id) { return ((S.replies || {})[id] || []).slice().sort(byDate); }
-  function latestReply(id) { var r = repliesOf(id); return r.length ? r[r.length - 1] : null; }
-  function interviewsOf(id) { return ((S.interviews || {})[id] || []).slice().sort(byDate); }
-  function latestInterview(id) { var r = interviewsOf(id); return r.length ? r[r.length - 1] : null; }
-  function capOf(id) { return (S.caps || {})[id] || null; }
-  function myAttempts() {
-    var a = S.attempts || {};
-    return { g1: Number(a.g1) || 0, g2: Number(a.g2) || 0 };
-  }
-  /* A firm is flagged only when he has entered that firm's own cap and his
-     attempts in a group are over it. No cap entered, no claim made. */
-  function eligibility(id) {
-    var cap = capOf(id);
-    if (!cap || !cap.max) return { state: "", text: "" };
-    var mine = myAttempts(), over = [];
-    if (mine.g1 > cap.max) over.push("Group 1: " + mine.g1);
-    if (mine.g2 > cap.max) over.push("Group 2: " + mine.g2);
-    var capWords = cap.max === 1 ? "1 attempt" : cap.max + " attempts";
-    if (over.length) {
-      return { state: "over", text: "Firm allows " + capWords + "; you have " + over.join(", ") + " in that group." };
-    }
-    return { state: "ok", text: "Within the firm's " + capWords + "." };
-  }
-  function clip(s, n) {
-    var t = String(s || "").replace(/\s+/g, " ").trim();
-    return t.length > n ? t.slice(0, n - 1).trim() + "\u2026" : t;
-  }
-
   /* ---------- company helpers ---------- */
   function careersUrl(c) { return S.careers[c.id] || c.careers || ""; }
   function lastCheck(c) { return S.checks[c.id] || 0; }
@@ -504,17 +474,119 @@
   function sectionHead(title, right) {
     return '<div class="section-head"><h2>' + esc(title) + "</h2>" + (right || "") + "</div>";
   }
-  /* The one-line facts about an application, in the order they happen. */
-  function recordLines(c) {
-    var ap = appliedOf(c.id), lr = latestReply(c.id), li = latestInterview(c.id);
-    var el = eligibility(c.id), out = "";
-    if (el.state === "over") out += '<div class="crow-meta"><span class="flag-noteligible">Not eligible</span></div>';
-    if (ap && ap.date) out += '<div class="crow-meta"><b>Applied</b> ' + esc(dNice(ap.date)) + (ap.to ? " · " + esc(ap.to) : "") + "</div>";
-    if (lr) out += '<div class="crow-meta"><b>Reply</b> ' + esc(dNice(lr.date)) + " · " + esc(clip(lr.note, 80)) + "</div>";
-    if (li) out += '<div class="crow-meta"><b>Interview</b> ' + esc(dNice(li.date)) + " · " + esc(clip(li.note, 80)) + "</div>";
-    if (S.followup[c.id]) out += '<div class="crow-meta"><b>Follow up</b> ' + esc(dNice(S.followup[c.id])) + "</div>";
-    if (S.notes[c.id]) out += '<div class="crow-meta"><b>Note</b> ' + esc(clip(S.notes[c.id], 80)) + "</div>";
-    return out ? '<div class="crow-lines">' + out + "</div>" : "";
+
+  /* ---------- applications, replies, interview notes, eligibility ---------- */
+  function eligInfo(c) {
+    var e = S.elig[c.id] || {};
+    var cap = parseInt(e.max, 10);
+    var out = { cap: isNaN(cap) ? null : cap, req: String(e.req || "").trim(), bad: false, unknown: false, msg: "" };
+    if (out.cap === null) return out;
+    var groups = [["Group 1", parseInt(S.attempts.g1, 10)], ["Group 2", parseInt(S.attempts.g2, 10)]];
+    var known = groups.filter(function (g) { return !isNaN(g[1]); });
+    if (!known.length) { out.unknown = true; return out; }
+    var over = known.filter(function (g) { return g[1] > out.cap; });
+    if (over.length) {
+      out.bad = true;
+      out.msg = "This firm allows up to " + out.cap + (out.cap === 1 ? " attempt" : " attempts") + " at CA Inter. You have used " +
+        over.map(function (g) { return g[1] + " in " + g[0]; }).join(" and ") + ".";
+    }
+    return out;
+  }
+  function eligBanner(c) {
+    var el = eligInfo(c);
+    if (el.bad) return '<div class="flagbox bad" role="note"><b>Not eligible.</b> ' + esc(el.msg) + " You can still open the firm and read the rule yourself.</div>";
+    if (el.cap !== null && el.unknown) return '<div class="flagbox" role="note">This firm allows up to ' + el.cap + (el.cap === 1 ? " attempt" : " attempts") + ' at CA Inter. <a href="#/settings">Add your attempts in Settings</a> to check it.</div>';
+    if (el.cap !== null) return '<div class="flagbox ok" role="note">Within this firm\'s limit of ' + el.cap + (el.cap === 1 ? " attempt." : " attempts.") + "</div>";
+    return "";
+  }
+  function trackLines(c) {
+    var id = c.id, out = "";
+    var el = eligInfo(c);
+    if (el.bad) out += '<div class="crow-flag" role="note"><b>Not eligible.</b> ' + esc(el.msg) + "</div>";
+    var ap = S.applied[id];
+    if (ap && (ap.date || ap.email)) {
+      out += '<div class="crow-meta crow-line"><b>Applied</b>' + (ap.date ? " " + esc(dNice(ap.date)) : "") + (ap.email ? " · to " + esc(ap.email) : "") + "</div>";
+    }
+    var rl = latestEntry(logOf(S.replies, id));
+    if (rl) out += '<div class="crow-meta crow-line"><b>Latest reply</b> ' + esc(dNice(rl.date)) + ": " + esc(clip(rl.text, 110)) + "</div>";
+    var iv = latestEntry(logOf(S.interviews, id));
+    if (iv) out += '<div class="crow-meta crow-line"><b>Interview note</b> ' + esc(dNice(iv.date)) + ": " + esc(clip(iv.text, 110)) + "</div>";
+    if (el.req) out += '<div class="crow-meta crow-line"><b>Needs</b> ' + esc(clip(el.req, 90)) + "</div>";
+    return out;
+  }
+  function logBlock(id, p, kind, title, dId, tId, ph, btn) {
+    var list = logOf(S[kind], id).map(function (e, i) { return { e: e, i: i }; })
+      .sort(function (x, y) { return String(y.e.date).localeCompare(String(x.e.date)) || y.i - x.i; });
+    var h = '<div class="co-field"><p class="micro">' + esc(title) + "</p>";
+    h += list.length
+      ? '<ul class="logs">' + list.map(function (x) {
+          return '<li><span class="log-date">' + esc(dNice(x.e.date)) + '</span><span class="log-text">' + esc(x.e.text) + "</span>" +
+            '<button class="link" type="button" data-act="log-del" data-kind="' + kind + '" data-id="' + esc(id) + '" data-i="' + x.i + '" aria-label="Remove this entry">Remove</button></li>';
+        }).join("") + "</ul>"
+      : '<p class="muted small">Nothing yet.</p>';
+    h += '<div class="logadd"><input id="' + p + dId + '" type="date" value="' + todayISO() + '" aria-label="Date">' +
+      '<textarea id="' + p + tId + '" class="ta" rows="2" placeholder="' + esc(ph) + '"></textarea>' +
+      '<button class="btn sm ghost" type="button" data-act="log-add" data-kind="' + kind + '" data-id="' + esc(id) + '">' + esc(btn) + "</button></div></div>";
+    return h;
+  }
+  function trackFields(id, p) {
+    var ap = S.applied[id] || {}, el = S.elig[id] || {};
+    return '<div class="co-field"><p class="micro">Application</p><div class="field-row">' +
+      '<label class="field"><span>Applied on</span><input id="' + p + 'Applied" type="date" value="' + esc(ap.date || "") + '"></label>' +
+      '<label class="field"><span>Sent to (email)</span><input id="' + p + 'Email" type="email" inputmode="email" autocomplete="off" placeholder="hr@firm.com" value="' + esc(ap.email || "") + '"></label></div></div>' +
+      logBlock(id, p, "replies", "Replies", "RepDate", "RepText", "What they said", "Add reply") +
+      logBlock(id, p, "interviews", "Interview notes", "IntDate", "IntText", "Questions asked, who took the interview, how it went", "Add note") +
+      '<div class="co-field"><p class="micro">Eligibility (optional)</p><div class="field-row">' +
+      '<label class="field"><span>Most CA Inter attempts allowed</span><input id="' + p + 'Max" type="number" min="1" max="9" inputmode="numeric" placeholder="No limit set" value="' + esc(el.max == null ? "" : el.max) + '"></label>' +
+      '<label class="field"><span>Other hard requirement</span><input id="' + p + 'Req" type="text" placeholder="Degree, prior experience" value="' + esc(el.req || "") + '"></label></div></div>';
+  }
+  /* Which form is open: the drawer (phones and Today) or the side panel (wide screens). */
+  function formPrefix() { var d = $("#drawer"); return d && !d.hidden ? "c" : "co"; }
+  function persistAll(id) {
+    var drawer = formPrefix() === "c";
+    var uEl = $(drawer ? "#cUrl" : "#coUrl"), nEl = $(drawer ? "#cNote" : "#coNote"), fEl = $(drawer ? "#cfollow" : "#coFollow");
+    if (uEl) { var u = uEl.value.trim(); if (u) S.careers[id] = u; else delete S.careers[id]; }
+    if (nEl) { var n = nEl.value.trim(); if (n) S.notes[id] = n; else delete S.notes[id]; }
+    if (fEl) { if (fEl.value) S.followup[id] = fEl.value; else delete S.followup[id]; }
+    var p = drawer ? "c" : "co";
+    var apD = $("#" + p + "Applied"), apE = $("#" + p + "Email");
+    if (apD || apE) {
+      var rec = { date: apD ? apD.value : "", email: apE ? apE.value.trim() : "" };
+      if (rec.date || rec.email) S.applied[id] = rec; else delete S.applied[id];
+    }
+    var mx = $("#" + p + "Max"), rq = $("#" + p + "Req");
+    if (mx || rq) {
+      var mv = mx ? parseInt(mx.value, 10) : NaN;
+      var er = { max: isNaN(mv) ? "" : Math.max(1, Math.min(9, mv)), req: rq ? rq.value.trim() : "" };
+      if (er.max !== "" || er.req) S.elig[id] = er; else delete S.elig[id];
+    }
+  }
+  function reopenAfter(id, fn) {
+    var drawer = formPrefix() === "c";
+    var panes = drawer ? [$("#drawerBody"), $(".drawer-panel")] : [$("#view")];
+    var tops = panes.map(function (n) { return n ? n.scrollTop : 0; });
+    fn();
+    if (drawer) companySheet(id);
+    panes = drawer ? [$("#drawerBody"), $(".drawer-panel")] : [$("#view")];
+    panes.forEach(function (n, i) { if (n) n.scrollTop = tops[i] || 0; });
+  }
+  function nextFollowup() {
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    var best = null;
+    CO.forEach(function (c) {
+      var d = S.followup[c.id];
+      if (!d) return;
+      var days = Math.round((new Date(d + "T00:00:00").getTime() - today.getTime()) / 864e5);
+      if (days > 0 && (!best || days < best.days)) best = { c: c, date: d, days: days };
+    });
+    return best;
+  }
+  function inWords(days) { return days === 1 ? "tomorrow" : "in " + days + " days"; }
+  function fuContext(c) {
+    var bits = [], ap = S.applied[c.id], rl = latestEntry(logOf(S.replies, c.id));
+    if (ap && ap.date) bits.push("applied " + dNice(ap.date));
+    if (rl) bits.push("last reply " + dNice(rl.date));
+    return bits.length ? " · " + bits.join(" · ") : "";
   }
   function companyRow(c) {
     var url = careersUrl(c);
@@ -525,9 +597,14 @@
     var auto = !!(src && (src.status === "ok" || src.status === "unreadable"));
     var star = '<button class="star inline" data-act="star" data-id="' + c.id + '" aria-pressed="' + isStarred(c.id) + '" aria-label="' + (isStarred(c.id) ? "Unpin " : "Pin ") + esc(c.name) + '" title="' + (isStarred(c.id) ? "Unpin" : "Pin to the top") + '">' + (isStarred(c.id) ? "★" : "☆") + "</button>";
     return '<div class="crow" data-act="company" data-id="' + c.id + '" role="button" tabindex="0">' +
-      '<div class="crow-main crow-logoed">' + logoTile(c) + '<div class="crow-text"><div class="crow-name">' + esc(c.name) + star + "</div>" +
+      '<div class="crow-main crow-logoed">' + logoTile(c) + '<div class="crow-text"><div class="crow-name">' + esc(c.name) + star +
+      '<span class="pill ' + (auto ? "auto" : "manual") + '">' + (auto ? "Checked automatically" : "Check by hand") + "</span></div>" +
       '<div class="crow-meta">' + esc(meta.join(" · ")) + "</div>" +
-      recordLines(c) + "</div></div>" +
+      (c.note ? '<div class="crow-meta">' + esc(c.note) + "</div>" : "") +
+      (S.notes[c.id] ? '<div class="crow-meta crow-line">Your note: ' + esc(S.notes[c.id]) + "</div>" : "") +
+      (S.followup[c.id] ? '<div class="crow-meta crow-line">Follow up ' + esc(dNice(S.followup[c.id])) + "</div>" : "") +
+      trackLines(c) + "</div>" +
+      "</div>" +
       '<div class="crow-act">' +
       (url ? '<a class="btn xs" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" data-act="open-careers" data-id="' + c.id + '">Careers ↗</a>' : "") +
       '<button class="btn xs ghost" data-act="check" data-id="' + c.id + '">' + (lc ? "Recheck" : "Mark checked") + "</button>" +
@@ -660,53 +737,52 @@
       /* CBIC's portal needs a browser and a login, so the Sources tab calls it
          Manual. This strip says the same word instead of "failed", which made
          the two tabs disagree. */
-      { name: "GST and CBIC", ok: false, manual: true, at: U.sources.gst && U.sources.gst.checked, note: "manual",
+      { name: "GST and CBIC", ok: false, state: "manual", at: U.sources.gst && U.sources.gst.checked, note: "manual",
         title: (U.sources.gst && U.sources.gst.checked ? "tried " + rel(U.sources.gst.checked) + ". " : "") +
           "Opens only in a browser, so a scheduled check cannot read it. The last list it did read is kept." }
     ];
     return '<div class="strip">' + items.map(function (i) {
-      return '<div class="strip-item"' + (i.title ? ' title="' + esc(i.title) + '"' : "") + ">" + sourceDot(i.ok ? "ok" : (i.manual ? "man" : "bad")) +
+      return '<div class="strip-item"' + (i.title ? ' title="' + esc(i.title) + '"' : "") + ">" + sourceDot(i.state || (i.ok ? "ok" : "bad")) +
         '<div><b>' + esc(i.name) + "</b><span>" + esc(i.note) + "</span></div></div>";
     }).join("") + "</div>";
-  }
-  /* The next follow-up still ahead, so a quiet Today still says when. */
-  function nextFollowup() {
-    var today = new Date(); today.setHours(0, 0, 0, 0);
-    var out = null;
-    CO.forEach(function (c) {
-      if (!S.followup[c.id]) return;
-      var days = Math.round((new Date(S.followup[c.id] + "T00:00:00").getTime() - today.getTime()) / 864e5);
-      if (days <= 0) return;
-      if (!out || days < out.days) out = { c: c, date: S.followup[c.id], days: days };
-    });
-    return out;
   }
   function viewToday() {
     var due = dueCompanies();
     var checked = CO.length - due.length;
     var news = newJobs();
+    var closing = closingJobs();
+    var icai = J.companies && J.companies.icai;
     var icaiJobs = (J.jobs || []).filter(function (j) { return j.source; });
     var step = nextStep();
     var today = new Date();
-    var fu = followupsDue();
-    var nf = nextFollowup();
     var html = "";
-
-    html += '<header class="hero">' +
+    /* Today opens on a photograph with the heading and the counts sitting on
+       it. The band runs the full width above the two columns. If the image
+       does not load it keeps the wash behind the same scrim, so the white
+       text still reads. */
+    var hero = '<header class="hero">' +
       '<div class="hero-body"><p class="hero-kicker">' +
-      esc(today.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })) + "</p>" +
-      "<h1>" + (due.length ? due.length + (due.length === 1 ? " company to check" : " companies to check") : "Everything checked") + "</h1></div>" +
+      today.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }) + "</p>" +
+      '<h1>Hello' + (due.length ? ", " + due.length + " to check" : ", you are up to date") + "</h1></div>" +
       '<div class="hero-side">' +
-      '<div class="progress" style="--p:' + pct(checked, CO.length) + '"><b>' + pct(checked, CO.length) + "%</b></div>" +
+      '<div class="progress hero-ring" style="--p:' + pct(checked, CO.length) + '"><b>' + pct(checked, CO.length) + "%</b></div>" +
       '<dl class="hero-stats">' +
       "<div><dt>" + due.length + "</dt><dd>to check</dd></div>" +
+      "<div><dt>" + checked + "</dt><dd>up to date</dd></div>" +
       "<div><dt>" + news.length + "</dt><dd>new</dd></div>" +
-      "<div><dt>" + icaiJobs.length + "</dt><dd>ICAI</dd></div>" +
-      "</dl></div></header>";
-
+      "<div><dt>" + icaiJobs.length + "</dt><dd>ICAI notices</dd></div>" +
+      "</dl></div>" +
+      "</header>";
+    var backupStale = !S.lastBackup || Date.now() - S.lastBackup > 30 * 864e5;
+    if (backupStale) {
+      html += '<div class="card nudge"><p><b>Copy your backup.</b> ' +
+        (S.lastBackup ? "Last one was " + rel(S.lastBackup) + "." : "You have not saved one yet.") +
+        " Your checks, notes, follow-ups and shortlist live only in this browser.</p>" +
+        '<div class="item-actions"><button class="btn sm" data-act="goto-backup">Go to the backup</button></div></div>';
+    }
     html += '<div class="card next">' +
       '<div class="next-body"><p class="kicker">' + esc(step.kicker) + "</p>" +
-      "<h2>" + esc(step.title) + '</h2><p class="muted">' + esc(step.sub) + "</p></div>" +
+      '<h2>' + esc(step.title) + "</h2><p class=\"muted\">" + esc(step.sub) + "</p></div>" +
       '<div class="next-actions">' +
       (step.primary.href
         ? '<a class="btn" href="' + esc(step.primary.href) + '" target="_blank" rel="noopener noreferrer">' + esc(step.primary.label) + "</a>"
@@ -717,29 +793,59 @@
             : '<button class="btn ghost" data-act="' + step.secondary.act + '"' + (step.secondary.to ? ' data-to="' + step.secondary.to + '"' : "") + ' data-id="' + (step.secondary.id || "") + '">' + esc(step.secondary.label) + "</button>")
         : "") +
       "</div></div>";
-
-    /* Follow-ups: what is due now, or the next one if nothing is. */
-    html += sectionHead("Follow-ups", '<button class="link" data-act="goto" data-to="companies">Companies</button>');
-    if (fu.length) {
-      html += '<div class="rows">' + fu.slice(0, 4).map(function (x) {
-        var careers = careersUrl(x.c);
-        return '<div class="crow" data-act="company" data-id="' + esc(x.c.id) + '" role="button" tabindex="0">' +
-          '<div class="crow-main"><div class="crow-name">' + esc(x.c.name) + "</div>" +
-          '<div class="crow-meta">' + esc(dueWords(x.days)) + " · " + esc(dNice(x.date)) + "</div></div>" +
-          '<div class="crow-act">' + (careers
-            ? '<a class="btn xs" href="' + esc(careers) + '" target="_blank" rel="noopener noreferrer" data-act="open-careers" data-id="' + esc(x.c.id) + '">Careers ↗</a>'
-            : "") + "</div></div>";
-      }).join("") + "</div>";
-      if (fu.length > 4) html += '<p class="muted small">' + (fu.length - 4) + " more in Companies.</p>";
-    } else if (nf) {
-      html += '<div class="rows"><div class="crow" data-act="company" data-id="' + esc(nf.c.id) + '" role="button" tabindex="0">' +
-        '<div class="crow-main"><div class="crow-name">Nothing due</div>' +
-        '<div class="crow-meta">Next: ' + esc(nf.c.name) + " on " + esc(dNice(nf.date)) + " (in " + nf.days + (nf.days === 1 ? " day" : " days") + ")</div></div>" +
-        '<div class="crow-act"><button class="btn xs ghost" data-act="company" data-id="' + esc(nf.c.id) + '">Open</button></div></div></div>';
-    } else {
-      html += '<div class="rows"><div class="crow"><div class="crow-main"><div class="crow-meta">None set. Add a date in a company to see it here.</div></div></div></div>';
+    var pinned = CO.filter(function (c) { return isStarred(c.id); })
+      .sort(function (a, b) { return ((S.status[a.id] === "nothiring") ? 1 : 0) - ((S.status[b.id] === "nothiring") ? 1 : 0); });
+    if (pinned.length) {
+      html += sectionHead("Pinned", '<button class="link" data-act="goto" data-to="companies">All companies</button>');
+      html += '<div class="rows">' + pinned.map(companyRow).join("") + "</div>";
     }
-
+    var fu = followupsDue();
+    /* The stats, the source strip and anything closing go in the rail on a
+       wide screen; on a phone they follow the lists, which is the order that
+       keeps the new vacancies above the fold. */
+    var rail = "";
+    {
+      html += '<div class="today-actions">';
+      if (fu.length) {
+        html += sectionHead("Follow-ups due", '<button class="link" data-act="goto" data-to="companies">All companies</button>');
+        html += '<div class="rows">' + fu.slice(0, 5).map(function (x) {
+          var careers = careersUrl(x.c);
+          return '<div class="crow" data-act="company" data-id="' + esc(x.c.id) + '" role="button" tabindex="0">' +
+            '<div class="crow-main"><div class="crow-name">' + esc(x.c.name) + "</div>" +
+            '<div class="crow-meta">' + esc(dueWords(x.days)) + " · " + esc(dNice(x.date)) + esc(fuContext(x.c)) + "</div></div>" +
+            '<div class="crow-act">' + (careers
+              ? '<a class="btn xs" href="' + esc(careers) + '" target="_blank" rel="noopener noreferrer" data-act="open-careers" data-id="' + esc(x.c.id) + '">Careers ↗</a>'
+              : "") + "</div></div>";
+        }).join("") + "</div>";
+        if (fu.length > 5) html += '<p class="muted small">and ' + (fu.length - 5) + " more in Companies.</p>";
+      } else {
+        var nx = nextFollowup();
+        html += sectionHead("Follow-ups due");
+        html += '<div class="card note"><p class="muted">' + (nx
+          ? 'Nothing is due. The next follow-up is <button class="link" type="button" data-act="company" data-id="' + esc(nx.c.id) + '">' + esc(nx.c.name) + "</button> on " + esc(dNice(nx.date)) + " (" + inWords(nx.days) + ")."
+          : "Nothing is due and no follow-up is set. Add a date on a company and it will show here.") + "</p></div>";
+      }
+      if (news.length) {
+        html += sectionHead(news.length + (news.length === 1 ? " new vacancy" : " new vacancies"),
+          '<button class="link" data-act="goto" data-to="vacancies">See all</button>');
+        html += '<div class="rows">' + news.slice(0, 3).map(function (j) {
+          return '<div class="crow" data-act="goto" data-to="vacancies" role="button" tabindex="0">' +
+            '<div class="crow-main"><div class="crow-name">' + esc(j.company) + "</div>" +
+            '<div class="crow-meta">' + esc(j.title) + " · " + esc(typeName(j)) + "</div></div>" +
+            '<div class="crow-act">' + (j.url
+              ? '<a class="btn xs" href="' + esc(j.url) + '" target="_blank" rel="noopener noreferrer" data-act="open-job" data-id="' + esc(j.id) + '">Open ↗</a>'
+              : '<button class="btn xs ghost" data-act="goto" data-to="vacancies">See</button>') + "</div></div>";
+        }).join("") + "</div>";
+      }
+      html += "</div>";
+    }
+    /* The counts sit in the photo band now, so the rail starts at the sources. */
+    rail += sectionHead("Where the data comes from", '<a class="link" href="#/sources">All sources</a>');
+    rail += sourceStrip();
+    if (closing.length) {
+      rail += sectionHead("Closing this week");
+      rail += '<div class="cards jobs">' + closing.slice(0, 2).map(jobCard).join("") + "</div>";
+    }
     if (due.length) {
       html += sectionHead("To check", '<button class="link" data-act="goto" data-to="companies">All ' + due.length + "</button>");
       var dueFirst = due.slice().sort(function (a, b) {
@@ -749,28 +855,10 @@
         return (isStarred(b.id) ? 1 : 0) - (isStarred(a.id) ? 1 : 0);
       });
       html += '<div class="rows">' + dueFirst.slice(0, 5).map(companyRow).join("") + "</div>";
-      if (due.length > 5) html += '<p class="muted small">' + (due.length - 5) + " more in Companies.</p>";
+      if (due.length > 5) html += '<p class="muted small">and ' + (due.length - 5) + " more in Companies.</p>";
     }
-
-    if (news.length) {
-      html += sectionHead(news.length + (news.length === 1 ? " new vacancy" : " new vacancies"),
-        '<button class="link" data-act="goto" data-to="vacancies">All vacancies</button>');
-      html += '<div class="rows">' + news.slice(0, 4).map(function (j) {
-        return '<div class="crow" data-act="goto" data-to="vacancies" role="button" tabindex="0">' +
-          '<div class="crow-main"><div class="crow-name">' + esc(j.company) + "</div>" +
-          '<div class="crow-meta">' + esc(j.title) + " · " + esc(typeName(j)) + "</div></div>" +
-          '<div class="crow-act">' + (j.url
-            ? '<a class="btn xs" href="' + esc(j.url) + '" target="_blank" rel="noopener noreferrer" data-act="open-job" data-id="' + esc(j.id) + '">Open ↗</a>'
-            : "") + "</div></div>";
-      }).join("") + "</div>";
-    }
-
-    if (!S.lastBackup || Date.now() - S.lastBackup > 30 * 864e5) {
-      html += '<div class="nudge" style="margin-top:14px"><p><b>Backup.</b> ' +
-        (S.lastBackup ? "Last one " + rel(S.lastBackup) + "." : "Never saved.") + "</p>" +
-        '<div class="item-actions"><button class="btn sm ghost" data-act="goto-backup">Open</button></div></div>';
-    }
-    return '<div class="today-main">' + html + "</div>";
+    return hero + '<div class="today-grid"><div class="today-main">' + html +
+      '</div><aside class="today-rail">' + rail + "</aside></div>";
   }
 
   /* ---------- Vacancies ---------- */
@@ -864,22 +952,28 @@
     var headTitle, headSub;
     if (VTAB === "saved") {
       headTitle = sets.saved.length + (sets.saved.length === 1 ? " saved lead" : " saved leads");
-      headSub = "Saved on this device.";
+      headSub = "Saved on this device only. A saved lead keeps its company, title, date and link even if the source goes quiet later.";
     } else if (VTAB === "it") {
       headTitle = sets.it.length + (sets.it.length === 1 ? " industrial training posting" : " industrial training postings");
-      headSub = "Industrial training only." + (J.updated ? " Company pages read " + rel(J.updated) + "." : "");
+      headSub = "Industrial training roles, kept separate from articleship. ICAI board notices are on their own tab." + (J.updated ? " Company pages last read " + rel(J.updated) + "." : "");
     } else if (VTAB === "board") {
       headTitle = boardAll.length + " ICAI board notices";
-      headSub = (ICAI_RECENT ? "Last 12 months." : "All notices.") + " None confirmed still open.";
+      headSub = "ICAI's own Northern India Regional Council board. " +
+        (ICAI_RECENT ? recentBoardJobs().length + " posted in the last 12 months; " : "") +
+        "each carries the date ICAI posted it, and Nerd has not confirmed any of them are still open.";
     } else if (VTAB === "all") {
       headTitle = sets.all.length + (sets.all.length === 1 ? " company posting" : " company postings");
-      headSub = "Company careers pages" + (J.updated ? ", read " + rel(J.updated) : ", not read yet") + ".";
+      headSub = "Found on company careers pages" + (J.updated ? ", last read " + rel(J.updated) : ", not read yet") + ". ICAI board notices are on their own tab.";
     } else if (VTAB === "mine") {
       headTitle = sets.mine.length + (sets.mine.length === 1 ? " vacancy you added" : " vacancies you added");
-      headSub = "Vacancies you added yourself.";
+      headSub = "Anything you spotted yourself, kept with the rest so the deadline shows up on Today.";
     } else {
       headTitle = sets.articleship.length + " articleship listings";
-      headSub = ownInArts + " from company pages" + (J.updated ? " · read " + rel(J.updated) : "") + " · " + boardInArts + " from the ICAI board.";
+      headSub = (ownInArts
+        ? ownInArts + " from company pages" + (J.updated ? ", checked " + rel(J.updated) : ", not checked yet") + "; " + boardInArts + " from ICAI's board"
+        : "All " + boardInArts + " are ICAI board notices") +
+        (icaiSrc && icaiSrc.checked ? ", read " + rel(icaiSrc.checked) : "") +
+        ". Board notices carry the date ICAI posted them; Nerd has not confirmed any of them are still open.";
     }
     var html = '<div class="page-head"><div><p class="kicker">Vacancies</p><h1>' + headTitle + "</h1>" +
       '<p class="muted">' + headSub + "</p></div>" +
@@ -917,7 +1011,8 @@
       var unclearRows = rows.filter(needsChecking);
       var cleanRows = rows.filter(function (j) { return !needsChecking(j); });
       var boardRows = cleanRows;
-      html += '<div class="card note"><p><b>ICAI NIRC board.</b> ' + esc(boardSummary()) + "</p>" +
+      html += '<div class="card note"><p><b>ICAI NIRC article vacancy board.</b> ' + esc(boardSummary()) + "</p>" +
+        '<p class="muted small">ICAI\'s own Northern India Regional Council board, posted by CA firms in Delhi, Gurgaon, Noida and the rest of the region. The board is open to anyone, so a firm often types its own name differently each time; Nerd shows one spelling per firm, folds repeat notices into one row, and keeps any entry it cannot read as a clean row out of this list.</p>' +
         '<div class="seg sm"><button aria-selected="' + ICAI_RECENT + '" data-act="icai-range" data-id="recent">Last 12 months <b>' + recentBoardJobs().length + "</b></button>" +
         '<button aria-selected="' + (!ICAI_RECENT) + '" data-act="icai-range" data-id="all">All notices <b>' + boardAll.length + "</b></button></div>" +
         '<div class="item-actions"><a class="btn sm ghost" href="' + esc(boardUrl()) + '" target="_blank" rel="noopener noreferrer">Open the board ↗</a></div></div>';
@@ -966,7 +1061,6 @@
       for (var si = 0; si < rows.length; si++) { if (rows[si].id === VSEL) { sel = rows[si]; break; } }
       if (!sel) { sel = rows[0]; VSEL = sel ? sel.id : ""; }
       html += '<div class="vac-detail">' + (sel ? jobCard(sel, true) : emptyState("✦", "Nothing to show", "Pick another tab or clear the filters.", "")) + "</div>";
-      html += pickList(rows, sel ? sel.id : "", "vpick", "All listings", "job");
     }
     return html;
   }
@@ -1020,7 +1114,8 @@
     return (words[0][0] + words[1][0]).toUpperCase();
   }
   /* A logo if the repo has one, otherwise the initials in a navy square. The
-     image is lazy, so 39 of them never hold up the first paint. */
+     marks are 1 to 15 KB local files, loaded straight away (not lazily) so
+     they are always ready and work offline. */
   function coDomain(c) {
     if (c && c.logoDomain) return String(c.logoDomain).replace(/^www\./, "");
     var u = careersUrl(c) || "";
@@ -1140,58 +1235,6 @@
     html += "</div>";
     return html;
   }
-  /* The application, reply log, interview log and eligibility blocks, shared
-     by the wide panel and the phone drawer. prefix keeps their ids apart. */
-  function appliedBlock(id, pre) {
-    var ap = appliedOf(id) || {};
-    return '<div class="co-field"><p class="micro">Application</p>' +
-      '<div class="co-add two">' +
-      '<input id="' + pre + 'Applied" type="date" value="' + esc(ap.date || "") + '" aria-label="Date you applied">' +
-      '<input id="' + pre + 'AppliedTo" type="email" inputmode="email" placeholder="Email it went to" value="' + esc(ap.to || "") + '" aria-label="Email address it went to">' +
-      "</div></div>";
-  }
-  function replyBlock(id, pre) {
-    var rows = repliesOf(id).slice().reverse();
-    var html = '<div class="co-field co-field-wide"><p class="micro">Replies</p>';
-    html += rows.length
-      ? '<div class="co-log">' + rows.map(function (r) {
-          return '<div class="co-log-row"><span class="co-log-date">' + esc(dNice(r.date)) + "</span>" +
-            '<span class="co-log-note">' + esc(r.note) + "</span>" +
-            '<button class="btn xs ghost" data-act="del-reply" data-id="' + esc(id) + '" data-date="' + esc(r.date) + '" data-note="' + esc(r.note) + '" aria-label="Remove this reply">Remove</button></div>';
-        }).join("") + "</div>"
-      : '<p class="co-log-empty">No reply yet.</p>';
-    html += '<div class="co-add"><input id="' + pre + 'ReplyDate" type="date" aria-label="Date of the reply">' +
-      '<input id="' + pre + 'ReplyNote" type="text" placeholder="What they said" aria-label="What they said">' +
-      '<button class="btn sm" data-act="add-reply" data-id="' + esc(id) + '">Log</button></div></div>';
-    return html;
-  }
-  function interviewBlock(id, pre) {
-    var rows = interviewsOf(id).slice().reverse();
-    var html = '<div class="co-field"><p class="micro">Interviews</p>';
-    html += rows.length
-      ? '<div class="co-log">' + rows.map(function (r) {
-          return '<div class="co-log-row"><span class="co-log-date">' + esc(dNice(r.date)) + "</span>" +
-            '<span class="co-log-note">' + esc(r.note) + "</span>" +
-            '<button class="btn xs ghost" data-act="del-interview" data-id="' + esc(id) + '" data-date="' + esc(r.date) + '" data-note="' + esc(r.note) + '" aria-label="Remove this note">Remove</button></div>';
-        }).join("") + "</div>"
-      : '<p class="co-log-empty">No interview note yet.</p>';
-    html += '<div class="co-add"><input id="' + pre + 'IntDate" type="date" aria-label="Interview date">' +
-      '<input id="' + pre + 'IntNote" type="text" placeholder="Who took it, what they asked" aria-label="Interview note">' +
-      '<button class="btn sm" data-act="add-interview" data-id="' + esc(id) + '">Log</button></div></div>';
-    return html;
-  }
-  function capBlock(id, pre) {
-    var cap = capOf(id) || {}, el = eligibility(id);
-    return '<div class="co-field"><p class="micro">Eligibility</p>' +
-      '<div class="co-add two">' +
-      '<input id="' + pre + 'Cap" type="number" min="0" step="1" inputmode="numeric" placeholder="Max attempts" value="' + esc(cap.max || "") + '" aria-label="Most CA Inter attempts this firm allows">' +
-      '<input id="' + pre + 'Req" type="text" placeholder="Other requirement" value="' + esc(cap.req || "") + '" aria-label="Any other hard requirement">' +
-      "</div>" +
-      (el.state
-        ? '<p class="small">' + (el.state === "over" ? '<span class="flag-noteligible">Not eligible</span> ' : "") + esc(el.text) + "</p>"
-        : '<p class="small muted">Blank unless the firm states a cap. Your attempts are in Settings.</p>') +
-      "</div>";
-  }
   function companyDetail(c) {
     var id = c.id;
     var url = careersUrl(c);
@@ -1210,6 +1253,7 @@
       '<span class="pill ' + (auto ? "auto" : "manual") + '">' + (auto ? "Checked automatically" : "Checked by hand") + "</span>" +
       (st ? '<span class="pill soft">' + esc(STATUS_LABEL[st]) + "</span>" : "") +
       '<span class="muted small">' + (lc ? "Last checked " + rel(lc) : "Not checked yet") + "</span></div>";
+    html += eligBanner(c);
     html += '<div class="co-actions">' +
       (url ? '<a class="btn" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" data-act="open-careers" data-id="' + id + '">Open careers ↗</a>' : '<span class="muted small">No careers page found</span>') +
       '<button class="btn ghost" data-act="check" data-id="' + id + '">' + (lc ? "Check again" : "Mark checked") + "</button></div>";
@@ -1217,13 +1261,10 @@
       '<div class="co-field"><p class="micro">Where you stand</p><div class="seg sm wrap">' +
       STATUS_LIST.map(function (s2) { return '<button aria-selected="' + (st === s2) + '" data-act="status" data-id="' + id + '" data-status="' + s2 + '">' + STATUS_LABEL[s2] + "</button>"; }).join("") +
       "</div></div>" +
-      appliedBlock(id, "co") +
-      '<label class="field"><span>Follow up on</span><input id="coFollow" type="date" value="' + esc(S.followup[id] || "") + '"></label>' +
-      interviewBlock(id, "co") +
-      capBlock(id, "co") +
-      '<label class="field"><span>Your note</span><textarea id="coNote" class="ta" rows="3" placeholder="Referral, what they said">' + esc(S.notes[id] || "") + "</textarea></label>" +
       '<label class="field"><span>Careers link</span><input id="coUrl" type="url" inputmode="url" value="' + esc(url) + '" placeholder="https://"></label>' +
-      replyBlock(id, "co") +
+      '<label class="field"><span>Your note</span><textarea id="coNote" class="ta" rows="4" placeholder="Recruiter, referral, what they said">' + esc(S.notes[id] || "") + "</textarea></label>" +
+      '<label class="field"><span>Follow up on (optional)</span><input id="coFollow" type="date" value="' + esc(S.followup[id] || "") + '"></label>' +
+      trackFields(id, "co") +
       '<div class="co-save"><button class="btn" data-act="save-company-panel" data-id="' + id + '">Save</button></div>' +
       "</div>";
     if (c.careersNote) html += '<p class="co-note">' + esc(c.careersNote) + "</p>";
@@ -1235,7 +1276,8 @@
     var rows = companiesFiltered();
     var sel = openCompany(rows);
     var wide = '<div class="co-wide">' + (sel ? companyDetail(sel) : emptyState("⌕", "Nothing matches", "Try a different name, tier or city.", '<button class="btn ghost" data-act="cclear">Clear filters</button>')) + "</div>";
-    var html = '<div class="page-head"><div><p class="kicker">Companies</p><h1>' + rows.length + " of " + CO.length + "</h1></div></div>";
+    var html = '<div class="page-head"><div><p class="kicker">Companies</p><h1>' + rows.length + " of " + CO.length + "</h1>" +
+      '<p class="muted">Every careers link here was opened and checked by hand on 18 Dec 2026.</p></div></div>';
     html += '<div class="toolbar">' +
       '<input class="search" id="cq" type="search" placeholder="Search company or city" value="' + esc(CFILTER.q) + '" autocomplete="off">' +
       '<select id="csort" class="select">' +
@@ -1243,18 +1285,18 @@
         var p = o.split(":");
         return '<option value="' + p[0] + '"' + (CFILTER.sort === p[0] ? " selected" : "") + ">" + p[1] + "</option>";
       }).join("") + "</select></div>";
-    var stCounts = {};
-    CO.forEach(function (c) { var k = S.status[c.id] || ""; if (k) stCounts[k] = (stCounts[k] || 0) + 1; });
     html += '<div class="chips">' +
       [{ v: 0, l: "All" }, { v: 5, l: "CA firms" }, { v: 1, l: "Best" }, { v: 2, l: "Good" }].map(function (t) {
         return '<button class="chip" aria-pressed="' + (CFILTER.tier === t.v) + '" data-act="ctier" data-id="' + t.v + '">' + t.l + "</button>";
       }).join("") +
       ["All", "Gurgaon", "Delhi", "Noida"].map(function (c) {
         return '<button class="chip" aria-pressed="' + (CFILTER.city === c) + '" data-act="ccity" data-id="' + c + '">' + (c === "All" ? "All cities" : c) + "</button>";
-      }).join("") +
-      ["watching", "applied", "interview", "offer"].map(function (k) {
-        return '<button class="chip" aria-pressed="' + (CFILTER.status === k) + '" data-act="cstatus" data-id="' + k + '">' + STATUS_LABEL[k] + ' <b class="n">' + (stCounts[k] || 0) + "</b></button>";
       }).join("") + "</div>";
+    var stCounts = {};
+    CO.forEach(function (c) { var k = S.status[c.id] || ""; if (k) stCounts[k] = (stCounts[k] || 0) + 1; });
+    html += '<div class="chips" aria-label="Where you stand">' + ["watching", "applied", "interview", "offer"].map(function (k) {
+      return '<button class="chip" aria-pressed="' + (CFILTER.status === k) + '" data-act="cstatus" data-id="' + k + '">' + STATUS_LABEL[k] + " " + (stCounts[k] || 0) + "</button>";
+    }).join("") + "</div>";
     html += rows.length ? '<div class="rows">' + rows.map(companyRow).join("") + "</div>"
       : emptyState("⌕", "Nothing matches", "Try a different name, tier or city.", '<button class="btn ghost" data-act="cclear">Clear filters</button>');
     return wide + '<div class="co-narrow">' + html + "</div>";
@@ -1277,11 +1319,13 @@
   }
   function sourceState(k) {
     var src = U.sources[k] || {};
+    /* CBIC and MCA build their lists in the browser, so no scheduled job can read
+       them. Every tab calls that "Manual", never "failed". */
+    if (k === "gst" || k === "mca") return { ok: false, manual: true, text: "manual, open it yourself" };
     if (k === "itd" && LIVE.itd) return { ok: true, text: "read by this app " + rel(LIVE.itdAt) };
-    /* CBIC needs a browser and a login, so it is manual by design, never a failure. */
-    if (k === "gst" || src.status === "manual") return { ok: false, manual: true, text: "manual" };
     if (src.status === "ok") return { ok: true, text: "read " + when(src.checked) };
     if (src.status === "unreadable") return { ok: false, text: "could not be read " + when(src.checked) };
+    if (src.status === "manual") return { ok: false, text: "cannot be read automatically" };
     return { ok: false, text: "not checked yet" };
   }
   function viewUpdates() {
@@ -1294,8 +1338,8 @@
       return true;
     });
     var okCount = SRC_ORDER.filter(function (k) { return (U.sources[k] || {}).status === "ok"; }).length;
-    var html = '<div class="page-head"><div><p class="kicker">Notices</p><h1>' + okCount + " of " + SRC_ORDER.length + " sources readable</h1>" +
-      '<p class="muted">' + (U.updated ? "Last check " + when(U.updated) + "." : "No check has run yet.") + "</p></div></div>";
+    var html = '<div class="page-head"><div><p class="kicker">Notices</p><h1>' + okCount + " of " + SRC_ORDER.length + " official sources readable</h1>" +
+      '<p class="muted">' + (U.updated ? "Last scheduled check " + when(U.updated) + "." : "No check has run yet.") + " Only official pages are read: ICAI, the Income Tax e-filing portal, CBIC and MCA.</p></div></div>";
     html += '<div class="vsearch forms-search"><input id="uq" type="search" placeholder="Search a notice or a notification number" aria-label="Search notices" value="' + esc(UQ) + '"></div>';
     html += '<div class="card src-line">' + SRC_ORDER.map(function (k) {
       var src = U.sources[k] || {};
@@ -1303,9 +1347,10 @@
       var kept = items.filter(function (i) { return i.source === k; }).length;
       var detail;
       if (st.ok) detail = kept + (kept === 1 ? " notice" : " notices") + (src.newest ? " · newest " + dNice(src.newest) : "");
+      else if (st.manual) detail = "Manual · " + (kept ? kept + " kept from " + when(src.lastOk || src.checked) : "open it yourself");
       else if (src.status === "unreadable") detail = kept ? kept + " kept from " + when(src.lastOk || src.checked) : "no earlier list saved";
       else detail = src.why || "open it yourself";
-      return '<div class="src-row">' + sourceDot(st.ok ? "ok" : (st.manual ? "man" : "bad")) +
+      return '<div class="src-row">' + sourceDot(st.manual ? "manual" : st.ok ? "ok" : "bad") +
         "<b>" + esc(SRC_NAME[k]) + "</b>" +
         '<span class="src-row-st" title="' + esc(detail) + '">' + esc(detail) + "</span>" +
         (k === "itd" ? '<button class="btn xs ghost" data-act="live-itd">Check now</button>' : "") +
@@ -1329,7 +1374,6 @@
       var nsel = rows.filter(function (x) { return x.id === USEL; })[0] || rows[0];
       USEL = nsel.id;
       html += '<div class="vac-detail">' + noticeDetail(nsel) + "</div>";
-      html += pickList(rows, nsel.id, "upick", "All circulars", "notice");
     }
     return html;
   }
@@ -1394,19 +1438,18 @@
   var MODE_LABEL = { scheduled: "Scheduled", "scheduled+live": "Scheduled + in-app", manual: "Manual" };
   function viewSources() {
     var list = sourceCatalog();
-    var html = '<div class="page-head"><div><p class="kicker">Sources</p><h1>What Nerd reads</h1></div></div>';
-    html += '<details class="fold"><summary>How updating works</summary>' +
-      '<p class="muted small" style="padding:0 12px 10px">A GitHub Action runs four times a day (7:30 am, 1:30 pm, 7:30 pm, 1:30 am IST) and writes the two data files. Scheduler runs can be late or fail, so treat those times as about. Re-reading this page refreshes the data files, not the source. Income Tax is the only source the app reads itself, when you tap Check now.</p></details>';
+    var html = '<div class="page-head"><div><p class="kicker">Sources</p><h1>What Nerd reads, and how</h1>' +
+      '<p class="muted">Every source in one place, with how it updates and when it was last read.</p></div></div>';
+    html += '<div class="card note"><p><b>How updating works.</b> A GitHub Action runs four times a day (7:30 am, 1:30 pm, 7:30 pm, 1:30 am IST) and writes the two data files. GitHub\'s scheduler can run late, and a run can fail, so treat those times as "about". While this page is open it re-reads the data files every few minutes: that is a refresh of what the checker last wrote, not a new read of the source. Income Tax is the one source this app can read itself, and only when you tap Check now.</p></div>';
     html += '<div class="table-wrap"><table class="table"><thead><tr><th>Source</th><th>How it updates</th><th>Last read</th><th>Status</th><th></th></tr></thead><tbody>' +
       list.map(function (s) {
-        return "<tr><td><b>" + esc(s.name) + "</b><br><span class=\"muted small\">" + esc(clip(s.gives, 54)) + "</span></td>" +
-          '<td><span class="pill ' + (s.mode === "manual" ? "manual" : "auto") + '" title="' + esc(s.detail || "") + '">' + MODE_LABEL[s.mode] + "</span></td>" +
+        return "<tr><td><b>" + esc(s.name) + "</b><br><span class=\"muted small\">" + esc(s.gives) + "</span></td>" +
+          '<td><span class="pill ' + (s.mode === "manual" ? "manual" : "auto") + '">' + MODE_LABEL[s.mode] + "</span><br><span class=\"muted small\">" + esc(s.detail) + "</span></td>" +
           "<td>" + (s.at ? esc((s.ok ? "read " : "tried ") + rel(s.at)) : "—") + "</td>" +
           '<td><span class="status ' + (s.ok ? "ok" : "bad") + '">' + esc(s.statusText || (s.ok ? "Working" : "Manual")) + "</span></td>" +
           '<td><a class="link" href="' + esc(s.link || "#") + '"' + (String(s.link).indexOf("http") === 0 ? ' target="_blank" rel="noopener noreferrer"' : "") + ">Open</a></td></tr>";
       }).join("") + "</tbody></table></div>";
-    html += '<details class="fold"><summary>What would make it faster</summary>' +
-      '<p class="muted small" style="padding:0 12px 10px">None of these sources pushes an update, so nothing can arrive the second it is published. A faster schedule is possible and it is your call. Phone notifications need a small server.</p></details>';
+    html += '<div class="card note"><p><b>What would make it faster.</b> There is no push or webhook from any of these sources, so nothing can arrive the second it is published. A faster schedule is possible, but it is your call and it does not guarantee a maximum delay. True phone notifications need a small server that watches the sources and holds your device subscription.</p></div>';
     return html;
   }
 
@@ -1730,25 +1773,25 @@
     });
   }
   function viewTools() {
-    var html = '<div class="page-head"><div><p class="kicker">Tools</p><h1>Calculators and forms</h1></div></div>';
+    var html = '<div class="page-head"><div><p class="kicker">Tools</p><h1>Calculators and forms</h1>' +
+      '<p class="muted">Seven calculators a CA uses in a report, and the forms and schedules they point back to. Each calculator names the rule it follows, the year it applies to, and the source; where the law leaves room for judgement it says so instead of picking a number.</p></div></div>';
     html += '<div class="section-head"><h2>Calculators</h2><span class="muted small">Seven</span></div>';
     html += '<div class="cards tools-grid">' + CALCS.map(function (c) {
       return '<article class="card tool" data-act="calc" data-id="' + esc(c.id) + '" role="button" tabindex="0">' +
         '<h3 class="job-title">' + esc(c.name) + "</h3>" +
-        '<p class="muted small">' + esc(clip(c.blurb, 84)) + "</p>" +
-        '<p class="muted small"><b>' + esc(c.fy) + "</b></p></article>";
+        '<p class="muted small">' + esc(c.blurb) + "</p>" +
+        '<p class="muted small"><b>' + esc(c.fy) + "</b> · " + esc(c.src) + "</p></article>";
     }).join("") + "</div>";
     html += '<div class="section-head"><h2>Forms and schedules</h2><span class="muted small">Companies Act 2013 and Income-tax Act 2025</span></div>';
     html += '<div class="cards tools-grid"><article class="card tool" data-act="forms" role="button" tabindex="0">' +
       '<h3 class="job-title">Forms</h3>' +
-      '<p class="muted small">241 Companies Act forms, 199 income-tax forms. Searchable.</p>' +
-      '<p class="muted small"><b>MCA and Income Tax</b></p></article>' +
+      '<p class="muted small">Every Companies Act 2013 form, chapter by chapter, and the Income-tax Act 2025 forms with the 1961 number beside them. Each form links to its own page on MCA, or to the official list it sits on. Searchable.</p>' +
+      '<p class="muted small"><b>241 Companies Act forms, 199 income-tax forms</b> · MCA and the Income-tax Department, checked 19 December 2026</p></article>' +
       '<a class="card tool tool-a" href="' + SCHED3_URL + '" target="_blank" rel="noopener noreferrer">' +
       '<h3 class="job-title">Schedule III</h3>' +
-      '<p class="muted small">Balance sheet, profit and loss and notes format, section 129. Three divisions.</p>' +
-      '<p class="muted small"><b>Companies Act 2013</b></p></a></div>';
-    html += '<details class="fold"><summary>Where the rates come from</summary>' +
-      '<p class="muted small" style="padding:0 12px 10px">Checked against official sources on 18 December 2026: the Income Tax Department, CBIC and the India Code text of the Companies Act. Materiality follows SA 320, which sets no percentage. Nothing is filed for you; every figure is worked out on this device.</p></details>';
+      '<p class="muted small">The format a company\'s balance sheet, profit and loss and notes have to follow, under section 129 of the Companies Act 2013, with its three divisions. Opens the text on India Code.</p>' +
+      '<p class="muted small"><b>Companies Act 2013</b> · Schedule III, India Code</p></a></div>';
+    html += '<div class="card note"><p><b>On the rates.</b> The GST structure, the tax audit limits in section 63, the TDS rates and thresholds in section 393, the rounding rule in section 516, the Schedule II useful lives and the Schedule III rounding levels were all checked against official sources on 18 December 2026: the Income Tax Department, CBIC and the India Code text of the Companies Act. Materiality follows SA 320, which sets no percentage. Nothing here is filed for you; every figure is worked out on this device.</p></div>';
     return html;
   }
 
@@ -1852,21 +1895,21 @@
     return '<a class="form-link list" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(label) + " \u2197</a>";
   }
   function formsWhere() {
-    return '<details class="fold forms-where"><summary>Where the forms live</summary>' +
-      '<p class="muted small" style="padding:0 12px 4px">A form with its own page on MCA is linked as the form page. A form with none links to the official list it sits on, and says so.</p>' +
-      '<p class="muted small" style="padding:0 12px 10px"><a class="link-inline" href="' + esc(ITD_2025) + '" target="_blank" rel="noopener noreferrer">2025 Act list</a> · <a class="link-inline" href="' + esc(ITD_1961) + '" target="_blank" rel="noopener noreferrer">1961 Act list</a> · <a class="link-inline" href="' + esc(MCA_LIST) + '" target="_blank" rel="noopener noreferrer">MCA e-Filing list</a>. All opened 19 December 2026.</p></details>';
+    return '<div class="card note forms-where"><p><b>Where the forms live.</b> A form with its own page on MCA is linked as <i>Form page on MCA</i>; a form that has none links to the official list it sits on and says so, so a direct link never looks like a list link.</p>' +
+      '<p class="muted small">Income-tax forms: <a class="link-inline" href="' + esc(ITD_2025) + '" target="_blank" rel="noopener noreferrer">2025 Act list, with SAHAJ and the new numbers</a> first, then <a class="link-inline" href="' + esc(ITD_1961) + '" target="_blank" rel="noopener noreferrer">1961 Act list, where the familiar ITR numbers live</a>. Companies Act: <a class="link-inline" href="' + esc(MCA_LIST) + '" target="_blank" rel="noopener noreferrer">MCA Company e-Filing list</a>. Every one of these was opened on 19 December 2026.</p></div>';
   }
   function sched3Card() {
     return '<div class="card sched"><p class="sched-kicker">Schedule III \u00b7 section 129</p>' +
-      '<h3>Schedule III: financial statements</h3>' +
-      '<p class="muted small">The format for the balance sheet, profit and loss and notes.</p>' +
+      '<h3>Schedule III to the Companies Act 2013: financial statements</h3>' +
+      '<p class="muted small">The format a company\'s balance sheet, statement of profit and loss and notes have to follow. It is a schedule to the Companies Act 2013, not to the Income-tax Act.</p>' +
       '<div class="sched-div">' +
       '<div><b>Division I</b><span>Companies whose accounts follow the Accounting Standards (Companies (Accounting Standards) Rules, 2006).</span></div>' +
       '<div><b>Division II</b><span>Companies whose accounts follow Ind AS (Companies (Indian Accounting Standards) Rules, 2015).</span></div>' +
       '<div><b>Division III</b><span>NBFCs whose accounts follow Ind AS.</span></div>' +
       '</div>' +
       '<div class="item-actions"><a class="btn sm ghost" href="' + esc(SCHED3_URL) + '" target="_blank" rel="noopener noreferrer">Schedule III text, India Code \u2197</a>' +
-      '<a class="btn sm ghost" href="' + esc(MCA_EBOOK) + '" target="_blank" rel="noopener noreferrer">MCA e-book \u2197</a></div></div>';
+      '<a class="btn sm ghost" href="' + esc(MCA_EBOOK) + '" target="_blank" rel="noopener noreferrer">MCA e-book \u2197</a></div>' +
+      '<p class="muted small">Source: the India Code schedule file for the Companies Act 2013, which opens on Schedule III (see section 129). The MCA e-book is the Ministry\'s own copy of the Act and its rules if that file does not open.</p></div>';
   }
 
   var FORMS = { loaded: false, busy: false, error: "", companies: null, income: null };
@@ -1926,7 +1969,8 @@
   function viewForms() {
     loadForms();
     var html = '<div class="page-head"><div><p class="kicker">Tools</p><h1>Forms</h1>' +
-      '<p class="muted">As MCA and Income Tax publish them.</p></div></div>';
+      '<p class="muted">Every Companies Act 2013 form, chapter by chapter, and the Income-tax Act 2025 forms with the 1961 number beside them. ' +
+      "Names, rules and sections are as the MCA and the Income-tax Department publish them. Nothing here carries a due date; check the form itself for that.</p></div></div>";
     if (!FORMS.loaded) {
       if (FORMS.error) {
         html += '<div class="card note"><p><b>The forms list did not load.</b> ' + esc(FORMS.error) +
@@ -2024,12 +2068,20 @@
             f.status ? '<div class="form-flag">' + esc(f.status) + "</div>" : "", itdLink(ITD_1961, "1961 Act forms list"));
         }).join("") + "</div></details>";
     }
-    html += '<details class="fold"><summary>Where this comes from</summary>' +
-      '<p class="muted small" style="padding:0 12px 10px">Companies Act forms from MCA\'s own lists and the rules text. Income-tax forms from the Income-tax Act 2025 and the Income-tax Rules 2026, with the 1961 number kept for recognition. An entry Nerd could not confirm is marked, not dropped.</p></details>';
+    html += '<div class="card note"><p><b>Where this comes from.</b> The Companies Act forms are from MCA\'s own form lists and the rules text, chapter by chapter. ' +
+      "The income-tax forms are from the Income-tax Act 2025 and the Income-tax Rules 2026, with the 1961 number kept for recognition. " +
+      "An entry Nerd could not confirm is marked rather than dropped. Nothing here is a due date or a filing service.</p></div>";
     return html;
   }
 
   /* ---------- Settings ---------- */
+  function attemptsNote() {
+    var capped = CO.filter(function (c) { return eligInfo(c).cap !== null; });
+    if (!capped.length) return "No firm has a limit set yet. Add one on a company's page.";
+    if (S.attempts.g1 === "" && S.attempts.g2 === "") return capped.length + (capped.length === 1 ? " firm has" : " firms have") + " a limit, but your attempts are not set, so none can be checked.";
+    var bad = capped.filter(function (c) { return eligInfo(c).bad; }).length;
+    return bad + " of " + capped.length + (capped.length === 1 ? " firm with a limit is" : " firms with a limit are") + " flagged as not eligible.";
+  }
   function viewSettings() {
     var bytes = 0;
     try { bytes = (localStorage.getItem(STORE) || "").length; } catch (e) {}
@@ -2043,11 +2095,11 @@
       '<label class="field"><span>Extra vacancy feed (optional)</span><input id="setFeed" type="url" inputmode="url" placeholder="https://raw.githubusercontent.com/…/jobs.json" value="' + esc(S.feedUrl) + '"></label>' +
       '<p class="muted small" id="feedNote">' + (S.feedUrl ? "Feed saved." : "Not set. The app reads jobs.json from this site.") + "</p></div>" +
       '<div class="card"><h3>Your CA Inter attempts</h3>' +
-      '<div class="co-add two" style="margin-top:6px">' +
-      '<label class="field" style="margin:0"><span>Group 1</span><input id="setG1" type="number" min="0" step="1" inputmode="numeric" value="' + (myAttempts().g1 || "") + '"></label>' +
-      '<label class="field" style="margin:0"><span>Group 2</span><input id="setG2" type="number" min="0" step="1" inputmode="numeric" value="' + (myAttempts().g2 || "") + '"></label>' +
-      "</div>" +
-      '<p class="muted small" id="attemptNote">Used to flag a firm whose cap you are over. Set each firm\'s cap in its own panel.</p></div>' +
+      '<div class="field-row">' +
+      '<label class="field"><span>Group 1 attempts</span><input id="setAtt1" type="number" min="0" max="9" inputmode="numeric" value="' + esc(S.attempts.g1) + '"></label>' +
+      '<label class="field"><span>Group 2 attempts</span><input id="setAtt2" type="number" min="0" max="9" inputmode="numeric" value="' + esc(S.attempts.g2) + '"></label></div>' +
+      '<p class="muted small">' + attemptsNote() + "</p>" +
+      '<p class="muted small">Some firms cap the attempts they accept. Nerd compares your numbers with each firm\'s limit and flags the firms you have passed. It never hides them. Saved in this browser only.</p></div>' +
       '<div class="card"><h3>Appearance</h3>' +
       '<p class="muted small">Auto follows your phone.</p>' +
       '<div class="seg sm" role="group" aria-label="Theme">' +
@@ -2056,10 +2108,10 @@
       }).join("") + "</div></div>" +
       '<div class="card"><h3>Undo and resets</h3>' +
       '<p class="muted small">' + (UNDO
-        ? "Last change: " + esc(UNDO.label) + " · " + rel(UNDO.at) + "."
-        : "No change to undo yet.") + "</p>" +
+        ? "Last change: " + esc(UNDO.label) + " · " + rel(UNDO.at) + ". You can put it back."
+        : "No change to undo yet. Every change you make here can be undone.") + "</p>" +
       '<div class="item-actions">' +
-      '<button class="btn sm ghost" data-act="clear-checks"' + (checkedCount() ? "" : " disabled") + ">" +
+      '<button class="btn sm' + (checkedCount() ? "" : " ghost") + '" data-act="clear-checks"' + (checkedCount() ? "" : " disabled") + ">" +
       (checkedCount() ? "Clear all " + checkedCount() + (checkedCount() === 1 ? " check mark" : " check marks") : "No check marks to clear") + "</button>" +
       '<button class="btn sm ghost" data-act="undo-last"' + (UNDO ? "" : " disabled") + ">Undo last change</button></div>" +
       (CLEARASK && checkedCount()
@@ -2069,12 +2121,12 @@
         : "") +
       '<p class="muted small">The check mark is only a tally of what you have looked at. Clearing it changes nothing else.</p></div>' +
       '<div class="card" id="dataCard"><h3>Your data</h3>' +
-      '<p class="muted small">Saved in this browser only.' + (bytes ? " " + Math.round(bytes / 1024) + " KB." : "") + "</p>" +
+      '<p class="muted small">Checks, statuses, notes, follow-up dates and your own vacancies are saved in this browser only.' + (bytes ? " " + Math.round(bytes / 1024) + " KB stored." : "") + "</p>" +
       '<div class="item-actions"><button class="btn sm" data-act="backup-download">Download backup (.json)</button>' +
       '<button class="btn sm ghost" data-act="backup-import">Import backup (.json)</button>' +
       '<button class="btn sm ghost" data-act="export-csv">Export a spreadsheet (.csv)</button></div>' +
       '<input id="backupFile" type="file" accept=".json,application/json" hidden>' +
-      '<p class="muted small">Keep it before changing phones.</p>' +
+      '<p class="muted small">The file holds your checks, statuses, notes, follow-up dates, shortlist and your own vacancies. Keep it somewhere safe before changing phones.</p>' +
       '<details class="adv"><summary>Paste a backup instead</summary>' +
       '<div class="item-actions"><button class="btn sm ghost" data-act="backup">Show backup text</button>' +
       '<button class="btn sm ghost" data-act="restore">Restore from text</button></div>' +
@@ -2085,13 +2137,13 @@
             return '<li><a href="' + esc(w.url) + '" target="_blank" rel="noopener noreferrer">' + esc(w.name) + " ↗</a> " + esc(w.desc || "") + "</li>";
           }).join("") + "</ul></div>"
         : "") +
-      '<details class="fold"><summary>What Nerd can and cannot do</summary><ul class="list" style="padding:0 12px 10px">' +
+      '<div class="card"><h3>What Nerd can and cannot do</h3><ul class="list">' +
       "<li>" + companyReaderCount() + " of the " + CO.length + " careers pages have a reader that has been tested against the live site. The rest open in your browser and you mark them yourself.</li>" +
       "<li>ICAI's board is read on the same schedule. It is open to anyone, so entries that cannot be read as a clean row are marked and kept out of the main list.</li>" +
       "<li>GST and MCA cannot be read by a scheduled job. When a read fails, the last list is kept with its dates and labelled.</li>" +
       "<li>Nothing is sent to any company from here. You apply yourself.</li>" +
       "<li>Data version " + esc(DATA.updated || "") + ". App data lives in this browser, so use a backup before changing phones.</li>" +
-      "</ul></details>" +
+      "</ul></div>" +
       '<p class="muted small center">Sources: company careers pages, ICAI, Income Tax, CBIC, MCA.</p>';
   }
 
@@ -2112,6 +2164,7 @@
     var url = careersUrl(c);
     var st = S.status[id] || "";
     var html = '<p class="muted small">' + esc(c.city) + (c.salary ? " · " + esc(c.salary) : "") + " · " + esc(typeLabel(c)) + "</p>" +
+      eligBanner(c) +
       (c.careersNote ? '<p class="job-meta">' + esc(c.careersNote) + "</p>" : "") +
       (c.note ? '<p class="job-meta">' + esc(c.note) + "</p>" : "") +
       '<p class="muted small">Last checked: ' + (lastCheck(c) ? rel(lastCheck(c)) : "never") + "</p>" +
@@ -2120,13 +2173,10 @@
       '<button class="btn sm ghost" data-act="check" data-id="' + id + '">Mark checked</button></div>' +
       '<p class="micro">Where you stand</p><div class="seg sm wrap">' +
       STATUS_LIST.map(function (s) { return '<button aria-selected="' + (st === s) + '" data-act="status" data-id="' + id + '" data-status="' + s + '">' + STATUS_LABEL[s] + "</button>"; }).join("") + "</div>" +
-      appliedBlock(id, "c") +
-      replyBlock(id, "c") +
-      '<label class="field"><span>Follow up on</span><input id="cfollow" type="date" value="' + esc(S.followup[id] || "") + '"></label>' +
-      interviewBlock(id, "c") +
-      capBlock(id, "c") +
-      '<label class="field"><span>Note</span><textarea id="cNote" class="ta" rows="3" placeholder="Referral, what they said">' + esc(S.notes[id] || "") + "</textarea></label>" +
       '<label class="field"><span>Careers link</span><input id="cUrl" type="url" inputmode="url" value="' + esc(url) + '" placeholder="https://"></label>' +
+      '<label class="field"><span>Note</span><textarea id="cNote" class="ta" rows="3" placeholder="Recruiter, referral, what they said">' + esc(S.notes[id] || "") + "</textarea></label>" +
+      '<label class="field"><span>Follow up on (optional)</span><input id="cfollow" type="date" value="' + esc(S.followup[id] || "") + '"></label>' +
+      trackFields(id, "c") +
       '<button class="btn wide" data-act="save-company" data-id="' + id + '">Save</button>';
     openDrawer(c.name, html);
   }
@@ -2174,7 +2224,8 @@
     /* The time the checker last read the sources. A page load only re-reads the
        two data files, so it must not be shown as fresh data. */
     var at = ms(J.updated);
-    var failed = (U.sources.gst || {}).status === "unreadable";
+    /* Only a source a scheduled job should be able to read counts as a failure. */
+    var failed = (U.sources.itd || {}).status === "unreadable" || (U.sources.icai || {}).status === "unreadable";
     el.className = "fresh" + (!online ? " offline" : failed ? " warn" : "");
     if (!online) {
       el.textContent = "Offline · saved data" + (at ? " from " + rel(at) : "");
@@ -2336,6 +2387,7 @@
     var before = S.checks[id];
     var name = (BY_ID[id] || {}).name || "Company";
     pushUndo("marked " + name + " checked");
+    var mine = UNDO;
     S.checks[id] = Date.now();
     save();
     render();
@@ -2343,72 +2395,14 @@
       label: "Undo",
       fn: function () {
         if (before) S.checks[id] = before; else delete S.checks[id];
-        /* The check is back the way it was, so there is nothing left to undo:
-           otherwise Settings keeps offering to undo a change that never stuck. */
-        UNDO = null;
-        saveUndo();
+        /* This is the same step Settings offers to put back, so drop it, or the
+           banner there keeps saying "Last change: marked ... checked" after it is undone. */
+        if (UNDO === mine) { UNDO = null; saveUndo(); }
         save();
         render();
         toast("Undone");
       }
     });
-  }
-  /* Reads the applied date and email out of whichever panel is open. */
-  function saveApplied(id, pre) {
-    var d = ($("#" + pre + "Applied") || {}).value || "";
-    var to = (($("#" + pre + "AppliedTo") || {}).value || "").trim();
-    S.applied = S.applied || {};
-    if (d || to) S.applied[id] = { date: d, to: to };
-    else delete S.applied[id];
-  }
-  function saveCap(id, pre) {
-    var max = Number((($("#" + pre + "Cap") || {}).value || "").replace(/[^0-9]/g, ""));
-    var req = (($("#" + pre + "Req") || {}).value || "").trim();
-    S.caps = S.caps || {};
-    if (max || req) S.caps[id] = { max: max || 0, req: req };
-    else delete S.caps[id];
-  }
-  function logEntry(kind, id, pre) {
-    var isReply = kind === "reply";
-    var dateEl = $("#" + pre + (isReply ? "ReplyDate" : "IntDate"));
-    var noteEl = $("#" + pre + (isReply ? "ReplyNote" : "IntNote"));
-    var note = noteEl ? String(noteEl.value || "").trim() : "";
-    if (!note) { toast(isReply ? "Write what they said first" : "Write the note first"); return; }
-    var date = (dateEl && dateEl.value) || new Date().toISOString().slice(0, 10);
-    var name = (BY_ID[id] || {}).name || "the company";
-    pushUndo((isReply ? "logged a reply for " : "logged an interview at ") + name);
-    var box = isReply ? "replies" : "interviews";
-    S[box] = S[box] || {};
-    S[box][id] = (S[box][id] || []).concat([{ date: date, note: note, at: Date.now() }]);
-    save();
-    var inDrawer = !$("#drawer").hidden;
-    render();
-    if (inDrawer) companySheet(id);
-    toast(isReply ? "Reply logged" : "Interview logged");
-  }
-  function dropEntry(kind, id, t) {
-    var box = kind === "reply" ? "replies" : "interviews";
-    var date = t.getAttribute("data-date");
-    var note = t.getAttribute("data-note");
-    var list = (S[box] || {})[id] || [];
-    var hit = -1;
-    list.forEach(function (r, i) { if (hit < 0 && r.date === date && r.note === note) hit = i; });
-    if (hit < 0) return;
-    pushUndo((kind === "reply" ? "removed a reply for " : "removed an interview note for ") + ((BY_ID[id] || {}).name || "the company"));
-    list.splice(hit, 1);
-    S[box][id] = list;
-    save();
-    var inDrawer = !$("#drawer").hidden;
-    render();
-    if (inDrawer) companySheet(id);
-    toast(kind === "reply" ? "Reply removed" : "Note removed");
-  }
-  /* A phone has no rail: after picking from the list, the open item is above,
-     so bring it into view instead of leaving the reader in the list. */
-  function jumpToDetail(keepY) {
-    var d = $(".vac-detail");
-    if (d && window.innerWidth < 900) { d.scrollIntoView({ block: "start" }); return; }
-    window.scrollTo(0, keepY);
   }
   function onClick(e) {
     var t = e.target.closest("[data-act]");
@@ -2449,14 +2443,14 @@
         USEL = id;
         var ky = window.scrollY;
         render();
-        jumpToDetail(ky);
+        window.scrollTo(0, ky);
         return;
       }
       case "vpick": {
         VSEL = id;
         var keepY = window.scrollY;
         render();
-        jumpToDetail(keepY);
+        window.scrollTo(0, keepY);
         return;
       }
       case "undo-last": undoLast(); return;
@@ -2504,23 +2498,42 @@
       }
       case "save-company-panel": {
         pushUndo("saved the notes on " + ((BY_ID[id] || {}).name || "the company"));
-        var pu = ($("#coUrl") || {}).value || "";
-        var pn = ($("#coNote") || {}).value || "";
-        var pf = ($("#coFollow") || {}).value || "";
-        if (pu.trim()) S.careers[id] = pu.trim(); else delete S.careers[id];
-        if (pn.trim()) S.notes[id] = pn.trim(); else delete S.notes[id];
-        if (pf) S.followup[id] = pf; else delete S.followup[id];
-        saveApplied(id, "co");
-        saveCap(id, "co");
+        persistAll(id);
         save();
         render();
         toast("Saved");
         return;
       }
-      case "add-reply": logEntry("reply", id, $("#drawer").hidden ? "co" : "c"); return;
-      case "add-interview": logEntry("interview", id, $("#drawer").hidden ? "co" : "c"); return;
-      case "del-reply": dropEntry("reply", id, t); return;
-      case "del-interview": dropEntry("interview", id, t); return;
+      case "log-add": {
+        var kind = t.getAttribute("data-kind") === "interviews" ? "interviews" : "replies";
+        var lp = formPrefix();
+        var dEl = $("#" + lp + (kind === "replies" ? "RepDate" : "IntDate")), xEl = $("#" + lp + (kind === "replies" ? "RepText" : "IntText"));
+        var txt = xEl ? xEl.value.trim() : "";
+        if (!txt) { toast("Write something first"); return; }
+        var dt = (dEl && dEl.value) || todayISO();
+        pushUndo("added " + (kind === "replies" ? "a reply" : "an interview note") + " for " + ((BY_ID[id] || {}).name || "the company"));
+        reopenAfter(id, function () {
+          persistAll(id);
+          S[kind][id] = logOf(S[kind], id).concat([{ date: dt, text: txt }]);
+          save(); render();
+        });
+        toast(kind === "replies" ? "Reply added" : "Note added");
+        return;
+      }
+      case "log-del": {
+        var dk = t.getAttribute("data-kind") === "interviews" ? "interviews" : "replies";
+        var di = Number(t.getAttribute("data-i"));
+        pushUndo("removed " + (dk === "replies" ? "a reply" : "an interview note") + " from " + ((BY_ID[id] || {}).name || "the company"));
+        reopenAfter(id, function () {
+          persistAll(id);
+          var arr = logOf(S[dk], id).slice();
+          arr.splice(di, 1);
+          if (arr.length) S[dk][id] = arr; else delete S[dk][id];
+          save(); render();
+        });
+        toast("Removed", { label: "Undo", fn: undoLast });
+        return;
+      }
       case "open-careers": S.checks[id] = Date.now(); save(); return;
       case "check": markChecked(id); if (!$("#drawer").hidden) companySheet(id); return;
       case "status": {
@@ -2542,14 +2555,7 @@
       }
       case "save-company": {
         pushUndo("saved the notes on " + ((BY_ID[id] || {}).name || "the company"));
-        var u = ($("#cUrl") || {}).value || "";
-        var n = ($("#cNote") || {}).value || "";
-        var fu = ($("#cfollow") || {}).value || "";
-        if (u.trim()) S.careers[id] = u.trim(); else delete S.careers[id];
-        if (n.trim()) S.notes[id] = n.trim(); else delete S.notes[id];
-        if (fu) S.followup[id] = fu; else delete S.followup[id];
-        saveApplied(id, "c");
-        saveCap(id, "c");
+        persistAll(id);
         save(); closeDrawer(); render(); toast("Saved"); return;
       }
       case "open-job": {
@@ -2655,6 +2661,7 @@
     if (!p || typeof p !== "object") throw new Error("not an object");
     pushUndo("restored a backup");
     Object.keys(DEFAULTS).forEach(function (k) { if (p[k] !== undefined) S[k] = p[k]; });
+    normState();
     save(); render();
   }
   function saveRestore() {
@@ -2667,17 +2674,16 @@
   function bindSettings() {
     var iv = $("#setInterval");
     if (iv) iv.addEventListener("change", function () { S.interval = Number(this.value); save(); render(); toast("Re-check every " + S.interval + " days"); });
+    ["1", "2"].forEach(function (n) {
+      var el = $("#setAtt" + n);
+      if (el) el.addEventListener("change", function () {
+        var v = this.value.trim();
+        S.attempts["g" + n] = v === "" ? "" : String(Math.max(0, Math.min(9, parseInt(v, 10) || 0)));
+        save(); render();
+      });
+    });
     var fd = $("#setFeed");
     if (fd) fd.addEventListener("change", function () { S.feedUrl = this.value.trim(); save(); loadFeeds(); render(); });
-    var g1 = $("#setG1"), g2 = $("#setG2");
-    function saveAttempts() {
-      S.attempts = { g1: Number((g1 && g1.value) || 0) || 0, g2: Number((g2 && g2.value) || 0) || 0 };
-      save();
-      var n = $("#attemptNote");
-      if (n) n.textContent = "Saved. Firms with a lower cap are flagged in Companies.";
-    }
-    if (g1) g1.addEventListener("change", saveAttempts);
-    if (g2) g2.addEventListener("change", saveAttempts);
     var sr = $("#saveRestore");
     if (sr) sr.addEventListener("click", saveRestore);
     var bf = $("#backupFile");
@@ -2710,6 +2716,7 @@
   var deferredInstall = null;
   function boot() {
     applyTheme();
+    var openedAtRoot = !location.hash;
     if (!location.hash) location.hash = "#/today";
     document.addEventListener("click", onClick);
     document.addEventListener("change", function (e) {
@@ -2778,13 +2785,82 @@
     var hint = $("#installHint");
     if (hint) hint.textContent = standalone ? "Nerd is installed on this device." : /iphone|ipad|ipod/i.test(navigator.userAgent) ? "On iPhone or iPad: open this page in Safari, Share, then Add to Home Screen." : "Install Nerd so it opens like an app and works offline.";
     render();
+    initLanding(openedAtRoot);
     loadFeeds();
     scheduleRefresh();
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
     }
   }
+  /* Opening screen. Shows when the app is opened at its root, never on a tab
+     switch or a deep link, and never again once entered. */
+  function initLanding(show) {
+    var el = document.getElementById("landing");
+    if (!el) return;
+    if (!show) { el.classList.add("is-gone"); return; }
+    var enter = document.getElementById("landing-enter");
+    function dismiss() {
+      el.classList.add("is-gone");
+      el.setAttribute("aria-hidden", "true");
+      var v = document.getElementById("view");
+      if (v) v.focus({ preventScroll: true });
+    }
+    if (enter) enter.addEventListener("click", dismiss);
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" || e.key === "Enter") dismiss();
+    });
+    if (enter) enter.focus({ preventScroll: true });
+  }
+
+  /* ---------- Small boxes with a More link ----------
+     Every box shows its heading and one key line at rest. The rest of its
+     content sits behind a small More link on the right of the heading, which
+     expands the box in place. Which boxes are open is kept per box key, so the
+     state survives a tab switch and a reload. */
+  var BOXES = (S.boxes && typeof S.boxes === "object") ? S.boxes : (S.boxes = {});
+  function applyBoxes() {
+    var route = routeName();
+    var boxes = document.querySelectorAll(".view .card:not(.job-open), .view .crow, .view .co-panel, .view .src-card, .view .fold");
+    Array.prototype.forEach.call(boxes, function (box, i) {
+      if (box.getAttribute("data-boxed")) return;
+      var kids = Array.prototype.filter.call(box.children, function (k) {
+        return !(k.tagName === "BUTTON" && k.classList.contains("more-link"));
+      });
+      if (kids.length < 2) return;
+      var key = route + ":" + (box.getAttribute("data-key") || i);
+      var keep = kids.length >= 3 ? 2 : 1;
+      var wrap = document.createElement("div");
+      wrap.className = "more-body";
+      kids.slice(keep).forEach(function (k) { wrap.appendChild(k); });
+      box.appendChild(wrap);
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "more-link";
+      btn.setAttribute("data-box-key", key);
+      var open = !!BOXES[key];
+      btn.textContent = open ? "Less" : "More";
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      btn.setAttribute("aria-label", (open ? "Show less" : "Show more") + " in this box");
+      box.appendChild(btn);
+      if (!open) box.classList.add("is-collapsed");
+      box.setAttribute("data-boxed", "1");
+      ["mousedown", "pointerdown", "keydown"].forEach(function (ev) {
+        btn.addEventListener(ev, function (e) { e.stopPropagation(); });
+      });
+      btn.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var nowOpen = !BOXES[key];
+        BOXES[key] = nowOpen;
+        save();
+        box.classList.toggle("is-collapsed", !nowOpen);
+        btn.textContent = nowOpen ? "Less" : "More";
+        btn.setAttribute("aria-expanded", nowOpen ? "true" : "false");
+        btn.setAttribute("aria-label", (nowOpen ? "Show less" : "Show more") + " in this box");
+      });
+    });
+  }
   var origRender = render;
-  render = function () { origRender(); if (routeName() === "settings") bindSettings(); };
+  render = function () { origRender(); applyBoxes(); if (routeName() === "settings") bindSettings(); };
   boot();
 })();

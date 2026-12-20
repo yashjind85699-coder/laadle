@@ -1,9 +1,10 @@
 /* Nerd service worker: the app shell is cached, the data files are always fresh. */
-var CACHE = "nerd-v67";
+var CACHE = "nerd-v65";
 var SHELL = [
   "./", "index.html", "styles.css", "data.js", "app.js", "manifest.json",
   "icons/icon.svg", "icons/icon-180.png", "icons/icon-192.png",
   "icons/icon-512.png", "icons/icon-maskable-512.png",
+  "assets/bg-light.png", "assets/bg-dark.png",
   "assets/logos/aditya-birla-finance.webp",
   "assets/logos/airtel.webp",
   "assets/logos/avery-dennison.webp",
