@@ -1,6 +1,6 @@
 # Nerd
 
-> **Privacy update (cache nerd-v68):** the public site no longer shows a portrait or a full name, and the photo files were removed from the repository. Older notes below that describe the portrait no longer apply.
+> **Privacy update (cache nerd-v69):** the public site no longer shows a portrait or a full name, and the photo files were removed from the repository. Older notes below that describe the portrait no longer apply.
 
 An installable web app for Yash's CA articleship and industrial training search.
 39 Delhi NCR companies, their real careers pages, a to-check list, and a vacancy

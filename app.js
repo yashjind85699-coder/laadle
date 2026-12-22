@@ -2855,7 +2855,7 @@
   var BOXES = (S.boxes && typeof S.boxes === "object") ? S.boxes : (S.boxes = {});
   function applyBoxes() {
     var route = routeName();
-    var boxes = document.querySelectorAll(".view .card:not(.job-open):not(.nudge), .view .co-panel, .view .src-card, .view .fold");
+    var boxes = document.querySelectorAll(".view .card:not(.job-open):not(.nudge):not(.next):not(.note), .view .src-card");
     Array.prototype.forEach.call(boxes, function (box, i) {
       if (box.getAttribute("data-boxed")) return;
       var kids = Array.prototype.filter.call(box.children, function (k) {
