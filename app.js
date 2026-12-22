@@ -2899,4 +2899,8 @@
   var origRender = render;
   render = function () { origRender(); applyBoxes(); if (routeName() === "settings") bindSettings(); };
   boot();
+  /* The header gains a shadow once the page scrolls under it. */
+  window.addEventListener("scroll", function () {
+    document.documentElement.classList.toggle("scrolled", window.scrollY > 6);
+  }, { passive: true });
 })();
