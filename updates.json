@@ -1,9 +1,9 @@
 {
-  "updated": "2026-12-19T08:46:14.824Z",
+  "updated": "2026-12-22T08:50:37.788Z",
   "sources": {
     "gst": {
       "status": "unreadable",
-      "checked": "2026-12-19T08:46:14.824Z",
+      "checked": "2026-12-22T08:50:37.788Z",
       "lastOk": "2026-12-18T09:39:52.898Z",
       "retained": 4,
       "url": "https://taxinformation.cbic.gov.in/",
@@ -13,8 +13,8 @@
     },
     "itd": {
       "status": "ok",
-      "checked": "2026-12-19T08:46:14.824Z",
-      "lastOk": "2026-12-19T08:46:14.824Z",
+      "checked": "2026-12-22T08:50:37.788Z",
+      "lastOk": "2026-12-22T08:50:37.788Z",
       "count": 10,
       "newest": "2026-12-16",
       "url": "https://www.incometax.gov.in/iec/foportal/latest-news?year=2026",
@@ -22,22 +22,31 @@
     },
     "icai": {
       "status": "ok",
-      "checked": "2026-12-19T08:46:14.824Z",
-      "lastOk": "2026-12-19T08:46:14.824Z",
+      "checked": "2026-12-22T08:50:37.788Z",
+      "lastOk": "2026-12-22T08:50:37.788Z",
       "count": 20,
-      "newest": "2026-12-09",
+      "newest": "2026-12-21",
       "url": "https://www.icai.org/category/announcements",
       "note": "ICAI's own Announcements list on icai.org, with each notice's own date and PDF."
     },
     "mca": {
       "status": "manual",
-      "checked": "2026-12-19T08:46:14.824Z",
+      "checked": "2026-12-22T08:50:37.788Z",
       "url": "https://www.mca.gov.in/content/mca/global/en/notifications-tender/circulars.html",
       "note": "Ministry of Corporate Affairs circulars page.",
       "why": "The MCA listing pages build their list in the browser, so a scheduled fetch sees an empty page. Open MCA yourself."
     }
   },
   "items": [
+    {
+      "id": "icai:2026-12-21-Schedule-of-Examinations-May-2027",
+      "source": "icai",
+      "sourceName": "ICAI",
+      "title": "Schedule of Examinations, May 2027",
+      "date": "2026-12-21",
+      "url": "https://resource.cdn.icai.org/95537exam-may27announ.pdf",
+      "seen": "2026-12-22T08:50:37.788Z"
+    },
     {
       "id": "itd:ompanies-claiming-tax-exemption-and-specified-data-centres-vide-Notification-No-",
       "source": "itd",
@@ -337,15 +346,6 @@
       "title": "Opening of Nominations for the 20th ICAI Awards.",
       "date": "2026-10-05",
       "url": "https://www.icai.org/post/cmib-20th-icai-award-2026-27",
-      "seen": "2026-12-19T08:46:14.824Z"
-    },
-    {
-      "id": "icai:rated-Course-on-Information-Technology-and-Soft-Skills-AICITSS-Advanced-IT-test-",
-      "source": "icai",
-      "sourceName": "ICAI",
-      "title": "Invitation for contribution to Question Bank in respect of Advanced Integrated Course on Information Technology and Soft Skills (AICITSS) - Advanced IT test.",
-      "date": "2026-10-01",
-      "url": "https://www.icai.org/post/icai-exam-announcement-01102026",
       "seen": "2026-12-19T08:46:14.824Z"
     }
   ]
