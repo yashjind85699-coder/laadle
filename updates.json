@@ -1,9 +1,9 @@
 {
-  "updated": "2026-12-24T08:52:55.941Z",
+  "updated": "2026-12-24T14:46:18.745Z",
   "sources": {
     "gst": {
       "status": "unreadable",
-      "checked": "2026-12-24T08:52:55.941Z",
+      "checked": "2026-12-24T14:46:18.745Z",
       "lastOk": "2026-12-18T09:39:52.898Z",
       "retained": 4,
       "url": "https://taxinformation.cbic.gov.in/",
@@ -13,8 +13,8 @@
     },
     "itd": {
       "status": "ok",
-      "checked": "2026-12-24T08:52:55.941Z",
-      "lastOk": "2026-12-24T08:52:55.941Z",
+      "checked": "2026-12-24T14:46:18.745Z",
+      "lastOk": "2026-12-24T14:46:18.745Z",
       "count": 10,
       "newest": "2026-12-16",
       "url": "https://www.incometax.gov.in/iec/foportal/latest-news?year=2026",
@@ -22,22 +22,31 @@
     },
     "icai": {
       "status": "ok",
-      "checked": "2026-12-24T08:52:55.941Z",
-      "lastOk": "2026-12-24T08:52:55.941Z",
+      "checked": "2026-12-24T14:46:18.745Z",
+      "lastOk": "2026-12-24T14:46:18.745Z",
       "count": 20,
-      "newest": "2026-12-21",
+      "newest": "2026-12-24",
       "url": "https://www.icai.org/category/announcements",
       "note": "ICAI's own Announcements list on icai.org, with each notice's own date and PDF."
     },
     "mca": {
       "status": "manual",
-      "checked": "2026-12-24T08:52:55.941Z",
+      "checked": "2026-12-24T14:46:18.745Z",
       "url": "https://www.mca.gov.in/content/mca/global/en/notifications-tender/circulars.html",
       "note": "Ministry of Corporate Affairs circulars page.",
       "why": "The MCA listing pages build their list in the browser, so a scheduled fetch sees an empty page. Open MCA yourself."
     }
   },
   "items": [
+    {
+      "id": "icai:2026-12-24-Announcement-regarding-Phase-IV-of-the-Peer-Review-Mandates",
+      "source": "icai",
+      "sourceName": "ICAI",
+      "title": "Announcement regarding Phase IV of the Peer Review Mandates",
+      "date": "2026-12-24",
+      "url": "https://resource.cdn.icai.org/95577prbphase4.pdf",
+      "seen": "2026-12-24T14:46:18.745Z"
+    },
     {
       "id": "icai:2026-12-21-Schedule-of-Examinations-May-2027",
       "source": "icai",
@@ -337,15 +346,6 @@
       "title": "Public Notice inviting claim within 15 days regarding proposed purchase of land admeasuring 558.82 Square Meter (6012.90 Square Feet) situated at Survey No. 90/1/97/1, bearing Plot No. 39, Sw. Baba Mhaiskar Nagar, Dhami Road…",
       "date": "2026-10-05",
       "url": "https://resource.cdn.icai.org/94396pnidc250926.pdf",
-      "seen": "2026-12-19T08:46:14.824Z"
-    },
-    {
-      "id": "icai:2026-10-05-Opening-of-Nominations-for-the-20th-ICAI-Awards-",
-      "source": "icai",
-      "sourceName": "ICAI",
-      "title": "Opening of Nominations for the 20th ICAI Awards.",
-      "date": "2026-10-05",
-      "url": "https://www.icai.org/post/cmib-20th-icai-award-2026-27",
       "seen": "2026-12-19T08:46:14.824Z"
     }
   ]
