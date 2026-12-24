@@ -221,4 +221,56 @@ export async function nirc(url) {
   }));
 }
 
-export const READERS = { lever, recruitee, workable, talentbrew, successfactors, workday, bdoapi, oracle, nirc };
+
+/* ---- more platforms, found by checker/discover.mjs ---- */
+
+/* SmartRecruiters. The company id is in the API path. */
+export function parseSmartRecruiters(data, url) {
+  const list = data && data.content;
+  if (!Array.isArray(list)) throw new Error("not a SmartRecruiters list");
+  const company = (String(url).match(/\/companies\/([^/]+)\//) || [])[1] || "";
+  return list.map((j) => ({
+    title: j.name || "",
+    location: [j.location && j.location.city, j.location && j.location.region, j.location && j.location.country && String(j.location.country).toUpperCase()].filter(Boolean).join(", "),
+    url: company && j.id ? "https://jobs.smartrecruiters.com/" + company + "/" + j.id : ""
+  }));
+}
+export async function smartrecruiters(url) { return parseSmartRecruiters(await get(url, true), url); }
+
+/* Greenhouse job boards. */
+export function parseGreenhouse(data) {
+  const list = data && data.jobs;
+  if (!Array.isArray(list)) throw new Error("not a Greenhouse list");
+  return list.map((j) => ({ title: j.title || "", location: (j.location && j.location.name) || "", url: j.absolute_url || "" }));
+}
+export async function greenhouse(url) { return parseGreenhouse(await get(url, true)); }
+
+/* Pages that describe each job with schema.org JobPosting data, which search
+   engines require, so many careers pages carry it. */
+export function parseJsonLd(html, base) {
+  const out = [];
+  const re = /<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
+  let m;
+  const visit = (node) => {
+    if (!node || typeof node !== "object") return;
+    if (Array.isArray(node)) { node.forEach(visit); return; }
+    const t = node["@type"];
+    if (t === "JobPosting" || (Array.isArray(t) && t.includes("JobPosting"))) {
+      const loc = Array.isArray(node.jobLocation) ? node.jobLocation[0] : node.jobLocation;
+      const a = (loc && loc.address) || {};
+      out.push({
+        title: String(node.title || ""),
+        location: [a.addressLocality, a.addressRegion, a.addressCountry && (a.addressCountry.name || a.addressCountry)].filter(Boolean).join(", "),
+        url: abs(base, node.url || (node.hiringOrganization && node.hiringOrganization.sameAs) || "")
+      });
+    }
+    if (node["@graph"]) visit(node["@graph"]);
+    if (node.itemListElement) visit(node.itemListElement);
+    if (node.item) visit(node.item);
+  };
+  while ((m = re.exec(html))) { try { visit(JSON.parse(m[1])); } catch (e) { /* not JSON, skip */ } }
+  return out;
+}
+export async function jsonld(url) { return parseJsonLd(await get(url, false), url); }
+
+export const READERS = { lever, recruitee, workable, talentbrew, successfactors, workday, bdoapi, oracle, nirc, smartrecruiters, greenhouse, jsonld };

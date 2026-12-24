@@ -1,7 +1,10 @@
 /* Nerd service worker: the app shell is cached, the data files are always fresh. */
-var CACHE = "nerd-v70";
+var CACHE = "nerd-v73";
 var SHELL = [
-  "./", "index.html", "styles.css", "data.js", "app.js", "manifest.json",
+  "./", "index.html", "fonts/inter-latin-wght-normal.woff2",
+  "fonts/inter-latin-ext-wght-normal.woff2",
+  "fonts/source-serif-4-latin-wght-normal.woff2",
+  "styles.css", "data.js", "app.js", "manifest.json",
   "icons/icon.svg", "icons/icon-180.png", "icons/icon-192.png",
   "icons/icon-512.png", "icons/icon-maskable-512.png", "assets/bg-dark.png",
   "assets/logos/aditya-birla-finance.webp",
@@ -59,6 +62,8 @@ self.addEventListener("fetch", function (e) {
   var req = e.request;
   if (req.method !== "GET") return;
   var url = new URL(req.url);
+  /* Other sites (Google sign-in, Gmail, Calendar) pass straight through. Nothing from them is ever cached. */
+  if (url.origin !== self.location.origin) return;
 
   /* Data files: network first, fall back to the last good copy. */
   if (url.pathname.endsWith("jobs.json") || url.pathname.endsWith("updates.json")) {

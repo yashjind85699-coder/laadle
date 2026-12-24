@@ -41,7 +41,9 @@
     replies: {},           /* company id -> [{ date, text }] */
     interviews: {},        /* company id -> [{ date, text }] */
     elig: {},              /* company id -> { max, req } */
-    attempts: { g1: "", g2: "" }  /* his own CA Inter attempts, per group */
+    attempts: { g1: "", g2: "" },  /* his own CA Inter attempts, per group */
+    interviewAt: {},       /* company id -> "YYYY-MM-DDTHH:MM", the interview he has booked */
+    gmailClientId: ""      /* his own Google client ID, for finding replies in Gmail */
   };
   var S = load();
   normState();
@@ -108,7 +110,7 @@
   /* Today on this device's clock, as YYYY-MM-DD (not UTC, so 1 a.m. in India is still today). */
   function todayISO() { var d = new Date(); return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
   function clip(s, n) { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; }
-  var BACKUP_KEYS = ["status", "checks", "notes", "followup", "stars", "careers", "applied", "replies", "interviews", "elig", "attempts"];
+  var BACKUP_KEYS = ["status", "checks", "notes", "followup", "stars", "careers", "applied", "replies", "interviews", "elig", "attempts", "interviewAt"];
   function userSig() {
     var o = {};
     BACKUP_KEYS.forEach(function (k) { o[k] = S[k]; });
@@ -130,7 +132,7 @@
   }
   /* Older saves have none of the newer keys; make sure each is a fresh object. */
   function normState() {
-    ["applied", "replies", "interviews", "elig"].forEach(function (k) {
+    ["applied", "replies", "interviews", "elig", "interviewAt"].forEach(function (k) {
       S[k] = (S[k] && typeof S[k] === "object" && !Array.isArray(S[k])) ? Object.assign({}, S[k]) : {};
     });
     var at = (S.attempts && typeof S.attempts === "object") ? S.attempts : {};
@@ -490,6 +492,192 @@
     return '<div class="section-head"><h2>' + esc(title) + "</h2>" + (right || "") + "</div>";
   }
 
+
+  /* ---------- calendar reminders ----------
+     A standard .ics file opens in the phone's own calendar, and a link opens
+     Google Calendar with the event filled in. Nothing is sent anywhere by Nerd. */
+  function icsStamp() { var d = new Date(); return d.getUTCFullYear() + pad2(d.getUTCMonth() + 1) + pad2(d.getUTCDate()) + "T" + pad2(d.getUTCHours()) + pad2(d.getUTCMinutes()) + pad2(d.getUTCSeconds()) + "Z"; }
+  function icsText(s) { return String(s || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n"); }
+  function icsFold(line) { var out = []; while (line.length > 73) { out.push(line.slice(0, 73)); line = " " + line.slice(73); } out.push(line); return out.join("\r\n"); }
+  function ymd(iso) { return String(iso).replace(/-/g, ""); }
+  function dayAfter(iso) { var d = new Date(iso + "T00:00:00"); d.setDate(d.getDate() + 1); return d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()); }
+  function stampLocal(d) { return d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + "T" + pad2(d.getHours()) + pad2(d.getMinutes()) + "00"; }
+  function interviewRange(at) { var s = new Date(at), e = new Date(at); e.setHours(e.getHours() + 1); return [stampLocal(s), stampLocal(e)]; }
+  function dTime(at) {
+    var d = new Date(at);
+    if (isNaN(d)) return at;
+    return d.toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+  }
+  function calEvents(ids, kind) {
+    var out = [];
+    ids.forEach(function (id) {
+      var c = BY_ID[id];
+      if (!c) return;
+      if (S.followup[id] && kind !== "interview") out.push({ kind: "followup", id: id, name: c.name, date: S.followup[id] });
+      if (S.interviewAt[id] && kind !== "followup") out.push({ kind: "interview", id: id, name: c.name, at: S.interviewAt[id] });
+    });
+    return out;
+  }
+  function buildICS(events) {
+    var L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Nerd//Articleship tracker//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
+    events.forEach(function (e) {
+      var url = careersUrl(BY_ID[e.id] || {}) || "";
+      L.push("BEGIN:VEVENT", "DTSTAMP:" + icsStamp());
+      if (e.kind === "followup") {
+        L.push("UID:nerd-fu-" + e.id + "-" + ymd(e.date) + "@nerd", "DTSTART;VALUE=DATE:" + ymd(e.date), "DTEND;VALUE=DATE:" + dayAfter(e.date),
+          "SUMMARY:" + icsText("Follow up: " + e.name),
+          "DESCRIPTION:" + icsText("Follow up on your application to " + e.name + "." + (url ? " Careers page: " + url : "")),
+          "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsText("Follow up: " + e.name), "TRIGGER:PT9H", "END:VALARM");
+      } else {
+        var r = interviewRange(e.at);
+        L.push("UID:nerd-iv-" + e.id + "-" + r[0] + "@nerd", "DTSTART:" + r[0], "DTEND:" + r[1],
+          "SUMMARY:" + icsText("Interview: " + e.name),
+          "DESCRIPTION:" + icsText("Interview with " + e.name + ". Check your notes in Nerd before you go." + (url ? " Careers page: " + url : "")),
+          "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsText("Interview tomorrow: " + e.name), "TRIGGER:-P1D", "END:VALARM",
+          "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsText("Interview in one hour: " + e.name), "TRIGGER:-PT1H", "END:VALARM");
+      }
+      L.push("END:VEVENT");
+    });
+    L.push("END:VCALENDAR");
+    return L.map(icsFold).join("\r\n") + "\r\n";
+  }
+  function googleCalUrl(e) {
+    var dates = e.kind === "followup" ? ymd(e.date) + "/" + dayAfter(e.date) : interviewRange(e.at).join("/");
+    var title = (e.kind === "followup" ? "Follow up: " : "Interview: ") + e.name;
+    return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(title) +
+      "&dates=" + dates + "&details=" + encodeURIComponent("Added from Nerd.");
+  }
+  function downloadText(name, text, mime) {
+    var blob = new Blob([text], { type: mime });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  }
+  function upcomingInterviews() {
+    var start = new Date(); start.setHours(0, 0, 0, 0);
+    var limit = start.getTime() + 30 * 864e5;
+    return CO.filter(function (c) { return !!S.interviewAt[c.id]; })
+      .map(function (c) { var t = new Date(S.interviewAt[c.id]).getTime(); return { c: c, at: S.interviewAt[c.id], t: t }; })
+      .filter(function (x) { return !isNaN(x.t) && x.t >= start.getTime() && x.t <= limit; })
+      .sort(function (a, b) { return a.t - b.t; });
+  }
+  function ivWhen(x) {
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    var days = Math.floor((x.t - today.getTime()) / 864e5);
+    var t = new Date(x.t).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+    if (days === 0) return "today at " + t;
+    if (days === 1) return "tomorrow at " + t;
+    return dTime(x.at) + " (in " + days + " days)";
+  }
+
+  /* ---------- finding replies in Gmail ----------
+     Runs in his browser with his own Google client ID. Nerd asks Google for
+     read-only access, lists emails that look like replies from his firms, and
+     adds nothing until he has looked at the list and pressed Add. */
+  var KEY_STOP = { bank: 1, india: 1, limited: 1, group: 1, capital: 1, the: 1, company: 1, finance: 1, and: 1, ltd: 1, services: 1 };
+  var KEY_SHORT_OK = { ey: 1, dbs: 1, pwc: 1, bdo: 1, hsbc: 1, kpmg: 1, hdfc: 1 };
+  function firmKeys(c) {
+    var keys = {};
+    var words = String(c.name || "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").trim().split(/\s+/).filter(function (w) { return w && !KEY_STOP[w]; });
+    if (words.length) { keys[words.join(" ")] = 1; keys[words.join("")] = 1; }
+    [c.logoDomain, String(careersUrl(c) || "").replace(/^https?:\/\/(www\.|careers\.|jobs\.)?/, "")].forEach(function (h) {
+      var root = String(h || "").split("/")[0].split(".")[0].toLowerCase();
+      if (root) keys[root] = 1;
+    });
+    return Object.keys(keys).filter(function (k) { return k.length >= 4 || KEY_SHORT_OK[k]; });
+  }
+  var FIRM_KEYS = null;
+  function matchFirm(from, subject) {
+    if (!FIRM_KEYS) FIRM_KEYS = CO.map(function (c) { return { id: c.id, keys: firmKeys(c) }; });
+    var hay = " " + (String(from || "") + " " + String(subject || "")).toLowerCase().replace(/[^a-z0-9]+/g, " ") + " ";
+    var best = "", bestLen = 0;
+    FIRM_KEYS.forEach(function (f) {
+      f.keys.forEach(function (k) {
+        if (hay.indexOf(" " + k.replace(/[^a-z0-9]+/g, " ") + " ") !== -1 && k.length > bestLen) { best = f.id; bestLen = k.length; }
+      });
+    });
+    return best;
+  }
+  function gmailQuery() {
+    var ks = {};
+    CO.forEach(function (c) { firmKeys(c).forEach(function (k) { ks[k] = 1; }); });
+    var parts = Object.keys(ks).map(function (k) { return /\s/.test(k) ? '"' + k + '"' : k; });
+    return "newer_than:60d -in:sent -category:promotions from:(" + parts.join(" OR ") + ")";
+  }
+  function loadGoogleSignIn(cb) {
+    if (window.google && google.accounts && google.accounts.oauth2) { cb(); return; }
+    var s = document.createElement("script");
+    s.src = "https://accounts.google.com/gsi/client";
+    s.async = true;
+    s.onload = cb;
+    s.onerror = function () { toast("Could not load Google sign-in. Check your connection."); };
+    document.head.appendChild(s);
+  }
+  function gmailGet(token, path) {
+    return fetch("https://gmail.googleapis.com/gmail/v1/users/me/" + path, { headers: { Authorization: "Bearer " + token } })
+      .then(function (r) { if (!r.ok) throw new Error("Gmail said HTTP " + r.status); return r.json(); });
+  }
+  function gmailFetch(token) {
+    toast("Reading your recent email…");
+    return gmailGet(token, "messages?maxResults=100&q=" + encodeURIComponent(gmailQuery())).then(function (list) {
+      var ids = (list.messages || []).map(function (m) { return m.id; });
+      var out = [], i = 0;
+      function next() {
+        if (i >= ids.length) return Promise.resolve(out);
+        var chunk = ids.slice(i, i + 10); i += 10;
+        return Promise.all(chunk.map(function (id) {
+          return gmailGet(token, "messages/" + id + "?format=metadata&metadataHeaders=From&metadataHeaders=Subject").then(function (m) {
+            var h = {};
+            ((m.payload && m.payload.headers) || []).forEach(function (x) { h[x.name.toLowerCase()] = x.value; });
+            return { id: m.id, from: h.from || "", subject: h.subject || "", date: Number(m.internalDate) || 0, snippet: m.snippet || "" };
+          });
+        })).then(function (rows) { out = out.concat(rows); return next(); });
+      }
+      return next();
+    });
+  }
+  function gmailScan() {
+    if (!S.gmailClientId) { toast("Add your Google client ID first"); return; }
+    loadGoogleSignIn(function () {
+      var tc = google.accounts.oauth2.initTokenClient({
+        client_id: S.gmailClientId,
+        scope: "https://www.googleapis.com/auth/gmail.readonly",
+        callback: function (r) {
+          if (r.error) { toast("Google said: " + r.error); return; }
+          gmailFetch(r.access_token).then(gmailReview).catch(function (e) { toast(String(e.message || e)); });
+        }
+      });
+      tc.requestAccessToken({ prompt: "" });
+    });
+  }
+  var GM_MSGS = {};
+  function gmailReview(msgs) {
+    var logged = {};
+    Object.keys(S.replies).forEach(function (id) { logOf(S.replies, id).forEach(function (e) { if (e.mid) logged[e.mid] = 1; }); });
+    GM_MSGS = {};
+    var rows = (msgs || []).map(function (m) { m.co = matchFirm(m.from, m.subject); return m; })
+      .filter(function (m) { return m.co; }).sort(function (a, b) { return b.date - a.date; });
+    rows.forEach(function (m) { GM_MSGS[m.id] = m; });
+    if (!rows.length) {
+      openDrawer("Replies found in Gmail", '<p class="muted">No emails from your firms in the last 60 days. Replies sent from a recruiting platform, with no firm name in the sender or subject, will not be matched. Add those by hand.</p>');
+      return;
+    }
+    var opts = function (sel) { return CO.map(function (c) { return '<option value="' + esc(c.id) + '"' + (c.id === sel ? " selected" : "") + ">" + esc(c.name) + "</option>"; }).join(""); };
+    var html = '<p class="muted small">Nerd found ' + rows.length + ' email' + (rows.length === 1 ? "" : "s") + " that look like they come from your firms. Untick any that are not replies, change the firm if it guessed wrong, then add them.</p><div class=\"gm-list\">" +
+      rows.map(function (m) {
+        var done = !!logged[m.id];
+        return '<div class="gm-row"><input type="checkbox" data-gm="' + esc(m.id) + '" aria-label="Add this email"' + (done ? " disabled" : " checked") + ">" +
+          '<div><div class="gm-sub">' + esc(new Date(m.date).toLocaleDateString(undefined, { day: "numeric", month: "short" })) + " · " + esc(clip(m.from, 60)) + (done ? " · already logged" : "") + "</div>" +
+          '<div class="gm-subject">' + esc(clip(m.subject, 120)) + '</div><div class="gm-sub">' + esc(clip(m.snippet, 140)) + "</div>" +
+          '<select class="select sm" data-gm-co="' + esc(m.id) + '" aria-label="Firm"' + (done ? " disabled" : "") + ">" + opts(m.co) + "</select></div></div>";
+      }).join("") + '</div><button class="btn wide" type="button" data-act="gmail-add">Add the ticked emails to Replies</button>';
+    openDrawer("Replies found in Gmail", html);
+  }
+  window.NERD_DEV = { gmailReview: gmailReview, matchFirm: matchFirm, buildICS: buildICS };
+
   /* ---------- applications, replies, interview notes, eligibility ---------- */
   function eligInfo(c) {
     var e = S.elig[c.id] || {};
@@ -549,6 +737,13 @@
     return '<div class="co-field"><p class="micro">Application</p><div class="field-row">' +
       '<label class="field"><span>Applied on</span><input id="' + p + 'Applied" type="date" value="' + esc(ap.date || "") + '"></label>' +
       '<label class="field"><span>Sent to (email)</span><input id="' + p + 'Email" type="email" inputmode="email" autocomplete="off" placeholder="hr@firm.com" value="' + esc(ap.email || "") + '"></label></div></div>' +
+      '<div class="co-field"><p class="micro">Interview and reminders</p><div class="field-row">' +
+      '<label class="field"><span>Interview on</span><input id="' + p + 'IntAt" type="datetime-local" value="' + esc(S.interviewAt[id] || "") + '"></label></div>' +
+      '<div class="item-actions">' +
+      '<button class="btn xs ghost" type="button" data-act="cal-ics" data-id="' + esc(id) + '">Calendar file (.ics)</button>' +
+      '<button class="btn xs ghost" type="button" data-act="cal-google" data-kind="followup" data-id="' + esc(id) + '">Google: follow-up</button>' +
+      '<button class="btn xs ghost" type="button" data-act="cal-google" data-kind="interview" data-id="' + esc(id) + '">Google: interview</button></div>' +
+      '<p class="muted small">Reminders: 9 am on the follow-up day, and a day and an hour before an interview. Save the dates first.</p></div>' +
       logBlock(id, p, "replies", "Replies", "RepDate", "RepText", "What they said", "Add reply") +
       logBlock(id, p, "interviews", "Interview notes", "IntDate", "IntText", "Questions asked, who took the interview, how it went", "Add note") +
       '<div class="co-field"><p class="micro">Eligibility (optional)</p><div class="field-row">' +
@@ -569,6 +764,8 @@
       var rec = { date: apD ? apD.value : "", email: apE ? apE.value.trim() : "" };
       if (rec.date || rec.email) S.applied[id] = rec; else delete S.applied[id];
     }
+    var ia = $("#" + p + "IntAt");
+    if (ia) { if (ia.value) S.interviewAt[id] = ia.value; else delete S.interviewAt[id]; }
     var mx = $("#" + p + "Max"), rq = $("#" + p + "Req");
     if (mx || rq) {
       var mv = mx ? parseInt(mx.value, 10) : NaN;
@@ -823,6 +1020,16 @@
     var rail = "";
     {
       html += '<div class="today-actions">';
+      var ivs = upcomingInterviews();
+      if (ivs.length) {
+        html += sectionHead("Interviews coming up");
+        html += '<div class="rows">' + ivs.slice(0, 5).map(function (x) {
+          return '<div class="crow" data-act="company" data-id="' + esc(x.c.id) + '" role="button" tabindex="0">' +
+            '<div class="crow-main"><div class="crow-name">' + esc(x.c.name) + "</div>" +
+            '<div class="crow-meta"><b>Interview</b> ' + esc(ivWhen(x)) + esc(fuContext(x.c)) + "</div></div>" +
+            '<div class="crow-act"><button class="btn xs" type="button" data-act="cal-ics" data-kind="interview" data-id="' + esc(x.c.id) + '">Add to calendar</button></div></div>';
+        }).join("") + "</div>";
+      }
       if (fu.length) {
         html += sectionHead("Follow-ups due", '<button class="link" data-act="goto" data-to="companies">All companies</button>');
         html += '<div class="rows">' + fu.slice(0, 5).map(function (x) {
@@ -2132,6 +2339,26 @@
       '<label class="field"><span>Group 2 attempts</span><input id="setAtt2" type="number" min="0" max="9" inputmode="numeric" value="' + esc(S.attempts.g2) + '"></label></div>' +
       '<p class="muted small">' + attemptsNote() + "</p>" +
       '<p class="muted small">Some firms cap the attempts they accept. Nerd compares your numbers with each firm\'s limit and flags the firms you have passed. It never hides them. Saved in this browser only.</p></div>' +
+      '<div class="card"><h3>Calendar reminders</h3>' +
+      '<p class="muted small">Download every upcoming follow-up and interview as one calendar file. Open it on your phone or computer and the reminders appear in your own calendar. Follow-ups remind you at 9 am; interviews a day and an hour before.</p>' +
+      '<div class="item-actions"><button class="btn" type="button" data-act="cal-all">Download all reminders (.ics)</button></div></div>' +
+      '<div class="card"><h3>Phone alerts for new vacancies</h3>' +
+      '<p class="muted small">Your GitHub robot can message you on Telegram the moment a new articleship or industrial training vacancy appears in Delhi NCR. It is off until you add two secrets.</p>' +
+      '<details class="adv"><summary>How to switch it on (5 minutes)</summary><ol class="list">' +
+      '<li>In Telegram, open <b>@BotFather</b>, send <b>/newbot</b>, follow the questions, and copy the token it gives you.</li>' +
+      '<li>Open your new bot and press <b>Start</b>. Then send any message to <b>@userinfobot</b>; it replies with your numeric Id.</li>' +
+      '<li>On github.com, open your repository, then <b>Settings</b>, <b>Secrets and variables</b>, <b>Actions</b>, <b>New repository secret</b>. Add <b>TELEGRAM_BOT_TOKEN</b> (the token) and <b>TELEGRAM_CHAT_ID</b> (your Id).</li>' +
+      '<li>Open the <b>Actions</b> tab, choose <b>Update vacancies</b>, <b>Run workflow</b>, tick <b>Send a test message to Telegram</b>, and run it. A message should reach your phone.</li></ol></details></div>' +
+      '<div class="card"><h3>Find replies in Gmail</h3>' +
+      '<p class="muted small">Nerd can look through the last 60 days of your email for replies from your firms and list them for you to approve. It runs in your browser, asks Google for read-only access, and adds nothing until you press Add. This needs your own Google client ID, set up once.</p>' +
+      '<label class="field"><span>Your Google client ID</span><input id="setGmailId" type="text" autocomplete="off" placeholder="1234567890-abc.apps.googleusercontent.com" value="' + esc(S.gmailClientId) + '"></label>' +
+      '<div class="item-actions"><button class="btn" type="button" data-act="gmail-scan">Scan my Gmail</button></div>' +
+      '<details class="adv"><summary>How to get a client ID (about 10 minutes, once)</summary><ol class="list">' +
+      '<li>Open <b>console.cloud.google.com</b> and create a project called Nerd.</li>' +
+      '<li><b>APIs and Services</b>, <b>Library</b>: search for <b>Gmail API</b> and press Enable.</li>' +
+      '<li><b>OAuth consent screen</b>: choose External, fill in the app name and your email, and under <b>Test users</b> add your own Gmail address.</li>' +
+      '<li><b>Credentials</b>, <b>Create credentials</b>, <b>OAuth client ID</b>, type <b>Web application</b>. Under <b>Authorised JavaScript origins</b> add <b>https://yashjind85699-coder.github.io</b>. Create it and copy the client ID into the box above.</li>' +
+      '<li>Press <b>Scan my Gmail</b>. Google shows a warning that the app is unverified because it is yours: choose <b>Continue</b>. While the app is in testing, Google asks you to sign in again about once a week.</li></ol></details></div>' +
       '<div class="card"><h3>Appearance</h3>' +
       '<p class="muted small">Auto follows your phone.</p>' +
       '<div class="seg sm" role="group" aria-label="Theme">' +
@@ -2538,6 +2765,53 @@
         toast("Saved");
         return;
       }
+      case "cal-ics": {
+        var ck = t.getAttribute("data-kind") || "";
+        var inForm = !!($("#" + formPrefix() + "IntAt"));
+        if (inForm) { persistAll(id); save(); }
+        var evs = calEvents([id], ck);
+        if (!evs.length) { toast("Save a follow-up date or an interview first"); return; }
+        downloadText("nerd-" + id + ".ics", buildICS(evs), "text/calendar;charset=utf-8");
+        toast("Calendar file downloaded. Open it to add the reminders.");
+        return;
+      }
+      case "cal-google": {
+        var gk = t.getAttribute("data-kind");
+        persistAll(id); save();
+        var gev = calEvents([id], gk)[0];
+        if (!gev) { toast(gk === "interview" ? "Set the interview date first" : "Set a follow-up date first"); return; }
+        window.open(googleCalUrl(gev), "_blank", "noopener");
+        return;
+      }
+      case "cal-all": {
+        var start = new Date(); start.setHours(0, 0, 0, 0);
+        var all = calEvents(CO.map(function (c) { return c.id; })).filter(function (e) {
+          return e.kind === "followup" ? new Date(e.date + "T00:00:00") >= start : new Date(e.at) >= start;
+        });
+        if (!all.length) { toast("No upcoming follow-ups or interviews to add"); return; }
+        downloadText("nerd-reminders.ics", buildICS(all), "text/calendar;charset=utf-8");
+        toast(all.length + " reminders downloaded");
+        return;
+      }
+      case "gmail-scan": gmailScan(); return;
+      case "gmail-add": {
+        var boxes = Array.prototype.slice.call(document.querySelectorAll("#drawerBody input[data-gm]:checked"));
+        if (!boxes.length) { toast("Nothing ticked"); return; }
+        pushUndo("added " + boxes.length + " replies from Gmail");
+        var n = 0;
+        boxes.forEach(function (b) {
+          var m = GM_MSGS[b.getAttribute("data-gm")];
+          var sel = document.querySelector('#drawerBody select[data-gm-co="' + m.id + '"]');
+          var cid = sel ? sel.value : m.co;
+          if (!m || !BY_ID[cid]) return;
+          var d = new Date(m.date);
+          S.replies[cid] = logOf(S.replies, cid).concat([{ date: d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()), text: clip(m.subject + (m.snippet ? " — " + m.snippet : ""), 400), mid: m.id }]);
+          n++;
+        });
+        save(); closeDrawer(); render();
+        toast(n + (n === 1 ? " reply" : " replies") + " added", { label: "Undo", fn: undoLast });
+        return;
+      }
       case "log-add": {
         var kind = t.getAttribute("data-kind") === "interviews" ? "interviews" : "replies";
         var lp = formPrefix();
@@ -2717,6 +2991,8 @@
         save(); render();
       });
     });
+    var gi = $("#setGmailId");
+    if (gi) gi.addEventListener("change", function () { S.gmailClientId = this.value.trim(); save(); toast("Saved"); });
     var fd = $("#setFeed");
     if (fd) fd.addEventListener("change", function () { S.feedUrl = this.value.trim(); save(); loadFeeds(); render(); });
     var sr = $("#saveRestore");
@@ -2840,9 +3116,18 @@
       var v = document.getElementById("view");
       if (v) v.focus({ preventScroll: true });
     }
-    if (enter) enter.addEventListener("click", dismiss);
+    Array.prototype.forEach.call(el.querySelectorAll(".js-enter"), function (b) { b.addEventListener("click", dismiss); });
+    /* The in-page links scroll the homepage; they must not change the app's route. */
+    Array.prototype.forEach.call(el.querySelectorAll("[data-scroll]"), function (l) {
+      l.addEventListener("click", function (e) {
+        e.preventDefault();
+        var t = el.querySelector(l.getAttribute("data-scroll"));
+        if (t) t.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" || e.key === "Enter") dismiss();
+      if (el.classList.contains("is-gone")) return;
+      if (e.key === "Escape" || (e.key === "Enter" && (document.activeElement === document.body || document.activeElement === enter))) dismiss();
     });
     if (enter) enter.focus({ preventScroll: true });
   }

@@ -24,7 +24,10 @@ vm.runInContext(readFileSync(join(ROOT, "data.js"), "utf8"), ctx);
 const DATA = ctx.LAADLE_DATA;
 if (!DATA || !Array.isArray(DATA.companies)) throw new Error("data.js did not load");
 
-const READER_CONFIG = JSON.parse(readFileSync(join(HERE, "readers.json"), "utf8"));
+/* Hand-written readers win. Readers found and tested by discover.mjs fill the gaps. */
+let AUTO_CONFIG = {};
+try { AUTO_CONFIG = JSON.parse(readFileSync(join(HERE, "readers.auto.json"), "utf8")); } catch (e) { /* none yet */ }
+const READER_CONFIG = Object.assign({}, AUTO_CONFIG, JSON.parse(readFileSync(join(HERE, "readers.json"), "utf8")));
 const SOURCE_CONFIG = JSON.parse(readFileSync(join(HERE, "sources.json"), "utf8"));
 
 /* ---- what counts as a trainee posting ----

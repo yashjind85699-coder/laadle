@@ -1,6 +1,6 @@
 # Nerd
 
-> **Privacy update (cache nerd-v70):** the public site no longer shows a portrait or a full name, and the photo files were removed from the repository. Older notes below that describe the portrait no longer apply.
+> **Privacy update (cache nerd-v73):** the public site no longer shows a portrait or a full name, and the photo files were removed from the repository. Older notes below that describe the portrait no longer apply.
 
 An installable web app for Yash's CA articleship and industrial training search.
 39 Delhi NCR companies, their real careers pages, a to-check list, and a vacancy
@@ -285,3 +285,14 @@ it: the tabs keep their own photo background and the frosted, see-through boxes.
   load on Today at 1280 is about 273 KB against about 388 KB before, with the
   background preloaded and no layout shift (it is a fixed layer, not an element
   in the flow).
+
+
+## Automation (v73)
+
+**Reading more firms.** `checker/discover.mjs` runs about once a week inside the GitHub job. For each firm with no hand-written reader it opens the careers page, finds the hiring platform it really uses (Workday, SmartRecruiters, Greenhouse, Lever, Workable, Recruitee, Oracle, SuccessFactors, TalentBrew or schema.org job data), builds a reader, and keeps it only if a live test read works. Results go to `checker/readers.auto.json`; why a firm could not be read goes to `checker/discovery-report.json`. Run it now: Actions, Update vacancies, Run workflow, tick "Look for readers for more firms now". Firms that build their list in the browser, or block automated reading, stay manual. Hand-written readers in `checker/readers.json` always win.
+
+**Phone alerts.** `checker/notify.mjs` compares the list before and after each run and sends new, fresh, Delhi NCR, trainee-level postings to Telegram. Add `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` as repository secrets (steps are in Settings, "Phone alerts"). The first run after setup sends nothing, so you are never flooded.
+
+**Calendar.** Follow-ups and interviews export as a standard `.ics` file, per firm or all at once, and open in Google Calendar with a link. Nothing is sent anywhere by Nerd.
+
+**Gmail replies.** Settings, "Find replies in Gmail". Runs in the browser with your own Google client ID and read-only access, and adds nothing until you approve the list. The service worker never caches responses from other sites.

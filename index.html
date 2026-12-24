@@ -26,28 +26,80 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Nerd">
+<link rel="preload" as="font" type="font/woff2" href="fonts/inter-latin-wght-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/source-serif-4-latin-wght-normal.woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
 <div id="landing" class="landing">
-  <div class="landing-top">
-    <span class="landing-mark">Nerd</span>
-    <span class="landing-sub">Articleship tracker</span>
-  </div>
-  <div class="landing-foot">
-    <h1 class="landing-name">Your CA articleship search, in one place.</h1>
-    <p class="landing-line">CA articleship and industrial training, tracked end to end.</p>
-    <button id="landing-enter" class="landing-enter" type="button">Enter Nerd</button>
-    <noscript>
-      <p class="landing-noscript">Nerd needs JavaScript to run. Turn it on for this site in your browser settings, then reload the page.</p>
-    </noscript>
-  </div>
-  <div class="landing-meta" aria-hidden="true">
-    <span><b>Firms</b>Delhi NCR careers pages</span>
-    <span><b>Vacancies</b>ICAI board and firm listings</span>
-    <span><b>Notices</b>Official GST, tax and MCA updates</span>
-  </div>
+  <header class="lp-head">
+    <div class="lp-brand"><span class="landing-mark">Nerd</span><span class="landing-sub">Articleship tracker</span></div>
+    <nav class="lp-nav" aria-label="On this page">
+      <a href="#lp-firms" data-scroll="#lp-firms">Firms</a>
+      <a href="#lp-features" data-scroll="#lp-features">What it does</a>
+      <a href="#lp-how" data-scroll="#lp-how">How it works</a>
+    </nav>
+    <button type="button" class="lp-cta js-enter">Open Nerd</button>
+  </header>
+  <section class="lp-hero">
+    <div class="lp-hero-text">
+      <p class="lp-kicker">For CA articleship and industrial training</p>
+      <h1 class="landing-name">Your CA articleship search, in one place.</h1>
+      <p class="landing-line">Follow the firms you want, the vacancies on the ICAI board, and the official GST, tax and MCA notices. Keep your applications, replies and interview notes beside each firm.</p>
+      <div class="lp-actions">
+        <button id="landing-enter" class="landing-enter js-enter" type="button">Enter Nerd</button>
+        <a class="lp-ghost" href="#lp-how" data-scroll="#lp-how">How it works</a>
+      </div>
+      <noscript>
+        <p class="landing-noscript">Nerd needs JavaScript to run. Turn it on for this site in your browser settings, then reload the page.</p>
+      </noscript>
+    </div>
+    <div class="lp-hero-art"><svg class="lp-art" viewBox="0 0 640 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07253d"/><stop offset="0.6" stop-color="#14508a"/><stop offset="1" stop-color="#5d8fe0"/></linearGradient>
+<radialGradient id="glow" cx="0.62" cy="1" r="0.7"><stop offset="0" stop-color="#ffd9a0" stop-opacity="0.75"/><stop offset="0.35" stop-color="#8fb4ff" stop-opacity="0.35"/><stop offset="1" stop-color="#8fb4ff" stop-opacity="0"/></radialGradient>
+<pattern id="win" width="9" height="12" patternUnits="userSpaceOnUse"><rect x="2" y="3" width="4" height="5" fill="#cfe0ff" fill-opacity="0.34"/></pattern>
+<pattern id="win2" width="9" height="12" patternUnits="userSpaceOnUse"><rect x="2" y="3" width="4" height="5" fill="#ffe3a8" fill-opacity="0.55"/></pattern>
+<linearGradient id="trail1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffb35a" stop-opacity="0"/><stop offset="0.5" stop-color="#ffd08a"/><stop offset="1" stop-color="#ffb35a" stop-opacity="0"/></linearGradient>
+<linearGradient id="trail2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff" stop-opacity="0"/><stop offset="0.5" stop-color="#ffffff" stop-opacity="0.9"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+</defs><rect width="640" height="480" fill="url(#sky)"/><rect width="640" height="480" fill="url(#glow)"/><rect x="-10" y="163" width="40" height="209" fill="#16406b"/><rect x="-10" y="163" width="40" height="209" fill="url(#win)" opacity="0.5"/><rect x="9.0" y="137" width="2" height="26" fill="#16406b"/><rect x="33" y="151" width="31" height="221" fill="#16406b"/><rect x="33" y="151" width="31" height="221" fill="url(#win)" opacity="0.5"/><rect x="47.5" y="125" width="2" height="26" fill="#16406b"/><rect x="67" y="168" width="29" height="204" fill="#16406b"/><rect x="67" y="168" width="29" height="204" fill="url(#win)" opacity="0.5"/><rect x="80.5" y="142" width="2" height="26" fill="#16406b"/><rect x="72.8" y="154" width="17.4" height="14" fill="#16406b"/><rect x="103" y="272" width="46" height="100" fill="#16406b"/><rect x="103" y="272" width="46" height="100" fill="url(#win)" opacity="0.5"/><rect x="154" y="242" width="40" height="130" fill="#16406b"/><rect x="154" y="242" width="40" height="130" fill="url(#win)" opacity="0.5"/><rect x="200" y="267" width="28" height="105" fill="#16406b"/><rect x="200" y="267" width="28" height="105" fill="url(#win)" opacity="0.5"/><rect x="205.6" y="253" width="16.8" height="14" fill="#16406b"/><rect x="231" y="275" width="45" height="97" fill="#16406b"/><rect x="231" y="275" width="45" height="97" fill="url(#win)" opacity="0.5"/><rect x="280" y="232" width="40" height="140" fill="#16406b"/><rect x="280" y="232" width="40" height="140" fill="url(#win)" opacity="0.5"/><rect x="327" y="155" width="35" height="217" fill="#16406b"/><rect x="327" y="155" width="35" height="217" fill="url(#win)" opacity="0.5"/><rect x="343.5" y="129" width="2" height="26" fill="#16406b"/><rect x="334.0" y="141" width="21.0" height="14" fill="#16406b"/><rect x="369" y="178" width="34" height="194" fill="#16406b"/><rect x="369" y="178" width="34" height="194" fill="url(#win)" opacity="0.5"/><rect x="405" y="217" width="48" height="155" fill="#16406b"/><rect x="405" y="217" width="48" height="155" fill="url(#win)" opacity="0.5"/><rect x="428.0" y="191" width="2" height="26" fill="#16406b"/><rect x="414.6" y="203" width="28.799999999999997" height="14" fill="#16406b"/><rect x="457" y="265" width="26" height="107" fill="#16406b"/><rect x="457" y="265" width="26" height="107" fill="url(#win)" opacity="0.5"/><rect x="485" y="255" width="38" height="117" fill="#16406b"/><rect x="485" y="255" width="38" height="117" fill="url(#win)" opacity="0.5"/><rect x="528" y="278" width="28" height="94" fill="#16406b"/><rect x="528" y="278" width="28" height="94" fill="url(#win)" opacity="0.5"/><rect x="558" y="229" width="32" height="143" fill="#16406b"/><rect x="558" y="229" width="32" height="143" fill="url(#win)" opacity="0.5"/><rect x="592" y="186" width="41" height="186" fill="#16406b"/><rect x="592" y="186" width="41" height="186" fill="url(#win)" opacity="0.5"/><rect x="600.2" y="172" width="24.599999999999998" height="14" fill="#16406b"/><rect x="635" y="232" width="44" height="140" fill="#16406b"/><rect x="635" y="232" width="44" height="140" fill="url(#win)" opacity="0.5"/><rect x="-20" y="316" width="44" height="92" fill="#0a2742"/><rect x="-20" y="316" width="44" height="92" fill="url(#win)" opacity="0.9"/><rect x="-11.2" y="302" width="26.4" height="14" fill="#0a2742"/><rect x="28" y="234" width="64" height="174" fill="#0a2742"/><rect x="28" y="234" width="64" height="174" fill="url(#win)" opacity="0.9"/><rect x="40.8" y="220" width="38.4" height="14" fill="#0a2742"/><rect x="99" y="313" width="56" height="95" fill="#0a2742"/><rect x="99" y="313" width="56" height="95" fill="url(#win)" opacity="0.9"/><rect x="110.2" y="299" width="33.6" height="14" fill="#0a2742"/><rect x="166" y="214" width="59" height="194" fill="#0a2742"/><rect x="166" y="214" width="59" height="194" fill="url(#win)" opacity="0.9"/><rect x="194.5" y="188" width="2" height="26" fill="#0a2742"/><rect x="236" y="290" width="50" height="118" fill="#0a2742"/><rect x="236" y="290" width="50" height="118" fill="url(#win)" opacity="0.9"/><rect x="292" y="240" width="47" height="168" fill="#0a2742"/><rect x="292" y="240" width="47" height="168" fill="url(#win)" opacity="0.9"/><rect x="314.5" y="214" width="2" height="26" fill="#0a2742"/><rect x="301.4" y="226" width="28.2" height="14" fill="#0a2742"/><rect x="346" y="269" width="34" height="139" fill="#0a2742"/><rect x="346" y="269" width="34" height="139" fill="url(#win)" opacity="0.9"/><rect x="388" y="333" width="62" height="75" fill="#0a2742"/><rect x="388" y="333" width="62" height="75" fill="url(#win)" opacity="0.9"/><rect x="400.4" y="319" width="37.199999999999996" height="14" fill="#0a2742"/><rect x="460" y="313" width="61" height="95" fill="#0a2742"/><rect x="460" y="313" width="61" height="95" fill="url(#win)" opacity="0.9"/><rect x="472.2" y="299" width="36.6" height="14" fill="#0a2742"/><rect x="527" y="225" width="40" height="183" fill="#0a2742"/><rect x="527" y="225" width="40" height="183" fill="url(#win)" opacity="0.9"/><rect x="546.0" y="199" width="2" height="26" fill="#0a2742"/><rect x="576" y="263" width="60" height="145" fill="#0a2742"/><rect x="576" y="263" width="60" height="145" fill="url(#win)" opacity="0.9"/><rect x="588.0" y="249" width="36.0" height="14" fill="#0a2742"/><rect x="70" y="193" width="52" height="215" fill="#071d33"/><rect x="70" y="193" width="52" height="215" fill="url(#win2)" opacity="0.85"/><rect x="95.0" y="167" width="2" height="26" fill="#071d33"/><rect x="318" y="158" width="58" height="250" fill="#071d33"/><rect x="318" y="158" width="58" height="250" fill="url(#win2)" opacity="0.85"/><rect x="346.0" y="132" width="2" height="26" fill="#071d33"/><rect x="462" y="218" width="46" height="190" fill="#071d33"/><rect x="462" y="218" width="46" height="190" fill="url(#win2)" opacity="0.85"/><rect x="484.0" y="192" width="2" height="26" fill="#071d33"/><rect x="0" y="408" width="640" height="72" fill="#061a2d"/><path d="M-20 470 C 160 430, 330 424, 660 452" stroke="url(#trail1)" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.95"/><path d="M-20 456 C 180 420, 360 418, 660 436" stroke="url(#trail2)" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.75"/><path d="M-20 482 C 140 446, 340 436, 660 470" stroke="url(#trail1)" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.7"/></svg></div>
+  </section>
+  <section class="lp-band" aria-label="What Nerd covers">
+    <div><b>Firms</b><span>Delhi NCR careers pages</span></div>
+    <div><b>Vacancies</b><span>ICAI board and firm listings</span></div>
+    <div><b>Notices</b><span>Official GST, tax and MCA updates</span></div>
+  </section>
+  <section id="lp-firms" class="lp-section">
+    <p class="lp-eyebrow">Firms you can follow</p>
+    <h2 class="lp-h2">The Big 4, banks and large corporates in Delhi NCR.</h2>
+    <div class="lp-logos"><span class="lp-logo"><img src="assets/logos/deloitte.webp" alt="Deloitte" width="96" height="40" loading="lazy" decoding="async"></span><span class="lp-logo"><img src="assets/logos/pwc.webp" alt="PwC" width="96" height="40" loading="lazy" decoding="async"></span><span class="lp-logo"><img src="assets/logos/ey.webp" alt="EY" width="96" height="40" loading="lazy" decoding="async"></span><span class="lp-logo"><img src="assets/logos/kpmg.webp" alt="KPMG" width="96" height="40" loading="lazy" decoding="async"></span><span class="lp-logo"><img src="assets/logos/grant-thornton.webp" alt="Grant Thornton" width="96" height="40" loading="lazy" decoding="async"></span><span class="lp-logo"><img src="assets/logos/bdo.webp" alt="BDO" width="96" height="40" loading="lazy" decoding="async"></span><span class="lp-logo"><img src="assets/logos/citi.webp" alt="Citi" width="96" height="40" loading="lazy" decoding="async"></span><span class="lp-logo"><img src="assets/logos/hsbc.webp" alt="HSBC" width="96" height="40" loading="lazy" decoding="async"></span><span class="lp-logo"><img src="assets/logos/barclays.webp" alt="Barclays" width="96" height="40" loading="lazy" decoding="async"></span><span class="lp-logo"><img src="assets/logos/microsoft.webp" alt="Microsoft" width="96" height="40" loading="lazy" decoding="async"></span><span class="lp-logo"><img src="assets/logos/dbs.webp" alt="DBS" width="96" height="40" loading="lazy" decoding="async"></span><span class="lp-logo"><img src="assets/logos/airtel.webp" alt="Airtel" width="96" height="40" loading="lazy" decoding="async"></span></div>
+  </section>
+  <section id="lp-features" class="lp-section lp-alt">
+    <p class="lp-eyebrow">What Nerd does</p>
+    <h2 class="lp-h2">Everything an articleship search needs, in one tracker.</h2>
+    <div class="lp-grid">
+      <article class="lp-card"><div class="lp-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V6l8-3 8 3v14"/><path d="M9 20v-5h6v5M8 9h2M14 9h2M8 12h2M14 12h2"/></svg></div><h3>Every firm, one list</h3><p>Each firm has its careers link, your status, notes and a follow-up date, so nothing lives in scattered tabs.</p></article>
+      <article class="lp-card"><div class="lp-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div><h3>Vacancies and replies</h3><p>See articleship listings from the ICAI board, mark what you applied for, and keep every reply and interview note with the firm.</p></article>
+      <article class="lp-card"><div class="lp-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg></div><h3>Official notices</h3><p>GST, income tax and MCA updates from the official sources, each with the date it was last read.</p></article>
+      <article class="lp-card"><div class="lp-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><h3>Yours to keep</h3><p>Your notes stay in your browser. Download a backup file whenever you like, and bring it back on any device.</p></article>
+    </div>
+  </section>
+  <section id="lp-how" class="lp-section">
+    <p class="lp-eyebrow">How it works</p>
+    <h2 class="lp-h2">Three steps, repeated until you are placed.</h2>
+    <ol class="lp-steps">
+      <li><span class="lp-num">01</span><h3>Pick your firms</h3><p>Open Companies, star the firms you care about and keep each careers link in one place.</p></li>
+      <li><span class="lp-num">02</span><h3>Check and record</h3><p>Open the careers page, mark it checked, then log when you applied and what they replied.</p></li>
+      <li><span class="lp-num">03</span><h3>Follow up on time</h3><p>Set a follow-up date. Today brings the firm back to the top the day it is due.</p></li>
+    </ol>
+  </section>
+  <section class="lp-cta-band">
+    <h2>Start with today&rsquo;s list.</h2>
+    <button type="button" class="landing-enter js-enter">Enter Nerd</button>
+  </section>
+  <footer class="lp-foot">
+    <p>Nerd is a personal tracking tool. It reads public pages and does not apply for you. Always confirm a vacancy on the firm&rsquo;s own website before you act on it.</p>
+  </footer>
 </div>
 
 <div class="shell">
