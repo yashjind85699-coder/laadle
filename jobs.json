@@ -1,226 +1,226 @@
 {
-  "updated": "2026-12-24T20:36:41.716Z",
+  "updated": "2026-12-25T02:46:44.658Z",
   "checker": "1.1",
   "companies": {
     "de-shaw": {
       "status": "manual",
-      "checked": "2026-12-24T20:36:41.716Z",
+      "checked": "2026-12-25T02:46:44.658Z",
       "note": "No automatic reader. Open the careers page."
     },
     "citi": {
       "status": "ok",
-      "checked": "2026-12-24T20:36:41.716Z",
-      "lastOk": "2026-12-24T20:36:41.716Z",
+      "checked": "2026-12-25T02:46:44.658Z",
+      "lastOk": "2026-12-25T02:46:44.658Z",
       "found": 0,
       "scanned": 15
     },
     "barclays": {
       "status": "ok",
-      "checked": "2026-12-24T20:36:41.716Z",
-      "lastOk": "2026-12-24T20:36:41.716Z",
+      "checked": "2026-12-25T02:46:44.658Z",
+      "lastOk": "2026-12-25T02:46:44.658Z",
       "found": 0,
       "scanned": 16
     },
     "microsoft": {
       "status": "manual",
-      "checked": "2026-12-24T20:36:41.716Z",
+      "checked": "2026-12-25T02:46:44.658Z",
       "note": "No automatic reader. Open the careers page."
     },
     "hsbc": {
       "status": "manual",
-      "checked": "2026-12-24T20:36:41.716Z",
+      "checked": "2026-12-25T02:46:44.658Z",
       "note": "No automatic reader. Open the careers page."
     },
     "blinkit": {
       "status": "manual",
-      "checked": "2026-12-24T20:36:41.716Z",
+      "checked": "2026-12-25T02:46:44.658Z",
       "note": "No automatic reader. Open the careers page."
     },
     "airtel": {
       "status": "manual",
-      "checked": "2026-12-24T20:36:41.716Z",
+      "checked": "2026-12-25T02:46:44.658Z",
       "note": "No automatic reader. Open the careers page."
     },
     "avery-dennison": {
       "status": "manual",
-      "checked": "2026-12-24T20:36:41.716Z",
+      "checked": "2026-12-25T02:46:44.658Z",
       "note": "No automatic reader. Open the careers page."
     },
     "corning": {
       "status": "ok",
-      "checked": "2026-12-24T20:36:41.716Z",
-      "lastOk": "2026-12-24T20:36:41.716Z",
+      "checked": "2026-12-25T02:46:44.658Z",
+      "lastOk": "2026-12-25T02:46:44.658Z",
       "found": 0,
       "scanned": 25
     },
     "dbs": {
       "status": "manual",
-      "checked": "2026-12-24T20:36:41.716Z",
+      "checked": "2026-12-25T02:46:44.658Z",
       "note": "No automatic reader. Open the careers page."
     },
     "mizuho": {
       "status": "manual",
-      "checked": "2026-12-24T20:36:41.716Z",
+      "checked": "2026-12-25T02:46:44.658Z",
       "note": "No automatic reader. Open the careers page."
     },
     "aditya-birla-finance": {
       "status": "manual",
-      "checked": "2026-12-24T20:36:41.716Z",
+      "checked": "2026-12-25T02:46:44.658Z",
       "note": "No automatic reader. Open the careers page."
     },
     "consilio": {
       "status": "manual",
-      "checked": "2026-12-24T20:36:41.716Z",
+      "checked": "2026-12-25T02:46:44.658Z",
       "note": "No automatic reader. Open the careers page."
     },
     "hdfc": {
       "status": "manual",
-      "checked": "2026-12-24T20:36:41.716Z",
+      "checked": "2026-12-25T02:46:44.658Z",
       "note": "No automatic reader. Open the careers page."
     },
     "payu": {
       "status": "manual",
-      "checked": "2026-12-24T20:36:41.716Z",
+      "checked": "2026-12-25T02:46:44.658Z",
       "note": "No automatic reader. Open the careers page."
     },
     "signify": {
       "status": "manual",
-      "checked": "2026-12-24T20:36:41.716Z",
+      "checked": "2026-12-25T02:46:44.658Z",
       "note": "No automatic reader. Open the careers page."
     },
     "reckitt": {
       "status": "manual",
-      "checked": "2026-12-24T20:36:41.716Z",
+      "checked": "2026-12-25T02:46:44.658Z",
       "note": "No automatic reader. Open the careers page."
     },
     "cardekho": {
       "status": "manual",
-      "checked": "2026-12-24T20:36:41.716Z",
+      "checked": "2026-12-25T02:46:44.658Z",
       "note": "No automatic reader. Open the careers page."
     },
     "cars24": {
       "status": "manual",
-      "checked": "2026-12-24T20:36:41.716Z",
+      "checked": "2026-12-25T02:46:44.658Z",
       "note": "No automatic reader. Open the careers page."
     },
     "fti": {
       "status": "ok",
-      "checked": "2026-12-24T20:36:41.716Z",
-      "lastOk": "2026-12-24T20:36:41.716Z",
+      "checked": "2026-12-25T02:46:44.658Z",
+      "lastOk": "2026-12-25T02:46:44.658Z",
       "found": 0,
       "scanned": 20
     },
     "ht": {
       "status": "manual",
-      "checked": "2026-12-24T20:36:41.716Z",
+      "checked": "2026-12-25T02:46:44.658Z",
       "note": "No automatic reader. Open the careers page."
     },
     "ipv": {
       "status": "manual",
-      "checked": "2026-12-24T20:36:41.716Z",
+      "checked": "2026-12-25T02:46:44.658Z",
       "note": "No automatic reader. Open the careers page."
     },
     "indigo": {
       "status": "manual",
-      "checked": "2026-12-24T20:36:41.716Z",
+      "checked": "2026-12-25T02:46:44.658Z",
       "note": "No automatic reader. Open the careers page."
     },
     "lenskart": {
       "status": "ok",
-      "checked": "2026-12-24T20:36:41.716Z",
-      "lastOk": "2026-12-24T20:36:41.716Z",
+      "checked": "2026-12-25T02:46:44.658Z",
+      "lastOk": "2026-12-25T02:46:44.658Z",
       "found": 0,
       "scanned": 90
     },
     "mobikwik": {
       "status": "manual",
-      "checked": "2026-12-24T20:36:41.716Z",
+      "checked": "2026-12-25T02:46:44.658Z",
       "note": "No automatic reader. Open the careers page."
     },
     "pepsico": {
       "status": "manual",
-      "checked": "2026-12-24T20:36:41.716Z",
+      "checked": "2026-12-25T02:46:44.658Z",
       "note": "No automatic reader. Open the careers page."
     },
     "schneider": {
       "status": "manual",
-      "checked": "2026-12-24T20:36:41.716Z",
+      "checked": "2026-12-25T02:46:44.658Z",
       "note": "No automatic reader. Open the careers page."
     },
     "tata-1mg": {
       "status": "manual",
-      "checked": "2026-12-24T20:36:41.716Z",
+      "checked": "2026-12-25T02:46:44.658Z",
       "note": "No automatic reader. Open the careers page."
     },
     "dabur": {
       "status": "manual",
-      "checked": "2026-12-24T20:36:41.716Z",
+      "checked": "2026-12-25T02:46:44.658Z",
       "note": "No automatic reader. Open the careers page."
     },
     "paytm": {
       "status": "ok",
-      "checked": "2026-12-24T20:36:41.716Z",
-      "lastOk": "2026-12-24T20:36:41.716Z",
+      "checked": "2026-12-25T02:46:44.658Z",
+      "lastOk": "2026-12-25T02:46:44.658Z",
       "found": 0,
       "scanned": 188
     },
     "reliance-met": {
       "status": "manual",
-      "checked": "2026-12-24T20:36:41.716Z",
+      "checked": "2026-12-25T02:46:44.658Z",
       "note": "No automatic reader. Open the careers page."
     },
     "urban-company": {
       "status": "manual",
-      "checked": "2026-12-24T20:36:41.716Z",
+      "checked": "2026-12-25T02:46:44.658Z",
       "note": "No automatic reader. Open the careers page."
     },
     "world-bank": {
       "status": "manual",
-      "checked": "2026-12-24T20:36:41.716Z",
+      "checked": "2026-12-25T02:46:44.658Z",
       "note": "No automatic reader. Open the careers page."
     },
     "deloitte": {
       "status": "unreadable",
-      "checked": "2026-12-24T20:36:41.716Z",
+      "checked": "2026-12-25T02:46:44.658Z",
       "lastOk": "2026-12-24T08:52:40.894Z",
       "retained": 1,
       "error": "no job rows in page"
     },
     "pwc": {
       "status": "manual",
-      "checked": "2026-12-24T20:36:41.716Z",
+      "checked": "2026-12-25T02:46:44.658Z",
       "note": "No automatic reader. Open the careers page."
     },
     "ey": {
       "status": "ok",
-      "checked": "2026-12-24T20:36:41.716Z",
-      "lastOk": "2026-12-24T20:36:41.716Z",
+      "checked": "2026-12-25T02:46:44.658Z",
+      "lastOk": "2026-12-25T02:46:44.658Z",
       "found": 14,
       "scanned": 39
     },
     "kpmg": {
       "status": "ok",
-      "checked": "2026-12-24T20:36:41.716Z",
-      "lastOk": "2026-12-24T20:36:41.716Z",
+      "checked": "2026-12-25T02:46:44.658Z",
+      "lastOk": "2026-12-25T02:46:44.658Z",
       "found": 0,
       "scanned": 200
     },
     "grant-thornton": {
       "status": "manual",
-      "checked": "2026-12-24T20:36:41.716Z",
+      "checked": "2026-12-25T02:46:44.658Z",
       "note": "No automatic reader. Open the careers page."
     },
     "bdo": {
       "status": "ok",
-      "checked": "2026-12-24T20:36:41.716Z",
-      "lastOk": "2026-12-24T20:36:41.716Z",
+      "checked": "2026-12-25T02:46:44.658Z",
+      "lastOk": "2026-12-25T02:46:44.658Z",
       "found": 0,
       "scanned": 32
     },
     "icai": {
       "status": "ok",
-      "checked": "2026-12-24T20:36:41.716Z",
-      "lastOk": "2026-12-24T20:36:41.716Z",
+      "checked": "2026-12-25T02:46:44.658Z",
+      "lastOk": "2026-12-25T02:46:44.658Z",
       "found": 153,
       "unclear": 4,
       "scanned": 250,
@@ -229,6 +229,30 @@
     }
   },
   "jobs": [
+    {
+      "id": "ey:inee-SaT-National-SaT-TCF-Capital-and-Debt-Advisory-Mumbai-MH-400028-1427250933-",
+      "companyId": "ey",
+      "company": "EY",
+      "title": "Industrial Trainee - SaT - National - SaT - TCF - Capital and Debt Advisory - Mumbai",
+      "location": "Mumbai, MH, IN, 400028",
+      "type": "it",
+      "ncr": false,
+      "url": "https://careers.ey.com/ey/job/Mumbai-Industrial-Trainee-SaT-National-SaT-TCF-Capital-and-Debt-Advisory-Mumbai-MH-400028/1427250933/",
+      "seen": "2026-12-25T02:46:44.658Z",
+      "count": 2
+    },
+    {
+      "id": "ey:ting-Risk-National-CNS-Risk-Process-amp-Controls-New-Del-Nati-110037-1469206233-",
+      "companyId": "ey",
+      "company": "EY",
+      "title": "Industrial Trainee - Business Consulting Risk - National - CNS - Risk - Process & Controls - New Del",
+      "location": "New Delhi, National Capital Territory, IN, 110037",
+      "type": "it",
+      "ncr": true,
+      "url": "https://careers.ey.com/ey/job/New-Delhi-Industrial-Trainee-Business-Consulting-Risk-National-CNS-Risk-Process-&amp;-Controls-New-Del-Nati-110037/1469206233/",
+      "seen": "2026-12-25T02:46:44.658Z",
+      "count": 6
+    },
     {
       "id": "deloitte:ry-2C-Compliance-2C-APA-and-Controversy-management-Delhi-Transfer-Pric-62544444-",
       "companyId": "deloitte",
@@ -253,18 +277,6 @@
       "url": "https://careers.ey.com/ey/job/Mumbai-Industrial-Trainee-Business-Consulting-Risk-National-CNS-Risk-Process-&amp;-Controls-Mumbai-MH-400028/1468520033/",
       "seen": "2026-12-24T08:52:40.894Z",
       "count": 5
-    },
-    {
-      "id": "ey:ting-Risk-National-CNS-Risk-Process-amp-Controls-New-Del-Nati-110037-1469204433-",
-      "companyId": "ey",
-      "company": "EY",
-      "title": "Industrial Trainee - Business Consulting Risk - National - CNS - Risk - Process & Controls - New Del",
-      "location": "New Delhi, National Capital Territory, IN, 110037",
-      "type": "it",
-      "ncr": true,
-      "url": "https://careers.ey.com/ey/job/New-Delhi-Industrial-Trainee-Business-Consulting-Risk-National-CNS-Risk-Process-&amp;-Controls-New-Del-Nati-110037/1469204433/",
-      "seen": "2026-12-24T08:52:40.894Z",
-      "count": 6
     },
     {
       "id": "icai:Sahni-Natarajan-and-Bahl-Article-intern-110019",
@@ -731,18 +743,6 @@
       "seen": "2026-12-19T05:06:06.517Z",
       "firmAsPosted": "S V M & COMPANY",
       "count": 1
-    },
-    {
-      "id": "ey:inee-SaT-National-SaT-TCF-Capital-and-Debt-Advisory-Mumbai-MH-400028-1427139833-",
-      "companyId": "ey",
-      "company": "EY",
-      "title": "Industrial Trainee - SaT - National - SaT - TCF - Capital and Debt Advisory - Mumbai",
-      "location": "Mumbai, MH, IN, 400028",
-      "type": "it",
-      "ncr": false,
-      "url": "https://careers.ey.com/ey/job/Mumbai-Industrial-Trainee-SaT-National-SaT-TCF-Capital-and-Debt-Advisory-Mumbai-MH-400028/1427139833/",
-      "seen": "2026-12-19T05:05:27.347Z",
-      "count": 2
     },
     {
       "id": "icai:R-A-Kila-Co-Article-Assistant-110016",
