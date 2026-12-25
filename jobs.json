@@ -1,226 +1,226 @@
 {
-  "updated": "2026-12-25T08:49:37.496Z",
+  "updated": "2026-12-25T14:42:52.063Z",
   "checker": "1.1",
   "companies": {
     "de-shaw": {
       "status": "manual",
-      "checked": "2026-12-25T08:49:37.496Z",
+      "checked": "2026-12-25T14:42:52.063Z",
       "note": "No automatic reader. Open the careers page."
     },
     "citi": {
       "status": "ok",
-      "checked": "2026-12-25T08:49:37.496Z",
-      "lastOk": "2026-12-25T08:49:37.496Z",
+      "checked": "2026-12-25T14:42:52.063Z",
+      "lastOk": "2026-12-25T14:42:52.063Z",
       "found": 0,
       "scanned": 15
     },
     "barclays": {
       "status": "ok",
-      "checked": "2026-12-25T08:49:37.496Z",
-      "lastOk": "2026-12-25T08:49:37.496Z",
+      "checked": "2026-12-25T14:42:52.063Z",
+      "lastOk": "2026-12-25T14:42:52.063Z",
       "found": 0,
       "scanned": 16
     },
     "microsoft": {
       "status": "manual",
-      "checked": "2026-12-25T08:49:37.496Z",
+      "checked": "2026-12-25T14:42:52.063Z",
       "note": "No automatic reader. Open the careers page."
     },
     "hsbc": {
       "status": "manual",
-      "checked": "2026-12-25T08:49:37.496Z",
+      "checked": "2026-12-25T14:42:52.063Z",
       "note": "No automatic reader. Open the careers page."
     },
     "blinkit": {
       "status": "manual",
-      "checked": "2026-12-25T08:49:37.496Z",
+      "checked": "2026-12-25T14:42:52.063Z",
       "note": "No automatic reader. Open the careers page."
     },
     "airtel": {
       "status": "manual",
-      "checked": "2026-12-25T08:49:37.496Z",
+      "checked": "2026-12-25T14:42:52.063Z",
       "note": "No automatic reader. Open the careers page."
     },
     "avery-dennison": {
       "status": "manual",
-      "checked": "2026-12-25T08:49:37.496Z",
+      "checked": "2026-12-25T14:42:52.063Z",
       "note": "No automatic reader. Open the careers page."
     },
     "corning": {
       "status": "ok",
-      "checked": "2026-12-25T08:49:37.496Z",
-      "lastOk": "2026-12-25T08:49:37.496Z",
+      "checked": "2026-12-25T14:42:52.063Z",
+      "lastOk": "2026-12-25T14:42:52.063Z",
       "found": 0,
       "scanned": 25
     },
     "dbs": {
       "status": "manual",
-      "checked": "2026-12-25T08:49:37.496Z",
+      "checked": "2026-12-25T14:42:52.063Z",
       "note": "No automatic reader. Open the careers page."
     },
     "mizuho": {
       "status": "manual",
-      "checked": "2026-12-25T08:49:37.496Z",
+      "checked": "2026-12-25T14:42:52.063Z",
       "note": "No automatic reader. Open the careers page."
     },
     "aditya-birla-finance": {
       "status": "manual",
-      "checked": "2026-12-25T08:49:37.496Z",
+      "checked": "2026-12-25T14:42:52.063Z",
       "note": "No automatic reader. Open the careers page."
     },
     "consilio": {
       "status": "manual",
-      "checked": "2026-12-25T08:49:37.496Z",
+      "checked": "2026-12-25T14:42:52.063Z",
       "note": "No automatic reader. Open the careers page."
     },
     "hdfc": {
       "status": "manual",
-      "checked": "2026-12-25T08:49:37.496Z",
+      "checked": "2026-12-25T14:42:52.063Z",
       "note": "No automatic reader. Open the careers page."
     },
     "payu": {
       "status": "manual",
-      "checked": "2026-12-25T08:49:37.496Z",
+      "checked": "2026-12-25T14:42:52.063Z",
       "note": "No automatic reader. Open the careers page."
     },
     "signify": {
       "status": "manual",
-      "checked": "2026-12-25T08:49:37.496Z",
+      "checked": "2026-12-25T14:42:52.063Z",
       "note": "No automatic reader. Open the careers page."
     },
     "reckitt": {
       "status": "manual",
-      "checked": "2026-12-25T08:49:37.496Z",
+      "checked": "2026-12-25T14:42:52.063Z",
       "note": "No automatic reader. Open the careers page."
     },
     "cardekho": {
       "status": "manual",
-      "checked": "2026-12-25T08:49:37.496Z",
+      "checked": "2026-12-25T14:42:52.063Z",
       "note": "No automatic reader. Open the careers page."
     },
     "cars24": {
       "status": "manual",
-      "checked": "2026-12-25T08:49:37.496Z",
+      "checked": "2026-12-25T14:42:52.063Z",
       "note": "No automatic reader. Open the careers page."
     },
     "fti": {
       "status": "ok",
-      "checked": "2026-12-25T08:49:37.496Z",
-      "lastOk": "2026-12-25T08:49:37.496Z",
+      "checked": "2026-12-25T14:42:52.063Z",
+      "lastOk": "2026-12-25T14:42:52.063Z",
       "found": 0,
       "scanned": 20
     },
     "ht": {
       "status": "manual",
-      "checked": "2026-12-25T08:49:37.496Z",
+      "checked": "2026-12-25T14:42:52.063Z",
       "note": "No automatic reader. Open the careers page."
     },
     "ipv": {
       "status": "manual",
-      "checked": "2026-12-25T08:49:37.496Z",
+      "checked": "2026-12-25T14:42:52.063Z",
       "note": "No automatic reader. Open the careers page."
     },
     "indigo": {
       "status": "manual",
-      "checked": "2026-12-25T08:49:37.496Z",
+      "checked": "2026-12-25T14:42:52.063Z",
       "note": "No automatic reader. Open the careers page."
     },
     "lenskart": {
       "status": "ok",
-      "checked": "2026-12-25T08:49:37.496Z",
-      "lastOk": "2026-12-25T08:49:37.496Z",
+      "checked": "2026-12-25T14:42:52.063Z",
+      "lastOk": "2026-12-25T14:42:52.063Z",
       "found": 0,
       "scanned": 90
     },
     "mobikwik": {
       "status": "manual",
-      "checked": "2026-12-25T08:49:37.496Z",
+      "checked": "2026-12-25T14:42:52.063Z",
       "note": "No automatic reader. Open the careers page."
     },
     "pepsico": {
       "status": "manual",
-      "checked": "2026-12-25T08:49:37.496Z",
+      "checked": "2026-12-25T14:42:52.063Z",
       "note": "No automatic reader. Open the careers page."
     },
     "schneider": {
       "status": "manual",
-      "checked": "2026-12-25T08:49:37.496Z",
+      "checked": "2026-12-25T14:42:52.063Z",
       "note": "No automatic reader. Open the careers page."
     },
     "tata-1mg": {
       "status": "manual",
-      "checked": "2026-12-25T08:49:37.496Z",
+      "checked": "2026-12-25T14:42:52.063Z",
       "note": "No automatic reader. Open the careers page."
     },
     "dabur": {
       "status": "manual",
-      "checked": "2026-12-25T08:49:37.496Z",
+      "checked": "2026-12-25T14:42:52.063Z",
       "note": "No automatic reader. Open the careers page."
     },
     "paytm": {
       "status": "ok",
-      "checked": "2026-12-25T08:49:37.496Z",
-      "lastOk": "2026-12-25T08:49:37.496Z",
+      "checked": "2026-12-25T14:42:52.063Z",
+      "lastOk": "2026-12-25T14:42:52.063Z",
       "found": 0,
       "scanned": 188
     },
     "reliance-met": {
       "status": "manual",
-      "checked": "2026-12-25T08:49:37.496Z",
+      "checked": "2026-12-25T14:42:52.063Z",
       "note": "No automatic reader. Open the careers page."
     },
     "urban-company": {
       "status": "manual",
-      "checked": "2026-12-25T08:49:37.496Z",
+      "checked": "2026-12-25T14:42:52.063Z",
       "note": "No automatic reader. Open the careers page."
     },
     "world-bank": {
       "status": "manual",
-      "checked": "2026-12-25T08:49:37.496Z",
+      "checked": "2026-12-25T14:42:52.063Z",
       "note": "No automatic reader. Open the careers page."
     },
     "deloitte": {
       "status": "unreadable",
-      "checked": "2026-12-25T08:49:37.496Z",
+      "checked": "2026-12-25T14:42:52.063Z",
       "lastOk": "2026-12-24T08:52:40.894Z",
       "retained": 1,
       "error": "no job rows in page"
     },
     "pwc": {
       "status": "manual",
-      "checked": "2026-12-25T08:49:37.496Z",
+      "checked": "2026-12-25T14:42:52.063Z",
       "note": "No automatic reader. Open the careers page."
     },
     "ey": {
       "status": "ok",
-      "checked": "2026-12-25T08:49:37.496Z",
-      "lastOk": "2026-12-25T08:49:37.496Z",
+      "checked": "2026-12-25T14:42:52.063Z",
+      "lastOk": "2026-12-25T14:42:52.063Z",
       "found": 14,
       "scanned": 39
     },
     "kpmg": {
       "status": "ok",
-      "checked": "2026-12-25T08:49:37.496Z",
-      "lastOk": "2026-12-25T08:49:37.496Z",
+      "checked": "2026-12-25T14:42:52.063Z",
+      "lastOk": "2026-12-25T14:42:52.063Z",
       "found": 0,
       "scanned": 200
     },
     "grant-thornton": {
       "status": "manual",
-      "checked": "2026-12-25T08:49:37.496Z",
+      "checked": "2026-12-25T14:42:52.063Z",
       "note": "No automatic reader. Open the careers page."
     },
     "bdo": {
       "status": "ok",
-      "checked": "2026-12-25T08:49:37.496Z",
-      "lastOk": "2026-12-25T08:49:37.496Z",
+      "checked": "2026-12-25T14:42:52.063Z",
+      "lastOk": "2026-12-25T14:42:52.063Z",
       "found": 0,
       "scanned": 32
     },
     "icai": {
       "status": "ok",
-      "checked": "2026-12-25T08:49:37.496Z",
-      "lastOk": "2026-12-25T08:49:37.496Z",
+      "checked": "2026-12-25T14:42:52.063Z",
+      "lastOk": "2026-12-25T14:42:52.063Z",
       "found": 153,
       "unclear": 4,
       "scanned": 250,
