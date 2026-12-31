@@ -1,9 +1,9 @@
 {
-  "updated": "2026-12-31T08:50:12.744Z",
+  "updated": "2026-12-31T14:12:30.683Z",
   "sources": {
     "gst": {
       "status": "unreadable",
-      "checked": "2026-12-31T08:50:12.744Z",
+      "checked": "2026-12-31T14:12:30.683Z",
       "lastOk": "2026-12-18T09:39:52.898Z",
       "retained": 4,
       "url": "https://taxinformation.cbic.gov.in/",
@@ -13,8 +13,8 @@
     },
     "itd": {
       "status": "ok",
-      "checked": "2026-12-31T08:50:12.744Z",
-      "lastOk": "2026-12-31T08:50:12.744Z",
+      "checked": "2026-12-31T14:12:30.683Z",
+      "lastOk": "2026-12-31T14:12:30.683Z",
       "count": 10,
       "newest": "2026-12-31",
       "url": "https://www.incometax.gov.in/iec/foportal/latest-news?year=2026",
@@ -22,7 +22,7 @@
     },
     "icai": {
       "status": "unreadable",
-      "checked": "2026-12-31T08:50:12.744Z",
+      "checked": "2026-12-31T14:12:30.683Z",
       "lastOk": "2026-12-30T20:39:55.989Z",
       "retained": 20,
       "url": "https://www.icai.org/category/announcements",
@@ -31,7 +31,7 @@
     },
     "mca": {
       "status": "manual",
-      "checked": "2026-12-31T08:50:12.744Z",
+      "checked": "2026-12-31T14:12:30.683Z",
       "url": "https://www.mca.gov.in/content/mca/global/en/notifications-tender/circulars.html",
       "note": "Ministry of Corporate Affairs circulars page.",
       "why": "The MCA listing pages build their list in the browser, so a scheduled fetch sees an empty page. Open MCA yourself."
