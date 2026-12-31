@@ -1,0 +1,89 @@
+name: Update vacancies
+
+# What this job does, in order:
+#   1. keeps a copy of the list from the last run, so new vacancies can be told apart
+#   2. looks for readers for firms that have none (skips itself if it ran in the last 6 days)
+#   3. reads the company careers pages        -> jobs.json
+#   4. reads the official notice pages        -> updates.json
+#   5. saves whatever changed
+#   6. messages the phone about new Delhi NCR vacancies, if the two Telegram secrets are set
+
+on:
+  schedule:
+    - cron: "0 2,8,14,20 * * *"
+  workflow_dispatch:
+    inputs:
+      test_telegram:
+        description: "Send a test message to Telegram"
+        type: boolean
+        default: false
+      discover_now:
+        description: "Look for readers for more firms now (adds a few minutes)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+# One run at a time, so two runs can never fight over the same push.
+concurrency:
+  group: update-vacancies
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      # notify.mjs compares the list before and after. The checked-out jobs.json
+      # is the last saved list, so copy it before check.mjs overwrites it.
+      - name: Keep the last run's list for comparison
+        run: cp jobs.json "$RUNNER_TEMP/jobs.before.json" || echo "No jobs.json to compare against yet."
+
+      # discover.mjs skips itself when discovery-report.json is under 6 days old,
+      # so running the step every time costs about a second and still means
+      # "about once a week". The dispatch toggle forces it with FORCE=1.
+      - name: Look for readers for more firms
+        env:
+          FORCE: ${{ inputs.discover_now && '1' || '' }}
+        run: node checker/discover.mjs
+
+      - name: Read the careers pages
+        run: node checker/check.mjs
+
+      - name: Read the official regulatory pages
+        run: node checker/updates.mjs
+
+      - name: Save the results if anything changed
+        run: |
+          git config user.name "laadle-bot"
+          git config user.email "laadle-bot@users.noreply.github.com"
+          git add -A jobs.json updates.json checker/
+          if git diff --cached --quiet; then
+            echo "No change this run."
+            exit 0
+          fi
+          git commit -m "Vacancies: $(date -u +%Y-%m-%dT%H:%MZ)"
+          if ! git push; then
+            # Someone else moved the branch while this run was working.
+            git pull --rebase --autostash
+            git push
+          fi
+
+      # Runs last, so a Telegram problem can never stop the results being saved,
+      # and still runs when an earlier step failed (not when the run was cancelled).
+      # With no secrets set it prints what it would have sent instead of failing.
+      - name: Tell my phone about new vacancies
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TEST_ALERT: ${{ inputs.test_telegram && '1' || '' }}
+        run: node checker/notify.mjs "$RUNNER_TEMP/jobs.before.json" jobs.json
