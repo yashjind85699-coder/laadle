@@ -1,0 +1,287 @@
+{
+  "generatedAt": "2026-12-27T11:44:26.772Z",
+  "firms": [
+    {
+      "id": "de-shaw",
+      "name": "DE Shaw",
+      "careers": "https://www.deshawindia.com/careers",
+      "status": "manual",
+      "platform": "",
+      "note": "TalentBrew: HTTP 404. "
+    },
+    {
+      "id": "citi",
+      "name": "Citi",
+      "status": "hand-written reader"
+    },
+    {
+      "id": "barclays",
+      "name": "Barclays",
+      "status": "hand-written reader"
+    },
+    {
+      "id": "microsoft",
+      "name": "Microsoft",
+      "careers": "https://careers.microsoft.com/v2/global/en/locations/india.html",
+      "status": "manual",
+      "platform": "",
+      "note": "No known hiring platform found on the page."
+    },
+    {
+      "id": "hsbc",
+      "name": "HSBC",
+      "careers": "https://www.hsbc.com/careers/where-we-hire/india",
+      "status": "manual",
+      "platform": "",
+      "note": "No known hiring platform found on the page."
+    },
+    {
+      "id": "blinkit",
+      "name": "Blinkit",
+      "careers": "https://blinkit.com/careers/",
+      "status": "manual",
+      "platform": "",
+      "note": "Careers page could not be read: HTTP 403"
+    },
+    {
+      "id": "airtel",
+      "name": "Airtel",
+      "careers": "https://careers.airtel.com",
+      "status": "manual",
+      "platform": "",
+      "note": "Careers page could not be read: fetch failed"
+    },
+    {
+      "id": "avery-dennison",
+      "name": "Avery Dennison",
+      "careers": "https://averydennison.com/en/home/careers/overview.html",
+      "status": "manual",
+      "platform": "",
+      "note": "Page builds its list in the browser. Needs a headless browser, or open it by hand."
+    },
+    {
+      "id": "corning",
+      "name": "Corning",
+      "status": "hand-written reader"
+    },
+    {
+      "id": "dbs",
+      "name": "DBS Bank",
+      "careers": "https://www.dbs.com/careers/default.page",
+      "status": "manual",
+      "platform": "",
+      "note": "Workday: HTTP 429. "
+    },
+    {
+      "id": "mizuho",
+      "name": "Mizuho Bank",
+      "careers": "https://www.mizuhogroup.com/asia-pacific/careers",
+      "status": "manual",
+      "platform": "",
+      "note": "Page builds its list in the browser. Needs a headless browser, or open it by hand."
+    },
+    {
+      "id": "aditya-birla-finance",
+      "name": "Aditya Birla Finance",
+      "careers": "https://www.adityabirlacapital.com/careers/jobs",
+      "status": "manual",
+      "platform": "",
+      "note": "Page builds its list in the browser. Needs a headless browser, or open it by hand."
+    },
+    {
+      "id": "consilio",
+      "name": "Consilio",
+      "careers": "https://www.consilio.com/about-consilio/careers",
+      "status": "reader added",
+      "platform": "Greenhouse",
+      "note": "Test read returned 26 postings."
+    },
+    {
+      "id": "hdfc",
+      "name": "HDFC Bank",
+      "careers": "https://www.hdfc.bank.in/careers",
+      "status": "manual",
+      "platform": "",
+      "note": "No known hiring platform found on the page."
+    },
+    {
+      "id": "payu",
+      "name": "PayU",
+      "careers": "https://careers.payu.in/",
+      "status": "reader added",
+      "platform": "SuccessFactors",
+      "note": "Test read returned 25 postings."
+    },
+    {
+      "id": "signify",
+      "name": "Signify (Philips Lighting)",
+      "careers": "https://www.signify.com/en-in/careers",
+      "status": "manual",
+      "platform": "",
+      "note": "No known hiring platform found on the page."
+    },
+    {
+      "id": "reckitt",
+      "name": "Reckitt India",
+      "careers": "https://www.reckitt.com/careers/",
+      "status": "manual",
+      "platform": "",
+      "note": "Page builds its list in the browser. Needs a headless browser, or open it by hand."
+    },
+    {
+      "id": "cardekho",
+      "name": "CarDekho",
+      "careers": "https://careers.cardekho.com/",
+      "status": "manual",
+      "platform": "",
+      "note": "No known hiring platform found on the page."
+    },
+    {
+      "id": "cars24",
+      "name": "Cars24",
+      "careers": "https://www.cars24.com/careers/",
+      "status": "manual",
+      "platform": "",
+      "note": "Page builds its list in the browser. Needs a headless browser, or open it by hand."
+    },
+    {
+      "id": "fti",
+      "name": "FTI Consulting",
+      "status": "hand-written reader"
+    },
+    {
+      "id": "ht",
+      "name": "Hindustan Times",
+      "careers": "https://hindustantimesgroup.com/careers/",
+      "status": "manual",
+      "platform": "",
+      "note": "SuccessFactors: no job rows in page. "
+    },
+    {
+      "id": "ipv",
+      "name": "Inflection Point Ventures",
+      "careers": "https://ipventures.in/careers/",
+      "status": "manual",
+      "platform": "",
+      "note": "Page builds its list in the browser. Needs a headless browser, or open it by hand."
+    },
+    {
+      "id": "indigo",
+      "name": "InterGlobe Aviation (IndiGo)",
+      "careers": "https://www.goindigo.in/careers.html",
+      "status": "manual",
+      "platform": "",
+      "note": "SuccessFactors: HTTP 403. "
+    },
+    {
+      "id": "lenskart",
+      "name": "Lenskart",
+      "status": "hand-written reader"
+    },
+    {
+      "id": "mobikwik",
+      "name": "MobiKwik",
+      "careers": "https://www.mobikwik.com/careers",
+      "status": "manual",
+      "platform": "",
+      "note": "Page builds its list in the browser. Needs a headless browser, or open it by hand."
+    },
+    {
+      "id": "pepsico",
+      "name": "PepsiCo",
+      "careers": "https://www.pepsicojobs.com/india",
+      "status": "manual",
+      "platform": "",
+      "note": "Careers page could not be read: fetch failed"
+    },
+    {
+      "id": "schneider",
+      "name": "Schneider Electric",
+      "careers": "https://www.se.com/in/en/about-us/careers/overview/",
+      "status": "manual",
+      "platform": "",
+      "note": "Page builds its list in the browser. Needs a headless browser, or open it by hand."
+    },
+    {
+      "id": "tata-1mg",
+      "name": "Tata 1mg",
+      "careers": "https://www.1mg.com/jobs",
+      "status": "manual",
+      "platform": "",
+      "note": "No known hiring platform found on the page."
+    },
+    {
+      "id": "dabur",
+      "name": "Dabur India",
+      "careers": "https://www.dabur.com/join-us/explore-opportunities",
+      "status": "manual",
+      "platform": "",
+      "note": "Page builds its list in the browser. Needs a headless browser, or open it by hand."
+    },
+    {
+      "id": "paytm",
+      "name": "Paytm",
+      "status": "hand-written reader"
+    },
+    {
+      "id": "reliance-met",
+      "name": "Reliance MET",
+      "careers": "https://www.metcity.in/career",
+      "status": "manual",
+      "platform": "",
+      "note": "No known hiring platform found on the page."
+    },
+    {
+      "id": "urban-company",
+      "name": "Urban Company",
+      "careers": "https://careers.urbancompany.com/",
+      "status": "manual",
+      "platform": "",
+      "note": "Page builds its list in the browser. Needs a headless browser, or open it by hand."
+    },
+    {
+      "id": "world-bank",
+      "name": "World Bank",
+      "careers": "https://www.worldbank.org/ext/en/careers",
+      "status": "manual",
+      "platform": "",
+      "note": "No known hiring platform found on the page."
+    },
+    {
+      "id": "deloitte",
+      "name": "Deloitte",
+      "status": "hand-written reader"
+    },
+    {
+      "id": "pwc",
+      "name": "PwC",
+      "careers": "https://www.pwc.in/en/careers.html",
+      "status": "manual",
+      "platform": "",
+      "note": "No known hiring platform found on the page."
+    },
+    {
+      "id": "ey",
+      "name": "EY",
+      "status": "hand-written reader"
+    },
+    {
+      "id": "kpmg",
+      "name": "KPMG",
+      "status": "hand-written reader"
+    },
+    {
+      "id": "grant-thornton",
+      "name": "Grant Thornton",
+      "careers": "https://www.grantthornton.in/en/careers/career-opportunities/",
+      "status": "manual",
+      "platform": "",
+      "note": "Page builds its list in the browser. Needs a headless browser, or open it by hand."
+    },
+    {
+      "id": "bdo",
+      "name": "BDO",
+      "status": "hand-written reader"
+    }
+  ]
+}
