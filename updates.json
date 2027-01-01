@@ -1,9 +1,9 @@
 {
-  "updated": "2026-12-31T20:27:28.969Z",
+  "updated": "2027-01-01T02:41:26.937Z",
   "sources": {
     "gst": {
       "status": "unreadable",
-      "checked": "2026-12-31T20:27:28.969Z",
+      "checked": "2027-01-01T02:41:26.937Z",
       "lastOk": "2026-12-18T09:39:52.898Z",
       "retained": 4,
       "url": "https://taxinformation.cbic.gov.in/",
@@ -12,17 +12,17 @@
       "why": "CBIC's Tax Information Portal builds its list in the browser and the API behind it refuses a signed-out request, so a scheduled job cannot read it. Open the portal yourself."
     },
     "itd": {
-      "status": "ok",
-      "checked": "2026-12-31T20:27:28.969Z",
+      "status": "unreadable",
+      "checked": "2027-01-01T02:41:26.937Z",
       "lastOk": "2026-12-31T20:27:28.969Z",
-      "count": 10,
-      "newest": "2026-12-31",
-      "url": "https://www.incometax.gov.in/iec/foportal/latest-news?year=2026",
-      "note": "The Income Tax Department's own e-filing portal, News and e-Campaigns page."
+      "retained": 10,
+      "url": "https://www.incometax.gov.in/iec/foportal/latest-news?year=2027",
+      "note": "The Income Tax Department's own e-filing portal, News and e-Campaigns page.",
+      "error": "no updates found in page"
     },
     "icai": {
       "status": "unreadable",
-      "checked": "2026-12-31T20:27:28.969Z",
+      "checked": "2027-01-01T02:41:26.937Z",
       "lastOk": "2026-12-30T20:39:55.989Z",
       "retained": 20,
       "url": "https://www.icai.org/category/announcements",
@@ -31,7 +31,7 @@
     },
     "mca": {
       "status": "manual",
-      "checked": "2026-12-31T20:27:28.969Z",
+      "checked": "2027-01-01T02:41:26.937Z",
       "url": "https://www.mca.gov.in/content/mca/global/en/notifications-tender/circulars.html",
       "note": "Ministry of Corporate Affairs circulars page.",
       "why": "The MCA listing pages build their list in the browser, so a scheduled fetch sees an empty page. Open MCA yourself."
@@ -45,7 +45,8 @@
       "title": "CBDT has extended the deadline under the Foreign Assets of Small Taxpayers–Disclosure Scheme, 2026, from 31 December 2026 to 31 January 2027, vide Notification No. 169/2026 dated 30 December 2026, by amending Rule 2(4) of the Foreign…",
       "date": "2026-12-31",
       "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-12/Notification%20No.%20169.pdf",
-      "seen": "2026-12-31T08:50:12.744Z"
+      "seen": "2026-12-31T08:50:12.744Z",
+      "stale": true
     },
     {
       "id": "itd:nsactions-in-Form-No-167-under-Section-509-of-the-Income-tax-Act-2025-read-with-",
@@ -54,7 +55,8 @@
       "title": "CBDT, through the Directorate of Income Tax (Systems), has notified the procedure for registration and submission of statements reporting crypto-asset transactions in Form No. 167, under Section 509 of the Income-tax Act, 2025, read with…",
       "date": "2026-12-29",
       "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-12/Notification-No-5-of-2026-Procedure-for-registration.pdf",
-      "seen": "2026-12-29T14:45:55.340Z"
+      "seen": "2026-12-29T14:45:55.340Z",
+      "stale": true
     },
     {
       "id": "itd:-Form-No-166-under-Section-508-of-the-Income-tax-Act-2025-read-with-Rule-239-of-",
@@ -63,7 +65,8 @@
       "title": "CBDT, through the Directorate of Income Tax (Systems), has notified the procedure for registration and submission of the Statement of Reportable Account in Form No. 166, under Section 508 of the Income-tax Act, 2025, read with Rule 239 of…",
       "date": "2026-12-29",
       "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-12/Notification-No-4-of-2026-Procedure-for-registration.pdf",
-      "seen": "2026-12-29T14:45:55.340Z"
+      "seen": "2026-12-29T14:45:55.340Z",
+      "stale": true
     },
     {
       "id": "icai:2026-12-28-Draft-Bank-Branch-Auditors-Panel-MEF-for-the-year-2026-27",
@@ -112,7 +115,8 @@
       "title": "CBDT has notified the Income-tax (Twelfth Amendment) Rules, 2026, introducing Rules 281C and 281D and Forms 173C and 173D for annual reporting by foreign companies claiming tax exemption and specified data centres, vide Notification No…",
       "date": "2026-12-16",
       "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-12/Notification-no-167-2026.pdf",
-      "seen": "2026-12-19T05:24:32.753Z"
+      "seen": "2026-12-19T05:24:32.753Z",
+      "stale": true
     },
     {
       "id": "itd:-omitted-before-such-rescission-with-effect-from-the-date-of-publication-in-the-",
@@ -121,7 +125,8 @@
       "title": "CBDT has rescinded Notification No. S.O. 96(E) dated 7 January 2009, vide Notification No. 165/2026 dated December 2026, while preserving actions taken or omitted before such rescission, with effect from the date of publication in the…",
       "date": "2026-12-15",
       "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-12/Notification-no-165-2026.pdf",
-      "seen": "2026-12-19T05:24:32.753Z"
+      "seen": "2026-12-19T05:24:32.753Z",
+      "stale": true
     },
     {
       "id": "itd:rest-paid-credited-during-the-year-in-India-vide-Notification-No-166-2026-dated-",
@@ -130,7 +135,8 @@
       "title": "CBDT has issued a corrigendum to Notification No. 161/2026, dated 27th November, 2026, substituting Sl. No. 9 in Part B of Form No. 180A with “Total interest paid/credited during the year in India:”, vide Notification No. 166/2026 dated…",
       "date": "2026-12-15",
       "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-12/Notification-no-166-2026.pdf",
-      "seen": "2026-12-19T05:24:32.753Z"
+      "seen": "2026-12-19T05:24:32.753Z",
+      "stale": true
     },
     {
       "id": "icai:ation-schedule-on-Diploma-on-Management-and-Business-Finance-DMBF-February-2027-",
@@ -159,7 +165,8 @@
       "title": "CBDT has notified the Joint Secretary (Budget), Department of Economic Affairs, Ministry of Finance, as the designated authority for sharing information regarding the review of National Small Savings Fund (NSSF) account holders, including…",
       "date": "2026-12-07",
       "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-12/Notification-No-163-2026.pdf",
-      "seen": "2026-12-19T05:24:32.753Z"
+      "seen": "2026-12-19T05:24:32.753Z",
+      "stale": true
     },
     {
       "id": "itd:verification-of-non-resident-status-while-claiming-double-taxation-relief-under-",
@@ -168,7 +175,8 @@
       "title": "CBDT has notified the Income-tax (Removal of Difficulties) Second Order, 2026, extending the applicability of Rule 75 of the Income-tax Rules, 2026, for verification of non-resident status while claiming double taxation relief under…",
       "date": "2026-12-07",
       "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-12/Notification-no-162-2026.pdf",
-      "seen": "2026-12-19T05:24:32.753Z"
+      "seen": "2026-12-19T05:24:32.753Z",
+      "stale": true
     },
     {
       "id": "itd:-under-section-159-1-and-2-of-the-Income-tax-Act-2025-including-verification-of-",
@@ -177,7 +185,8 @@
       "title": "CBDT has notified revised Rule 75 and Forms No. 41 and 41A for non-residents to furnish documents and information for claiming double taxation relief under section 159(1) and (2) of the Income-tax Act, 2025, including verification of…",
       "date": "2026-12-07",
       "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-12/Notification-no-161-2026.pdf",
-      "seen": "2026-12-19T05:24:32.753Z"
+      "seen": "2026-12-19T05:24:32.753Z",
+      "stale": true
     },
     {
       "id": "icai:Managing-Director-in-Indian-Institute-of-Insolvency-Professionals-of-ICAI-IIIPI-",
@@ -196,7 +205,8 @@
       "title": "CBDT has notified Form No. 173B for non-residents to furnish annual information for claiming exemption under Schedule IV [Table: Sl. No. 13B] of the Income-tax Act, 2025, vide Notification No. 156/2026 dated 30 November 2026, by inserting…",
       "date": "2026-12-04",
       "url": "?year=2026&amp;page=%2C1",
-      "seen": "2026-12-19T05:24:32.753Z"
+      "seen": "2026-12-19T05:24:32.753Z",
+      "stale": true
     },
     {
       "id": "icai:-CA-Intermediate-for-January-2027-Examinations-starting-from-15th-December-2026-",
