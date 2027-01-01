@@ -1,9 +1,9 @@
 {
-  "updated": "2027-01-01T14:39:41.882Z",
+  "updated": "2027-01-01T20:26:04.708Z",
   "sources": {
     "gst": {
       "status": "unreadable",
-      "checked": "2027-01-01T14:39:41.882Z",
+      "checked": "2027-01-01T20:26:04.708Z",
       "lastOk": "2026-12-18T09:39:52.898Z",
       "retained": 4,
       "url": "https://taxinformation.cbic.gov.in/",
@@ -13,7 +13,7 @@
     },
     "itd": {
       "status": "unreadable",
-      "checked": "2027-01-01T14:39:41.882Z",
+      "checked": "2027-01-01T20:26:04.708Z",
       "lastOk": "2026-12-31T20:27:28.969Z",
       "retained": 10,
       "url": "https://www.incometax.gov.in/iec/foportal/latest-news?year=2027",
@@ -22,7 +22,7 @@
     },
     "icai": {
       "status": "unreadable",
-      "checked": "2027-01-01T14:39:41.882Z",
+      "checked": "2027-01-01T20:26:04.708Z",
       "lastOk": "2026-12-30T20:39:55.989Z",
       "retained": 20,
       "url": "https://www.icai.org/category/announcements",
@@ -31,7 +31,7 @@
     },
     "mca": {
       "status": "manual",
-      "checked": "2027-01-01T14:39:41.882Z",
+      "checked": "2027-01-01T20:26:04.708Z",
       "url": "https://www.mca.gov.in/content/mca/global/en/notifications-tender/circulars.html",
       "note": "Ministry of Corporate Affairs circulars page.",
       "why": "The MCA listing pages build their list in the browser, so a scheduled fetch sees an empty page. Open MCA yourself."
